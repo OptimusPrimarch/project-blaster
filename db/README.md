@@ -11,6 +11,7 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `02_audit.sql` | Packages `VW_AUDIT` and `VW_SCHEMA_UTIL`. Adds audit columns, indexes every foreign key, generates the audit/change-log triggers. | Yes |
 | `03_catalog_api.sql` | Package `VW_CATALOG`: lookups by name and the checked trait writers. | Yes |
 | `04_views.sql` | Package `VW_FMT` and the display views (`VW_UNIT_V`, `VW_ITEM_V`, `VW_TRAIT_V`, `VW_DATA_HEALTH_V`...). | Yes |
+| `05_auth.sql` | Package `VW_AUTH`: the app's sign-in hook (records the player, gives new accounts the Player role). | Yes |
 | `10_seed_reference.sql` | Attributes, settings, loadout slots, spawn rules. | No (empty tables only) |
 | `20_load_catalog.sql` | **Generated.** Terms, aliases, factions, classes, armor, weapons, equipment, Orders, munitions, enemy units, powers. | No (empty tables only) |
 
