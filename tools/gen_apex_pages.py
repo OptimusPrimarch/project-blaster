@@ -23,7 +23,7 @@ HEADER = """begin
 --   Manifest End
 wwv_flow_imp.component_begin (
  p_version_yyyy_mm_dd=>'2026.04.07'
-,p_release=>'26.2.1'
+,p_release=>'26.2.2'
 ,p_default_workspace_id=>8557037856432863
 ,p_default_application_id=>100
 ,p_default_id_offset=>0
@@ -202,8 +202,9 @@ def global_page():
     assert '&' not in css + js, 'no & in page source (APEX substitution)'
     p.static_region('Rules Term Popups', f'<style>\n{css}</style>\n<script>\n{js}</script>', 9000)
     mobile = open(os.path.join('apex', 'src', 'vw-mobile.js'), encoding='utf-8').read()
-    assert '&' not in mobile, 'no & in page source (APEX substitution)'
-    p.static_region('Mobile Menu Fix', f'<script>\n{mobile}</script>', 8990)
+    mobile_css = open(os.path.join('apex', 'src', 'vw-mobile.css'), encoding='utf-8').read()
+    assert '&' not in mobile + mobile_css, 'no & in page source (APEX substitution)'
+    p.static_region('Mobile Menu Fix', f'<style>\n{mobile_css}</style>\n<script>\n{mobile}</script>', 8990)
     p.plsql_region('Rules Term Data', 'vw_fmt.print_terms_js;', 9010)
     return p
 
@@ -261,7 +262,7 @@ select item_id,
  where faction_code = 'VOIDWATCH'
    and item_type <> 'ARMOR'
    and status = 'ACTIVE'""",
-         [('ITEM_ID', 'Id', 'hidden_num'), ('ITEM_TYPE', 'Type', 'text'), ('NAME', 'Name', 'text'),
+         [('ITEM_ID', 'Id', 'hidden_num'), ('NAME', 'Name', 'text'), ('ITEM_TYPE', 'Type', 'text'),
           ('SLOT', 'Slot / Kind', 'text'), ('TRAITS', 'Traits', 'html'), ('RULES_TEXT', 'Rules', 'text'),
           ('MUNITION_TYPES', 'Munition Type', 'text'), ('ALLOWED_CLASSES', 'Classes', 'text'),
           ('REQUIRED_ARMOR', 'Armor', 'text')],

@@ -5,7 +5,7 @@ begin
 --   Manifest End
 wwv_flow_imp.component_begin (
  p_version_yyyy_mm_dd=>'2026.04.07'
-,p_release=>'26.2.1'
+,p_release=>'26.2.2'
 ,p_default_workspace_id=>8557037856432863
 ,p_default_application_id=>100
 ,p_default_id_offset=>0
@@ -34,7 +34,7 @@ wwv_flow_imp_page.create_page(
 ,p_javascript_code_onload=>'$(document).on(''apexafterclosedialog'', function () { location.reload(); });'
 ,p_inline_css=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '/* Squad builder cards (pages 70, 71, 72). */',
-'.vw-sgrid, .vw-kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }',
+'.vw-sgrid, .vw-kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; }',
 '.vw-scard, .vw-kcard { display: block; border: 1px solid var(--ut-component-border-color, #d6d6d6); border-radius: 8px;',
 '  padding: 12px 14px; background: var(--ut-component-background-color, #fff); color: inherit; }',
 '.vw-scard { text-decoration: none; }',
@@ -54,6 +54,11 @@ wwv_flow_imp_page.create_page(
 '.vw-gear li { padding: 4px 0; border-top: 1px dashed var(--ut-component-border-color, #e6e6e6); line-height: 1.6; }',
 '.vw-slot { display: inline-block; min-width: 76px; font-size: .75em; text-transform: uppercase; letter-spacing: .04em; opacity: .65; }',
 '.vw-rules { font-size: .9em; opacity: .85; margin-left: 80px; }',
+'@media (max-width: 640px) {',
+'  .vw-scard, .vw-kcard { padding: 10px; }',
+'  .vw-rules { margin-left: 0; }',
+'  .vw-stats th { font-size: .7em; padding: 2px 0; }',
+'}',
 '.vw-errors { margin: 0 0 10px; padding: 8px 8px 8px 28px; border-radius: 6px;',
 '  background: var(--ut-palette-danger-shade, #fdecea); color: var(--ut-palette-danger, #b3261e); }',
 '.vw-share { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0 10px; }',
@@ -62,7 +67,7 @@ wwv_flow_imp_page.create_page(
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
 ,p_help_text=>'A squad and its knights. Anyone signed in can open a squad from its share link; only the owner can change it.'
-,p_page_component_map=>'10'
+,p_page_component_map=>'17'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000071001)

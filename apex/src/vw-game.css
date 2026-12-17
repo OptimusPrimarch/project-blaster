@@ -4,7 +4,7 @@
 .vw-round { font-weight: 700; font-size: 1.25rem; color: #ff6a13; }
 .vw-h { font-size: 1.1rem; margin: 18px 0 8px; }
 .vw-h .vw-sub { font-weight: 400; font-size: .8rem; margin-left: 6px; }
-.vw-ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.vw-ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; }
 .vw-gm { border: 1px solid var(--ut-component-border-color, #d6d6d6); border-left: 4px solid #6b8fb5; border-radius: 8px;
   padding: 10px 12px; background: var(--ut-component-background-color, #fff); }
 .vw-gm.vw-st-downed { border-left-color: #d9822b; }
@@ -42,7 +42,3 @@ span.vw-act { display: inline-block; padding: 8px 10px; border-radius: 6px; }
 .vw-log li { padding: 3px 0; border-top: 1px solid var(--ut-component-border-color, #e6e6e6); }
 .vw-spawn-sum { font-size: 1.1rem; }
 .vw-ucard h3 .vw-qty { font-size: .8em; }
-/* Let the board's action buttons wrap on phones instead of running off screen. */
-.page-81 .t-Region-buttons { flex-wrap: wrap; gap: 6px; height: auto; }
-.page-81 .t-Region-buttons-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: 1 1 0; min-width: 0; max-width: 100%; }
-.page-81 .t-Region-buttons-right .t-Button { margin: 0; }

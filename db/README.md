@@ -73,7 +73,7 @@ python3 -I tools/apex_app.py import     # install apex/f100 into the workspace (
 python3 -I tools/apex_app.py export     # pull the app back after edits in the App Builder
 ```
 
-- Generated pages are defined in `tools/gen_apex_pages.py` (catalog) and `tools/gen_apex_squads.py` (squad builder, pages 70-74). Their scripts and styles are in `apex/src/`.
+- Generated pages are defined in `tools/gen_apex_pages.py` (catalog) and `tools/gen_apex_squads.py` (squad builder, pages 70-74). Their scripts and styles are in `apex/src/`. Phone layout for every page (wrapping buttons, report rows shown as cards, touch-sized buttons, no zoom on field tap) is `apex/src/vw-mobile.css` and `vw-mobile.js`, inlined on the Global Page (page 0).
 - **Export after every App Builder session**, then commit, so the builder changes aren't overwritten by the next import.
 - The export's session checksum salt is a secret. The tool keeps it in `apex/.local/` (ignored by git) and puts it back on import.
 - Import uses a staging table `DEV_APP_FILE` in the schema.
