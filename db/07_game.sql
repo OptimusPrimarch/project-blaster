@@ -572,62 +572,62 @@ create or replace package body vw_game_api as
       || '</header>';
 
     -- Wounds (and models, for groups)
-    l := l || '<div class="vw-row"><span class="vw-ctr"><span class="vw-lbl">Wounds</span>'
+    l := l || ('<div class="vw-row"><span class="vw-ctr"><span class="vw-lbl">Wounds</span>'
       || case when p_edit then btn('WOUND', -1, '&minus;', 'Take a wound', p_class => 'vw-neg') end
       || '<b class="vw-num">' || m.wounds || '/' || m.wounds_max || '</b>'
-      || case when p_edit then btn('WOUND', 1, '+', 'Heal a wound') end || '</span>';
+      || case when p_edit then btn('WOUND', 1, '+', 'Heal a wound') end || '</span>');
     if m.models_max > 1 then
-      l := l || '<span class="vw-ctr"><span class="vw-lbl">Models</span>'
+      l := l || ('<span class="vw-ctr"><span class="vw-lbl">Models</span>'
         || case when p_edit then btn('MODELS', -1, '&minus;', 'Remove a model', p_class => 'vw-neg') end
         || '<b class="vw-num">' || m.models || '/' || m.models_max || '</b>'
-        || case when p_edit then btn('MODELS', 1, '+', 'Add a model back') end || '</span>';
+        || case when p_edit then btn('MODELS', 1, '+', 'Add a model back') end || '</span>');
     end if;
-    l := l || '</div>';
+    l := l || ('</div>');
 
     if m.state <> 'CASUALTY' then
-      l := l || '<div class="vw-row">'
+      l := l || ('<div class="vw-row">'
         || case when p_edit then btn('ACT', null, l_act, 'Tap: Ready, Spent (reacted before activating, 1 less AP), Done', p_class => 'vw-act vw-act-' || lower(m.activation))
                 else '<span class="vw-act vw-act-' || lower(m.activation) || '">' || l_act || '</span>' end
         || '<span class="vw-ctr"><span class="vw-lbl">' || vw_fmt.chip('OVERWATCH') || '</span>'
         || case when p_edit then btn('OW', -1, '&minus;', 'Spend an Overwatch token', p_class => 'vw-neg') end
         || '<b class="vw-num">' || m.overwatch_tokens || '</b>'
         || case when p_edit then btn('OW', 1, '+', 'Gain an Overwatch token') end
-        || '</span></div>';
+        || '</span></div>');
     end if;
 
     if l_chips is not null then
-      l := l || '<div class="vw-chips">' || l_chips || '</div>';
+      l := l || ('<div class="vw-chips">' || l_chips || '</div>');
     end if;
 
-    l := l || '<div class="vw-row vw-tools">'
+    l := l || ('<div class="vw-row vw-tools">'
       || case when p_edit and m.state <> 'CASUALTY' then '<button type="button" class="vw-b vw-tog" data-toggle="cond">Conditions</button>' end
       || '<button type="button" class="vw-b vw-tog" data-toggle="profile">Profile</button>'
       || case when p_edit and m.state = 'CASUALTY' then btn('REMOVE', null, 'Remove', 'Remove from the board') end
-      || '</div>';
+      || '</div>');
 
     if p_edit and m.state <> 'CASUALTY' then
-      l := l || '<div class="vw-panel" data-panel="cond">';
+      l := l || ('<div class="vw-panel" data-panel="cond">');
       for c in (select cd.term_id, t.code, nvl(gc.tokens, 0) tokens
                   from vw_condition cd
                   join vw_term t on t.term_id = cd.term_id
                   left join vw_game_model_condition gc on gc.condition_term_id = cd.term_id and gc.game_model_id = m.game_model_id
                  where cd.track_in_play = 'Y' and t.status = 'ACTIVE'
                  order by cd.sort_order) loop
-        l := l || '<div class="vw-crow">' || vw_fmt.chip(c.code)
+        l := l || ('<div class="vw-crow">' || vw_fmt.chip(c.code)
           || '<span>' || btn('COND', -1, '&minus;', 'Remove a ' || c.code || ' token', c.term_id, 'vw-neg')
           || '<b class="vw-num">' || c.tokens || '</b>'
-          || btn('COND', 1, '+', 'Add a ' || c.code || ' token', c.term_id) || '</span></div>';
+          || btn('COND', 1, '+', 'Add a ' || c.code || ' token', c.term_id) || '</span></div>');
       end loop;
-      l := l || '</div>';
+      l := l || ('</div>');
     end if;
 
-    l := l || '<div class="vw-panel" data-panel="profile">';
+    l := l || ('<div class="vw-panel" data-panel="profile">');
     if m.knight_id is not null then
-      l := l || vw_squad_api.knight_card_html(m.knight_id);
+      l := l || (vw_squad_api.knight_card_html(m.knight_id));
     elsif m.unit_id is not null then
-      l := l || unit_card(m.unit_id, 1);
+      l := l || (unit_card(m.unit_id, 1));
     end if;
-    l := l || '</div></article>';
+    l := l || ('</div></article>');
     return l;
   end model_card;
 
@@ -659,48 +659,48 @@ create or replace package body vw_game_api as
       || case when g.status = 'ENDED' then '<span class="vw-flag">Ended: ' || initcap(g.result) || '</span>' end
       || '</div>';
     if l_k_all > 0 and l_h_all > 0 and l_k_all <> l_h_all then
-      l := l || '<p class="vw-hint">Uneven activations (' || l_k_all || ' knights vs ' || l_h_all || ' horde groups): the '
+      l := l || ('<p class="vw-hint">Uneven activations (' || l_k_all || ' knights vs ' || l_h_all || ' horde groups): the '
         || case when l_k_all < l_h_all then 'knights get ' else 'horde gets ' end || abs(l_k_all - l_h_all)
-        || ' free ' || vw_fmt.chip('OVERWATCH') || ' token(s) this round, assigned at the end of their activations.</p>';
+        || ' free ' || vw_fmt.chip('OVERWATCH') || ' token(s) this round, assigned at the end of their activations.</p>');
     end if;
 
-    l := l || '<h2 class="vw-h">Knights</h2><div class="vw-ggrid">';
+    l := l || ('<h2 class="vw-h">Knights</h2><div class="vw-ggrid">');
     for m in (select * from vw_game_model where game_id = p_game_id and knight_id is not null and state <> 'CASUALTY'
                order by seq, game_model_id) loop
       l := l || model_card(m, l_edit);
     end loop;
-    l := l || '</div>';
+    l := l || ('</div>');
     select count(*) into l_cost from vw_game_model where game_id = p_game_id and knight_id is not null;
     if l_cost = 0 then
-      l := l || '<p class="vw-hint">No knights yet. Use <b>Add squad</b> to bring one of your squads.</p>';
+      l := l || ('<p class="vw-hint">No knights yet. Use <b>Add squad</b> to bring one of your squads.</p>');
     end if;
 
-    l := l || '<h2 class="vw-h">Horde <span class="vw-sub">activates from highest Threat Cost to lowest</span></h2><div class="vw-ggrid">';
+    l := l || ('<h2 class="vw-h">Horde <span class="vw-sub">activates from highest Threat Cost to lowest</span></h2><div class="vw-ggrid">');
     for m in (select gm.* from vw_game_model gm
                where gm.game_id = p_game_id and gm.knight_id is null and gm.state <> 'CASUALTY'
                order by (select u.threat_cost from vw_unit u where u.unit_id = gm.unit_id) desc nulls last, gm.seq, gm.game_model_id) loop
       l := l || model_card(m, l_edit);
     end loop;
-    l := l || '</div>';
+    l := l || ('</div>');
 
     select count(*) into l_fallen from vw_game_model where game_id = p_game_id and state = 'CASUALTY';
     if l_fallen > 0 then
-      l := l || '<details class="vw-fallen"><summary>Casualties and slain (' || l_fallen || ')</summary><div class="vw-ggrid">';
+      l := l || ('<details class="vw-fallen"><summary>Casualties and slain (' || l_fallen || ')</summary><div class="vw-ggrid">');
       for m in (select gm.* from vw_game_model gm
                  where gm.game_id = p_game_id and gm.state = 'CASUALTY'
                  order by case when gm.knight_id is not null then 0 else 1 end, gm.seq) loop
         l := l || model_card(m, l_edit);
       end loop;
-      l := l || '</div></details>';
+      l := l || ('</div></details>');
     end if;
 
-    l := l || '<details class="vw-log"' || case when g.status = 'ENDED' then ' open' end || '><summary>Game log</summary><ol>';
+    l := l || ('<details class="vw-log"' || case when g.status = 'ENDED' then ' open' end || '><summary>Game log</summary><ol>');
     for e in (select round_no, event_type, detail from vw_game_event where game_id = p_game_id order by event_id desc) loop
-      l := l || '<li><span class="vw-sub">R' || e.round_no || '</span> ' || vw_fmt.esc(e.detail) || '</li>';
+      l := l || ('<li><span class="vw-sub">R' || e.round_no || '</span> ' || vw_fmt.esc(e.detail) || '</li>');
     end loop;
-    l := l || '</ol></details>';
+    l := l || ('</ol></details>');
     if g.notes is not null then
-      l := l || '<h2 class="vw-h">Playtest notes</h2><p class="vw-notes">' || vw_fmt.esc(dbms_lob.substr(g.notes, 4000, 1)) || '</p>';
+      l := l || ('<h2 class="vw-h">Playtest notes</h2><p class="vw-notes">' || vw_fmt.esc(dbms_lob.substr(g.notes, 4000, 1)) || '</p>');
     end if;
     return l;
   end board_html;
