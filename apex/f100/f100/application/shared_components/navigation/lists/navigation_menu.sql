@@ -28,21 +28,12 @@ wwv_flow_imp_shared.create_list_item(
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
 wwv_flow_imp_shared.create_list_item(
- p_id=>wwv_flow_imp.id(71000000900002)
+ p_id=>wwv_flow_imp.id(71000000900003)
 ,p_list_item_display_sequence=>300
 ,p_list_item_link_text=>'Armory'
 ,p_static_id=>'armory'
 ,p_list_item_link_target=>'f?p=&APP_ID.:30:&APP_SESSION.::&DEBUG.:::'
 ,p_list_item_icon=>'fa-shield'
-,p_list_item_current_type=>'TARGET_PAGE'
-);
-wwv_flow_imp_shared.create_list_item(
- p_id=>wwv_flow_imp.id(71000000900003)
-,p_list_item_display_sequence=>400
-,p_list_item_link_text=>'Classes and Armor'
-,p_static_id=>'classes'
-,p_list_item_link_target=>'f?p=&APP_ID.:40:&APP_SESSION.::&DEBUG.:::'
-,p_list_item_icon=>'fa-users'
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
 wwv_flow_imp_shared.create_list_item(
@@ -102,6 +93,15 @@ wwv_flow_imp_shared.create_list_item(
 );
 wwv_flow_imp_shared.create_list_item(
  p_id=>wwv_flow_imp.id(71000000900000)
+,p_list_item_display_sequence=>9
+,p_list_item_link_text=>'Rulebook'
+,p_static_id=>'rulebook'
+,p_list_item_link_target=>'f?p=&APP_ID.:90:&APP_SESSION.::&DEBUG.:::'
+,p_list_item_icon=>'fa-file-text-o'
+,p_list_item_current_type=>'TARGET_PAGE'
+);
+wwv_flow_imp_shared.create_list_item(
+ p_id=>wwv_flow_imp.id(71000000900001)
 ,p_list_item_display_sequence=>100
 ,p_list_item_link_text=>'Rules Dictionary'
 ,p_static_id=>'rules'
@@ -128,7 +128,7 @@ wwv_flow_imp_shared.create_list_item(
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
 wwv_flow_imp_shared.create_list_item(
- p_id=>wwv_flow_imp.id(71000000900001)
+ p_id=>wwv_flow_imp.id(71000000900002)
 ,p_list_item_display_sequence=>200
 ,p_list_item_link_text=>'Threats'
 ,p_static_id=>'threats'

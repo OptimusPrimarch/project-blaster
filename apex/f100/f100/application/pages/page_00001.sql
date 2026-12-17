@@ -52,6 +52,7 @@ wwv_flow_imp_page.create_page_plug(
 '  tile(70, ''fa-flag'',   ''My Squads'',         ''Build and share your strike teams'');',
 '  tile(80, ''fa-gamepad'', ''Games'',            ''Start or join a shared game board'');',
 '  tile(85, ''fa-random'', ''Spawn'',             ''Random threats for your knight count'');',
+'  tile(90, ''fa-file-text-o'', ''Rulebook'',     ''Read and search the core rules'');',
 '  tile(10, ''fa-book'',   ''Rules Dictionary'',  ''Every trait, keyword and condition'');',
 '  tile(20, ''fa-bug'',    ''Threats'',           ''Enemy profiles and weapons'');',
 '  tile(30, ''fa-shield'', ''Armory'',            ''Weapons, equipment and Orders'');',

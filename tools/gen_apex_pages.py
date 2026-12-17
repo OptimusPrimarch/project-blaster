@@ -351,6 +351,7 @@ PRIVACY_HTML = """
 
 
 NAV = [  # page, label, icon, static id, admin
+    (90, 'Rulebook', 'fa-file-text-o', 'rulebook', False),
     (10, 'Rules Dictionary', 'fa-book', 'rules', False),
     (20, 'Threats', 'fa-bug', 'threats', False),
     (30, 'Armory', 'fa-shield', 'armory', False),
@@ -363,7 +364,7 @@ NAV = [  # page, label, icon, static id, admin
     (86, 'Dice Calculator', 'fa-calculator', 'dice', False),
     (87, 'Playtest Log', 'fa-list-alt', 'playtests', False),
 ]
-NAV_SEQ = {70: 5, 80: 6, 85: 7, 86: 8}  # menu order when it differs from page * 10 (play pages first)
+NAV_SEQ = {70: 5, 80: 6, 85: 7, 86: 8, 90: 9}  # menu order when it differs from page * 10 (play pages first)
 
 
 def patch_nav():
@@ -408,7 +409,8 @@ def main():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the script folder off the path
     from gen_apex_squads import squad_pages
     from gen_apex_games import game_pages
-    ps = pages() + squad_pages() + game_pages()
+    from gen_apex_book import book_pages
+    ps = pages() + squad_pages() + game_pages() + book_pages()
     written += [p.write() for p in ps]
     patch_nav()
     patch_install([0] + [p.id for p in ps])

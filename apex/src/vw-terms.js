@@ -3,7 +3,7 @@
    keyboard focus. Definitions come from window.vwTerms (written once per page
    by vw_fmt.print_terms_js on the global page), so there is no server call. */
 (function () {
-  var pop = null, current = null;
+  var pop = null, current = null, shownAt = 0;
 
   function build() {
     pop = document.createElement('div');
@@ -18,6 +18,7 @@
     var term = (window.vwTerms || {})[code];
     if (!term) { return; }
     if (!pop) { build(); }
+    if (current !== el) { shownAt = Date.now(); }
     current = el;
     pop.textContent = '';
     var head = document.createElement('div');
@@ -58,7 +59,8 @@
   document.addEventListener('focusout', function (e) { if (termOf(e)) { hide(); } });
   document.addEventListener('click', function (e) {
     var t = termOf(e);
-    if (t) { e.preventDefault(); e.stopPropagation(); if (current === t) { hide(); } else { show(t); } }
+    if (t) { e.preventDefault(); e.stopPropagation(); /* a tap fires mouseover and focus first, which already opened it: only a later tap closes it */
+      if (current === t ? Date.now() - shownAt > 500 : false) { hide(); } else { show(t); } }
     else { hide(); }
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { hide(); } });
