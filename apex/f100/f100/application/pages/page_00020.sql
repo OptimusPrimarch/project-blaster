@@ -25,6 +25,19 @@ wwv_flow_imp_page.create_page(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000020001)
+,p_plug_name=>'Print Threats'
+,p_static_id=>'print-threats'
+,p_region_template_options=>'#DEFAULT#'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>3374665444246510938
+,p_plug_display_sequence=>5
+,p_plug_source=>'<a class="t-Button t-Button--small t-Button--iconLeft" href="f?p=&APP_ID.:75:&APP_SESSION.::NO:75:P75_FACTION:ALL"><span class="t-Icon fa fa-print" aria-hidden="true"></span>Print threat cards</a>'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'expand_shortcuts', 'N',
+  'output_as', 'HTML')).to_clob
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000020002)
 ,p_plug_name=>'Threat Units'
 ,p_static_id=>'threat-units'
 ,p_region_template_options=>'#DEFAULT#'
@@ -43,7 +56,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_ai_enabled=>false
 );
 wwv_flow_imp_page.create_worksheet(
- p_id=>wwv_flow_imp.id(71000000020002)
+ p_id=>wwv_flow_imp.id(71000000020003)
 ,p_max_row_count_message=>'The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.'
 ,p_no_data_found_message=>'No data found.'
 ,p_pagination_type=>'ROWS_X_TO_Y'
@@ -53,10 +66,10 @@ wwv_flow_imp_page.create_worksheet(
 ,p_show_detail_link=>'N'
 ,p_download_formats=>'CSV:HTML:XLSX:PDF'
 ,p_enable_mail_download=>'Y'
-,p_internal_uid=>71000000020002
+,p_internal_uid=>71000000020003
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020015)
+ p_id=>wwv_flow_imp.id(71000000020016)
 ,p_db_column_name=>'AP'
 ,p_display_order=>12
 ,p_column_identifier=>'L'
@@ -67,7 +80,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020013)
+ p_id=>wwv_flow_imp.id(71000000020014)
 ,p_db_column_name=>'ARM'
 ,p_display_order=>10
 ,p_column_identifier=>'J'
@@ -78,7 +91,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020009)
+ p_id=>wwv_flow_imp.id(71000000020010)
 ,p_db_column_name=>'BOD'
 ,p_display_order=>6
 ,p_column_identifier=>'F'
@@ -89,7 +102,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020007)
+ p_id=>wwv_flow_imp.id(71000000020008)
 ,p_db_column_name=>'COST'
 ,p_display_order=>4
 ,p_column_identifier=>'D'
@@ -100,7 +113,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020005)
+ p_id=>wwv_flow_imp.id(71000000020006)
 ,p_db_column_name=>'FACTION'
 ,p_display_order=>2
 ,p_column_identifier=>'B'
@@ -112,7 +125,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020019)
+ p_id=>wwv_flow_imp.id(71000000020020)
 ,p_db_column_name=>'KEYWORDS'
 ,p_display_order=>16
 ,p_column_identifier=>'P'
@@ -124,7 +137,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020010)
+ p_id=>wwv_flow_imp.id(71000000020011)
 ,p_db_column_name=>'MND'
 ,p_display_order=>7
 ,p_column_identifier=>'G'
@@ -135,7 +148,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020006)
+ p_id=>wwv_flow_imp.id(71000000020007)
 ,p_db_column_name=>'NAME'
 ,p_display_order=>3
 ,p_column_identifier=>'C'
@@ -146,7 +159,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020016)
+ p_id=>wwv_flow_imp.id(71000000020017)
 ,p_db_column_name=>'PRIMARY_WEAPON'
 ,p_display_order=>13
 ,p_column_identifier=>'M'
@@ -158,7 +171,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020017)
+ p_id=>wwv_flow_imp.id(71000000020018)
 ,p_db_column_name=>'SECONDARY_WEAPON'
 ,p_display_order=>14
 ,p_column_identifier=>'N'
@@ -170,7 +183,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020012)
+ p_id=>wwv_flow_imp.id(71000000020013)
 ,p_db_column_name=>'SIG'
 ,p_display_order=>9
 ,p_column_identifier=>'I'
@@ -181,7 +194,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020008)
+ p_id=>wwv_flow_imp.id(71000000020009)
 ,p_db_column_name=>'SPD'
 ,p_display_order=>5
 ,p_column_identifier=>'E'
@@ -192,7 +205,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020018)
+ p_id=>wwv_flow_imp.id(71000000020019)
 ,p_db_column_name=>'TRAITS'
 ,p_display_order=>15
 ,p_column_identifier=>'O'
@@ -204,7 +217,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020004)
+ p_id=>wwv_flow_imp.id(71000000020005)
 ,p_db_column_name=>'UNIT_ID'
 ,p_display_order=>1
 ,p_column_identifier=>'A'
@@ -216,7 +229,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020011)
+ p_id=>wwv_flow_imp.id(71000000020012)
 ,p_db_column_name=>'WIL'
 ,p_display_order=>8
 ,p_column_identifier=>'H'
@@ -227,7 +240,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000020014)
+ p_id=>wwv_flow_imp.id(71000000020015)
 ,p_db_column_name=>'WND'
 ,p_display_order=>11
 ,p_column_identifier=>'K'
@@ -238,10 +251,10 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_rpt(
- p_id=>wwv_flow_imp.id(71000000020003)
+ p_id=>wwv_flow_imp.id(71000000020004)
 ,p_application_user=>'APXWS_DEFAULT'
 ,p_report_seq=>10
-,p_report_alias=>'71000000020002'
+,p_report_alias=>'71000000020003'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
 ,p_report_columns=>'NAME:COST:SPD:BOD:MND:WIL:SIG:ARM:WND:AP:PRIMARY_WEAPON:SECONDARY_WEAPON:TRAITS:KEYWORDS'

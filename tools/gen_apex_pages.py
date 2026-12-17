@@ -230,6 +230,9 @@ select t.term_id,
 
     p = Page(20, 'Threats', 'THREATS', help_text='Threat unit profiles. Hover or tap any trait or keyword for its rule.')
     p.page()
+    p.static_region('Print Threats', '<a class="t-Button t-Button--small t-Button--iconLeft" '
+                    'href="f?p=&APP_ID.:75:&APP_SESSION.::NO:75:P75_FACTION:ALL">'
+                    '<span class="t-Icon fa fa-print" aria-hidden="true"></span>Print threat cards</a>', 5)
     p.ir('Threat Units', """
 select unit_id, faction_code faction, name, threat_cost cost,
        spd, bod, mnd, wil, sig, arm, wnd, ap,
@@ -371,10 +374,11 @@ def patch_nav():
     path = os.path.join(APP_DIR, 'shared_components', 'navigation', 'lists', 'navigation_menu.sql')
     s = open(path, encoding='utf-8').read()
     add = []
-    for i, (page, label, icon, sid, admin) in enumerate(NAV):
+    for page, label, icon, sid, admin in NAV:
         if f"p_static_id=>'{sid}'" in s:
             continue
-        a = [f"wwv_flow_imp_shared.create_list_item(\n p_id=>wwv_flow_imp.id({ID_BASE + 900000 + i})",
+        # Id from the page number, not the list position: a new entry must never reuse an existing item's id.
+        a = [f"wwv_flow_imp_shared.create_list_item(\n p_id=>wwv_flow_imp.id({ID_BASE + 900100 + page})",
              f",p_list_item_display_sequence=>{NAV_SEQ.get(page, page * 10)}", f",p_list_item_link_text=>{lit(label)}",
              f",p_static_id=>{lit(sid)}",
              f",p_list_item_link_target=>'f?p=&APP_ID.:{page}:&APP_SESSION.::&DEBUG.:::'",

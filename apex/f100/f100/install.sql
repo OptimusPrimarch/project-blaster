@@ -75,6 +75,7 @@ prompt --install
 @@application/pages/page_00071.sql
 @@application/pages/page_00072.sql
 @@application/pages/page_00074.sql
+@@application/pages/page_00075.sql
 @@application/pages/page_00080.sql
 @@application/pages/page_00081.sql
 @@application/pages/page_00082.sql

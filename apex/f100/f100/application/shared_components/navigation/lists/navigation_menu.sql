@@ -37,6 +37,15 @@ wwv_flow_imp_shared.create_list_item(
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
 wwv_flow_imp_shared.create_list_item(
+ p_id=>wwv_flow_imp.id(71000000900140)
+,p_list_item_display_sequence=>400
+,p_list_item_link_text=>'Classes and Armor'
+,p_static_id=>'classes'
+,p_list_item_link_target=>'f?p=&APP_ID.:40:&APP_SESSION.::&DEBUG.:::'
+,p_list_item_icon=>'fa-users'
+,p_list_item_current_type=>'TARGET_PAGE'
+);
+wwv_flow_imp_shared.create_list_item(
  p_id=>wwv_flow_imp.id(71000000900005)
 ,p_list_item_display_sequence=>600
 ,p_list_item_link_text=>'Data Health'

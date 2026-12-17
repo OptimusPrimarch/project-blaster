@@ -264,6 +264,8 @@ def squad_pages():
              url='f?p=&APP_ID.:72:&APP_SESSION.::&DEBUG.:72:P72_SQUAD_ID:&P71_SQUAD_ID.', **is_owner)
     p.button(r, 'EDIT_SQUAD', 'Rename', 20, action='REDIRECT_PAGE', icon='fa-pencil',
              url='f?p=&APP_ID.:74:&APP_SESSION.::&DEBUG.:74:P74_SQUAD_ID:&P71_SQUAD_ID.', **is_owner)
+    p.button(r, 'PRINT', 'Print', 25, action='REDIRECT_PAGE', icon='fa-print',
+             url='f?p=&APP_ID.:75:&APP_SESSION.::&DEBUG.:75:P75_SQUAD:&P71_CODE.')
     copy = p.button(r, 'COPY', 'Copy to my squads', 30, icon='fa-copy',
                     cond_item='P71_SQUAD_ID', cond_type='ITEM_IS_NOT_NULL')
     p.button(r, 'MY_SQUADS', 'My squads', 10, action='REDIRECT_PAGE', position='PREVIOUS',

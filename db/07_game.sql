@@ -349,7 +349,11 @@ create or replace package body vw_game_api as
     htp.p('</div><div class="vw-share"><label for="vw-tts">TTS deploy code</label>'
        || '<input type="text" id="vw-tts" readonly value="' || apex_escape.html_attribute(tts_code(p_result, p_faction_id, p_budget))
        || '" onclick="this.select()"><button type="button" class="t-Button t-Button--small" '
-       || 'onclick="vwCopyText(''vw-tts'', this)">Copy</button></div>');
+       || 'onclick="vwCopyText(''vw-tts'', this)">Copy</button></div>'
+       || '<p><a class="t-Button t-Button--small t-Button--iconLeft" href="'
+       || apex_escape.html_attribute(apex_page.get_url(p_page => 75, p_items => 'P75_UNITS',
+                                                       p_values => translate(p_result, ':,', 'x-')))  -- URL-safe; page 75 reads it back
+       || '"><span class="t-Icon fa fa-print" aria-hidden="true"></span>Print these as cards</a></p>');
   end print_spawn;
 
   ------------------------------------------------------------------------------

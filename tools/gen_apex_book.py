@@ -2,6 +2,8 @@
   90  Rulebook       contents, one chapter at a time, search (?p90_section=cover, ?p90_q=smoke)
   91  Edit Section   modal, admins: title, number, place in the book, Markdown text
 The text lives in VW_BOOK_SECTION; rendering, search and saving are in vw_book_api (db/08_book.sql).
+Also the print page:
+  75  Print          cards (70 x 120 mm) or a list for a squad, a game, a spawn or a faction (vw_print_api, db/09_print.sql)
 """
 from gen_apex_pages import T_REGION_BLANK_NO_GRID
 from gen_apex_squads import FormPage, src, T_REGION_BUTTONS
@@ -81,5 +83,21 @@ begin
 end;""", when_requests='SAVE')
     p.process('Delete', 20, 'vw_book_api.delete_section(:P91_SECTION_ID);', when_requests='DELETE')
     p.close_dialog(30, 'SAVE,DELETE')
+    out.append(p)
+
+    # 75 Print ---------------------------------------------------------------------
+    items = ('P75_SQUAD', 'P75_GAME', 'P75_FACTION', 'P75_UNITS', 'P75_LAYOUT')
+    args = ', '.join(':' + i for i in items)
+    p = FormPage(75, 'Print', 'PRINT', title='Print', protection='N', css=src('vw-print.css'),
+                 js=src('vw-print.js'), js_onload='vwPrint.init();',
+                 help_text='Print cards (tarot size, 70 x 120 mm, four to a sheet) or a compact list. '
+                           'Open it from a squad, a game, a spawn result or the Threats page.')
+    p.page()
+    bar = p.region('Print Options', 5, template=T_REGION_BLANK_NO_GRID, static_id='print-options',
+                   plsql=f'vw_print_api.print_toolbar({args});')
+    p.region('Print Sheet', 10, template=T_REGION_BLANK_NO_GRID, static_id='print-sheet',
+             plsql=f'vw_print_api.print_sheet({args});')
+    for it in items:
+        p.hidden(bar, it, protected=False)
     out.append(p)
     return out

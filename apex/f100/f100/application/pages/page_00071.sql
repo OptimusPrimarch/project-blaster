@@ -102,7 +102,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_icon_css_classes=>'fa-plus'
 );
 wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000071008)
+ p_id=>wwv_flow_imp.id(71000000071009)
 ,p_button_sequence=>30
 ,p_button_plug_id=>wwv_flow_imp.id(71000000071001)
 ,p_button_name=>'COPY'
@@ -118,7 +118,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_icon_css_classes=>'fa-copy'
 );
 wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000071010)
+ p_id=>wwv_flow_imp.id(71000000071011)
 ,p_button_sequence=>20
 ,p_button_plug_id=>wwv_flow_imp.id(71000000071001)
 ,p_button_name=>'DELETE_SQUAD'
@@ -156,7 +156,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_icon_css_classes=>'fa-pencil'
 );
 wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000071009)
+ p_id=>wwv_flow_imp.id(71000000071010)
 ,p_button_sequence=>10
 ,p_button_plug_id=>wwv_flow_imp.id(71000000071001)
 ,p_button_name=>'MY_SQUADS'
@@ -170,20 +170,36 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_redirect_url=>'f?p=&APP_ID.:70:&APP_SESSION.::&DEBUG.:::'
 ,p_button_execute_validations=>'N'
 );
-wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(71000000071014)
-,p_branch_action=>'f?p=&APP_ID.:71:&APP_SESSION.::&DEBUG.::P71_CODE:&P71_CODE.&success_msg=#SUCCESS_MSG#'
-,p_branch_point=>'AFTER_PROCESSING'
-,p_branch_type=>'REDIRECT_URL'
-,p_branch_when_button_id=>wwv_flow_imp.id(71000000071008)
-,p_branch_sequence=>10
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000071008)
+,p_button_sequence=>25
+,p_button_plug_id=>wwv_flow_imp.id(71000000071001)
+,p_button_name=>'PRINT'
+,p_static_id=>'print'
+,p_show_as_disabled=>false
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'Print'
+,p_button_position=>'NEXT'
+,p_button_redirect_url=>'f?p=&APP_ID.:75:&APP_SESSION.::&DEBUG.:75:P75_SQUAD:&P71_CODE.'
+,p_button_execute_validations=>'N'
+,p_icon_css_classes=>'fa-print'
 );
 wwv_flow_imp_page.create_page_branch(
  p_id=>wwv_flow_imp.id(71000000071015)
+,p_branch_action=>'f?p=&APP_ID.:71:&APP_SESSION.::&DEBUG.::P71_CODE:&P71_CODE.&success_msg=#SUCCESS_MSG#'
+,p_branch_point=>'AFTER_PROCESSING'
+,p_branch_type=>'REDIRECT_URL'
+,p_branch_when_button_id=>wwv_flow_imp.id(71000000071009)
+,p_branch_sequence=>10
+);
+wwv_flow_imp_page.create_page_branch(
+ p_id=>wwv_flow_imp.id(71000000071016)
 ,p_branch_action=>'f?p=&APP_ID.:70:&APP_SESSION.::&DEBUG.:::&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
 ,p_branch_type=>'REDIRECT_URL'
-,p_branch_when_button_id=>wwv_flow_imp.id(71000000071010)
+,p_branch_when_button_id=>wwv_flow_imp.id(71000000071011)
 ,p_branch_sequence=>20
 );
 wwv_flow_imp_page.create_page_item(
@@ -234,7 +250,7 @@ wwv_flow_imp_page.create_page_item(
   'value_protected', 'Y')).to_clob
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000071012)
+ p_id=>wwv_flow_imp.id(71000000071013)
 ,p_process_sequence=>10
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -247,10 +263,10 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_when=>'COPY'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
 ,p_process_success_message=>'Squad copied to your squads.'
-,p_internal_uid=>71000000071012
+,p_internal_uid=>71000000071013
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000071013)
+ p_id=>wwv_flow_imp.id(71000000071014)
 ,p_process_sequence=>20
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -263,10 +279,10 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_when=>'DELETE_SQUAD'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
 ,p_process_success_message=>'Squad deleted.'
-,p_internal_uid=>71000000071013
+,p_internal_uid=>71000000071014
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000071011)
+ p_id=>wwv_flow_imp.id(71000000071012)
 ,p_process_sequence=>10
 ,p_process_point=>'BEFORE_HEADER'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -282,7 +298,7 @@ wwv_flow_imp_page.create_page_process(
 '  select name into :P71_NAME from vw_squad where squad_id = :P71_SQUAD_ID;',
 'end if;'))
 ,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000071011
+,p_internal_uid=>71000000071012
 );
 wwv_flow_imp.component_end;
 end;

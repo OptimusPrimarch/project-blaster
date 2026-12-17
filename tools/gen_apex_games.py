@@ -122,6 +122,8 @@ end if;""")
     # New round runs over AJAX (vwGame.newRound asks first) so it can be undone like a tap.
     p.button(btns, 'NEW_ROUND', 'New round', 40, hot=True, icon='fa-refresh', action='REDIRECT_URL',
              url='javascript:vwGame.newRound();', **when('P81_CAN_PLAY'))
+    p.button(btns, 'PRINT', 'Print', 45, action='REDIRECT_PAGE', icon='fa-print',
+             url='f?p=&APP_ID.:75:&APP_SESSION.::&DEBUG.:75:P75_GAME:&P81_CODE.')
     p.button(btns, 'END_GAME', 'End game', 50, action='REDIRECT_PAGE', icon='fa-flag-checkered',
              url='f?p=&APP_ID.:84:&APP_SESSION.::&DEBUG.:84:P84_GAME_ID:&P81_GAME_ID.', **when('P81_IS_HOST'))
     delete = p.button(btns, 'DELETE_GAME', 'Delete game', 60, danger=True,
