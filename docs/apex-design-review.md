@@ -1,5 +1,7 @@
 # Voidwatch on APEX: design review
 
+> **Answered 2026-12-17.** Decisions are recorded in `docs/decisions.md`; the resulting draft schema is `docs/data-model.md`.
+
 Review of the fixed sheet (`Voidwatch Threats Sheet.xlsx`), the Apps Script app, and the core rulebook,
 ahead of a full native APEX rebuild. Answer by number (e.g. "Q3: Appendix A is current").
 
