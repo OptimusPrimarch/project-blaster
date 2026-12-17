@@ -31,7 +31,8 @@ wwv_imp_workspace.create_flow(
 ,p_authentication_id=>wwv_flow_imp.id(71000000990001)
 ,p_application_tab_set=>1
 ,p_logo_type=>'I'
-,p_logo=>'#APP_FILES#voidwatch-title-banner-v2.png'
+,p_logo=>'#APP_FILES#voidwatch-wordmark.webp'
+,p_logo_text=>'Voidwatch TacNET'
 ,p_proxy_server=>nvl(wwv_flow_application_install.get_proxy,'')
 ,p_no_proxy_domains=>nvl(wwv_flow_application_install.get_no_proxy_domains,'')
 ,p_flow_version=>'Release 1.0'
