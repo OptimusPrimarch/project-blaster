@@ -5,6 +5,8 @@
 -- AURA (ACCURATE 1). APEX pages read from these views.
 --------------------------------------------------------------------------------
 
+set define off
+
 create or replace package vw_fmt as
   -- 1 -> '1', 1.5 -> '1.5'
   function num (p_value in number) return varchar2 deterministic;
@@ -16,6 +18,17 @@ create or replace package vw_fmt as
                         p_ref_code  in varchar2,
                         p_attr_name in varchar2,
                         p_children  in varchar2 default null) return varchar2 deterministic;
+
+  -- HTML-escape text for output
+  function esc (p_text in varchar2) return varchar2 deterministic;
+
+  -- A clickable rules term: <span class="vw-term" data-code="BRUTAL (X)">BRUTAL 1</span>.
+  -- The app's global page shows the definition on hover, tap or keyboard focus.
+  function chip (p_code in varchar2, p_label in varchar2 default null) return varchar2 deterministic;
+
+  -- Writes <script>window.vwTerms={...}</script> with every active term's
+  -- type and definition (called by a region on the APEX global page).
+  procedure print_terms_js;
 end vw_fmt;
 /
 
@@ -53,6 +66,37 @@ create or replace package body vw_fmt as
         return p_code;
     end case;
   end trait_label;
+
+  function esc (p_text in varchar2) return varchar2 deterministic is
+  begin
+    return replace(replace(replace(replace(p_text, '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '"', '&quot;');
+  end esc;
+
+  function chip (p_code in varchar2, p_label in varchar2 default null) return varchar2 deterministic is
+  begin
+    return '<span class="vw-term" tabindex="0" data-code="' || esc(p_code) || '">'
+           || esc(nvl(p_label, p_code)) || '</span>';
+  end chip;
+
+  procedure print_terms_js is
+    l_json clob;
+    l_pos  pls_integer := 1;
+    l_len  pls_integer;
+  begin
+    select json_objectagg(key t.code value
+             json_object('t' value initcap(replace(t.term_type, '_', ' ')),
+                         'd' value t.definition) returning clob)
+      into l_json
+      from vw_term t
+     where t.status = 'ACTIVE';
+    htp.prn('<script>window.vwTerms=');
+    l_len := dbms_lob.getlength(l_json);
+    while l_pos <= l_len loop
+      htp.prn(dbms_lob.substr(l_json, 8000, l_pos));
+      l_pos := l_pos + 8000;
+    end loop;
+    htp.prn(';</script>');
+  end print_terms_js;
 
 end vw_fmt;
 /
@@ -96,7 +140,8 @@ comment on table vw_trait_v is 'Every trait assignment with its printed label (n
 -- One line of traits per owner: 'ACCURATE 1, BRUTAL 1, COMBO'
 create or replace view vw_trait_list_v as
 select owner_type, owner_id,
-       listagg(label, ', ') within group (order by label) traits
+       listagg(label, ', ') within group (order by label) traits,
+       listagg(vw_fmt.chip(code, label), ' ') within group (order by label) traits_html
   from vw_trait_v
  where parent_id is null
  group by owner_type, owner_id;
@@ -109,7 +154,7 @@ select i.item_id, i.item_type, f.code faction_code, f.name faction_name,
        i.name, i.variant_label,
        i.name || case when i.variant_label is not null then ' (' || i.variant_label || ')' end display_name,
        i.base_item_id, w.slot_code, ab.ability_kind,
-       tl.traits, i.rules_text,
+       tl.traits, tl.traits_html, i.rules_text,
        (select listagg(mt.code, ', ') within group (order by mt.code)
           from vw_item_munition_type im join vw_term mt on mt.term_id = im.munition_type_term_id
          where im.item_id = i.item_id) munition_types,
@@ -128,7 +173,7 @@ select i.item_id, i.item_type, f.code faction_code, f.name faction_name,
 
 create or replace view vw_armor_v as
 select i.item_id, i.name, ar.spd, ar.bod, ar.mnd, ar.wil, ar.sig, ar.arm, ar.wounds_mod,
-       kt.code keyword, iv.traits, iv.allowed_classes
+       kt.code keyword, iv.traits, iv.traits_html, iv.allowed_classes
   from vw_armor ar
   join vw_item i on i.item_id = ar.item_id
   join vw_item_v iv on iv.item_id = ar.item_id
@@ -142,7 +187,17 @@ select u.unit_id, f.code faction_code, u.name, u.threat_cost,
        u.spd, u.bod, u.mnd, u.wil, u.sig, u.arm, u.wnd, u.ap,
        'SPD ' || u.spd || '" | BOD ' || u.bod || ' | MND ' || u.mnd || ' | WIL ' || u.wil ||
        ' | SIG ' || u.sig || ' | ARM ' || u.arm || ' | WND ' || u.wnd || ' | AP ' || u.ap stat_line,
-       tl.traits,
+       tl.traits, tl.traits_html,
+       (select listagg(vw_fmt.chip(code), ' ') within group (order by code) from (
+          select k.code from vw_unit_keyword uk join vw_term k on k.term_id = uk.keyword_term_id where uk.unit_id = u.unit_id
+          union
+          select k.code from vw_faction_keyword fk join vw_term k on k.term_id = fk.keyword_term_id where fk.faction_id = u.faction_id)) keywords_html,
+       (select listagg('<b>' || vw_fmt.esc(iv.display_name) || '</b> ' || iv.traits_html, '<br>') within group (order by iv.display_name)
+          from vw_unit_weapon uw join vw_item_v iv on iv.item_id = uw.item_id
+         where uw.unit_id = u.unit_id and uw.slot = 'PRIMARY') primary_weapon_html,
+       (select listagg('<b>' || vw_fmt.esc(iv.display_name) || '</b> ' || iv.traits_html, '<br>') within group (order by iv.display_name)
+          from vw_unit_weapon uw join vw_item_v iv on iv.item_id = uw.item_id
+         where uw.unit_id = u.unit_id and uw.slot = 'SECONDARY') secondary_weapon_html,
        (select listagg(code, ', ') within group (order by code) from (
           select k.code from vw_unit_keyword uk join vw_term k on k.term_id = uk.keyword_term_id where uk.unit_id = u.unit_id
           union
@@ -163,7 +218,7 @@ select u.unit_id, f.code faction_code, u.name, u.threat_cost,
 --------------------------------------------------------------------------------
 create or replace view vw_class_v as
 select c.class_id, c.name, c.base_wounds, c.bonus_attribute_code, a.name bonus_attribute,
-       tl.traits, c.sort_order, c.status
+       tl.traits, tl.traits_html, c.sort_order, c.status
   from vw_class c
   left join vw_attribute a on a.attribute_code = c.bonus_attribute_code
   left join vw_trait_list_v tl on tl.owner_type = 'CLASS' and tl.owner_id = c.class_id;

@@ -59,6 +59,21 @@ If a script fails partway through, run `00_drop_all.sql` and start again from `0
 - **Bulk loads:** call `vw_audit.set_logging(false)` first so the change log isn't filled, then `set_logging(true)`. Audit columns are still stamped.
 - **Review list:** `select * from vw_data_health_v;` shows missing definitions, unused terms and empty profiles.
 
+## The APEX app (app 100)
+
+The app's source is the split SQL export in `apex/f100/` (one file per page). It is installed and exported over the same REST endpoint:
+
+```bash
+python3 -I tools/gen_apex_pages.py      # regenerate the generated pages (10-60, global page)
+python3 -I tools/apex_app.py import     # install apex/f100 into the workspace (replaces app 100)
+python3 -I tools/apex_app.py export     # pull the app back after edits in the App Builder
+```
+
+- Generated pages are defined in `tools/gen_apex_pages.py`. The term-popup script and styles are in `apex/src/`.
+- **Export after every App Builder session**, then commit, so the builder changes aren't overwritten by the next import.
+- The export's session checksum salt is a secret. The tool keeps it in `apex/.local/` (ignored by git) and puts it back on import.
+- Import uses a staging table `DEV_APP_FILE` in the schema.
+
 ## Regenerate the catalog load
 
 Only needed to reload from the spreadsheet (for example, into a fresh database):

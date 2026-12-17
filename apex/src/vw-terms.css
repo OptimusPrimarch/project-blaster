@@ -1,0 +1,30 @@
+/* Voidwatch: rules-term chips and their popup */
+.vw-term {
+  display: inline-block;
+  margin: 1px 2px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid var(--ut-component-border-color, rgba(0,0,0,.2));
+  background: var(--ut-component-highlight-background-color, rgba(0,0,0,.04));
+  font-size: .8125rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: help;
+}
+.vw-term:hover, .vw-term:focus { border-color: var(--ut-palette-primary, #056ac8); outline: none; }
+.vw-pop {
+  display: none;
+  position: absolute;
+  z-index: 10000;
+  max-width: 360px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--ut-body-background-color, #fff);
+  color: var(--ut-body-text-color, #222);
+  border: 1px solid var(--ut-component-border-color, rgba(0,0,0,.2));
+  box-shadow: 0 4px 16px rgba(0,0,0,.2);
+  font-size: .875rem;
+  line-height: 1.4;
+}
+.vw-pop-head { font-weight: 700; margin-bottom: 4px; }
+.vw-pop-type { font-weight: 400; opacity: .7; margin-left: 8px; font-size: .75rem; text-transform: uppercase; }

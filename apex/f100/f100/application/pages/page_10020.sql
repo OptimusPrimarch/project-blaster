@@ -1,0 +1,227 @@
+prompt --application/pages/page_10020
+begin
+--   Manifest
+--     PAGE: 10020
+--   Manifest End
+wwv_flow_imp.component_begin (
+ p_version_yyyy_mm_dd=>'2026.04.07'
+,p_release=>'26.2.1'
+,p_default_workspace_id=>8557037856432863
+,p_default_application_id=>100
+,p_default_id_offset=>0
+,p_default_owner=>'VOIDWATCH_GAME'
+);
+wwv_flow_imp_page.create_page(
+ p_id=>10020
+,p_name=>'Application Appearance'
+,p_alias=>'APPLICATION-APPEARANCE'
+,p_page_mode=>'MODAL'
+,p_step_title=>'Application Appearance'
+,p_autocomplete_on_off=>'OFF'
+,p_group_id=>wwv_flow_imp.id(8606704057559908)
+,p_step_template=>2103835248774687739
+,p_page_template_options=>'#DEFAULT#'
+,p_required_role=>wwv_flow_imp.id(8605196331559885)
+,p_required_patch=>wwv_flow_imp.id(8603451800559867)
+,p_dialog_resizable=>'Y'
+,p_protection_level=>'C'
+,p_help_text=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'<p>Select the default color scheme used to display the application.</p>',
+'<p>If <strong>Allow all End Users to choose Theme Style</strong> is checked, then each end user can select from the available theme styles by clicking the <em>Customize</em> link in the bottom left corner of the Home page.</p>'))
+,p_page_component_map=>'16'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(8625525591560446)
+,p_plug_name=>'Buttons'
+,p_static_id=>'buttons'
+,p_region_template_options=>'#DEFAULT#'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>2129856781885180476
+,p_plug_display_sequence=>10
+,p_plug_display_point=>'REGION_POSITION_03'
+,p_plug_item_display_point=>'ABOVE'
+,p_plug_query_num_rows=>15
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'expand_shortcuts', 'N',
+  'output_as', 'HTML')).to_clob
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(8625670974560446)
+,p_plug_name=>'Configure Appearance'
+,p_static_id=>'configure-appearance'
+,p_region_template_options=>'#DEFAULT#'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>4504868307683981366
+,p_plug_display_sequence=>20
+,p_plug_item_display_point=>'BELOW'
+,p_plug_query_num_rows=>15
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'expand_shortcuts', 'N',
+  'output_as', 'HTML')).to_clob
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(8626631307560450)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(8625525591560446)
+,p_button_name=>'CANCEL'
+,p_static_id=>'cancel'
+,p_show_as_disabled=>false
+,p_button_action=>'DEFINED_BY_DA_ACTION'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'Cancel'
+,p_button_position=>'PREVIOUS'
+,p_button_execute_validations=>'N'
+,p_warn_on_unsaved_changes=>null
+);
+wwv_flow_imp_page.create_component_da_action(
+ p_id=>wwv_flow_imp.id(8627148754560452)
+,p_button_id=>wwv_flow_imp.id(8626631307560450)
+,p_action_sequence=>10
+,p_action=>'NATIVE_DIALOG_CANCEL'
+,p_static_id=>'native-dialog-cancel'
+,p_stop_execution_on_error=>true
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(8627617105560457)
+,p_button_sequence=>20
+,p_button_plug_id=>wwv_flow_imp.id(8625525591560446)
+,p_button_name=>'SAVE'
+,p_static_id=>'save'
+,p_show_as_disabled=>false
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4075790603270660137
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'Apply Changes'
+,p_button_position=>'NEXT'
+);
+wwv_flow_imp_page.create_page_branch(
+ p_id=>wwv_flow_imp.id(8628105700560458)
+,p_branch_name=>'Branch to Admin Page'
+,p_branch_action=>'f?p=&APP_ID.:10000:&APP_SESSION.::&DEBUG.:RP::&success_msg=#SUCCESS_MSG#'
+,p_branch_point=>'AFTER_PROCESSING'
+,p_branch_type=>'REDIRECT_URL'
+,p_branch_sequence=>10
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(8628467030560459)
+,p_name=>'P10020_DESKTOP_THEME_STYLE_ID'
+,p_is_required=>true
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(8625670974560446)
+,p_use_cache_before_default=>'NO'
+,p_prompt=>'Theme Style'
+,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select s.theme_style_id',
+'from apex_application_theme_styles s,',
+'    apex_application_themes t',
+'where s.application_id = t.application_id',
+'    and s.theme_number = t.theme_number',
+'    and s.application_id = :app_id',
+'    and s.is_current = ''Yes'''))
+,p_source_type=>'QUERY'
+,p_display_as=>'NATIVE_SELECT_LIST'
+,p_named_lov=>'DESKTOP THEME STYLES'
+,p_cHeight=>1
+,p_grid_label_column_span=>3
+,p_display_when=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select null',
+'  from apex_application_theme_styles s,',
+'       apex_application_themes t',
+' where s.application_id = t.application_id',
+'   and s.theme_number   = t.theme_number',
+'   and s.application_id = :app_id'))
+,p_display_when_type=>'EXISTS'
+,p_field_template=>1612549609962752680
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_restricted_characters=>'WEB_SAFE'
+,p_inline_help_text=>'The default Theme Style applies to all users.'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'page_action_on_selection', 'NONE')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(8629151619560478)
+,p_name=>'P10020_END_USER_STYLE'
+,p_item_sequence=>30
+,p_item_plug_id=>wwv_flow_imp.id(8625670974560446)
+,p_use_cache_before_default=>'NO'
+,p_prompt=>'End User Theme Preference'
+,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select a.theme_style_by_user_pref',
+'  from apex_applications a',
+' where a.application_id  = :app_id'))
+,p_source_type=>'QUERY'
+,p_display_as=>'NATIVE_CHECKBOX'
+,p_named_lov=>'USER_THEME_PREFERENCE'
+,p_grid_label_column_span=>0
+,p_field_template=>2044213549383960320
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_inline_help_text=>'If checked, end users may choose their own Theme Style using the Customize link.'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'number_of_columns', '1')).to_clob
+,p_multi_value_type=>'SEPARATED'
+,p_multi_value_separator=>':'
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(8630627944560485)
+,p_process_sequence=>20
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Save End User Style Preference'
+,p_static_id=>'save-end-user-style-preference'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'    l_enabled boolean := case when :P10020_END_USER_STYLE = ''Yes'' then true else false end;',
+'begin',
+'    for l_theme in ( select theme_number',
+'                       from apex_applications',
+'                      where application_id  = :APP_ID )',
+'    loop',
+'        if l_enabled then',
+'            apex_theme.enable_user_style (',
+'                p_application_id => :APP_ID,',
+'                p_theme_number   => l_theme.theme_number );',
+'        else',
+'            apex_theme.disable_user_style (',
+'                p_application_id => :APP_ID,',
+'                p_theme_number   => l_theme.theme_number );',
+'            apex_theme.clear_all_users_style(:APP_ID);',
+'        end if;',
+'    end loop;',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_success_message=>'Application Appearance Settings Saved.'
+,p_internal_uid=>8630627944560485
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(8630273237560483)
+,p_process_sequence=>10
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Save Theme Style'
+,p_static_id=>'save-theme-style'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'if :P10020_DESKTOP_THEME_STYLE_ID is not null then',
+'    for l_theme in (select theme_number',
+'                      from apex_application_themes',
+'                     where application_id = :app_id',
+'                       and is_current     = ''Yes'')',
+'    loop',
+'        apex_util.set_current_theme_style (',
+'            p_theme_number   => l_theme.theme_number,',
+'            p_theme_style_id => :P10020_DESKTOP_THEME_STYLE_ID',
+'            );',
+'    end loop;',
+'end if;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_success_message=>'Application Appearance Settings Saved.'
+,p_internal_uid=>8630273237560483
+);
+wwv_flow_imp.component_end;
+end;
+/

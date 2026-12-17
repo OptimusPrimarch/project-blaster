@@ -1,0 +1,290 @@
+prompt --application/pages/page_00040
+begin
+--   Manifest
+--     PAGE: 00040
+--   Manifest End
+wwv_flow_imp.component_begin (
+ p_version_yyyy_mm_dd=>'2026.04.07'
+,p_release=>'26.2.1'
+,p_default_workspace_id=>8557037856432863
+,p_default_application_id=>100
+,p_default_id_offset=>0
+,p_default_owner=>'VOIDWATCH_GAME'
+);
+wwv_flow_imp_page.create_page(
+ p_id=>40
+,p_name=>'Classes and Armor'
+,p_alias=>'CLASSES'
+,p_step_title=>'Classes and Armor'
+,p_autocomplete_on_off=>'OFF'
+,p_step_template=>4075783602716660119
+,p_page_template_options=>'#DEFAULT#'
+,p_protection_level=>'C'
+,p_help_text=>'Knight classes and armor patterns. Knight wounds = class base wounds + armor wounds modifier.'
+,p_page_component_map=>'18'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000040001)
+,p_plug_name=>'Classes'
+,p_static_id=>'classes'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>2103954283454391425
+,p_plug_display_sequence=>10
+,p_plug_item_display_point=>'ABOVE'
+,p_query_type=>'SQL'
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select class_id, name, base_wounds, bonus_attribute, traits_html traits, sort_order',
+'  from vw_class_v',
+' where status = ''ACTIVE'''))
+,p_plug_source_type=>'NATIVE_IR'
+,p_ai_enabled=>false
+);
+wwv_flow_imp_page.create_worksheet(
+ p_id=>wwv_flow_imp.id(71000000040002)
+,p_max_row_count_message=>'The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.'
+,p_no_data_found_message=>'No data found.'
+,p_pagination_type=>'ROWS_X_TO_Y'
+,p_pagination_display_pos=>'BOTTOM_RIGHT'
+,p_report_list_mode=>'TABS'
+,p_lazy_loading=>false
+,p_show_detail_link=>'N'
+,p_download_formats=>'CSV:HTML:XLSX:PDF'
+,p_internal_uid=>71000000040002
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040004)
+,p_db_column_name=>'CLASS_ID'
+,p_display_order=>1
+,p_column_identifier=>'A'
+,p_column_label=>'Id'
+,p_column_type=>'NUMBER'
+,p_display_text_as=>'HIDDEN_ESCAPE_SC'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040005)
+,p_db_column_name=>'NAME'
+,p_display_order=>2
+,p_column_identifier=>'B'
+,p_column_label=>'Class'
+,p_column_type=>'STRING'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040006)
+,p_db_column_name=>'BASE_WOUNDS'
+,p_display_order=>3
+,p_column_identifier=>'C'
+,p_column_label=>'Base Wounds'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_heading_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040007)
+,p_db_column_name=>'BONUS_ATTRIBUTE'
+,p_display_order=>4
+,p_column_identifier=>'D'
+,p_column_label=>'Bonus +1'
+,p_column_type=>'STRING'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040008)
+,p_db_column_name=>'TRAITS'
+,p_display_order=>5
+,p_column_identifier=>'E'
+,p_column_label=>'Traits'
+,p_column_type=>'STRING'
+,p_display_text_as=>'WITHOUT_MODIFICATION'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040009)
+,p_db_column_name=>'SORT_ORDER'
+,p_display_order=>6
+,p_column_identifier=>'F'
+,p_column_label=>'Order'
+,p_column_type=>'NUMBER'
+,p_display_text_as=>'HIDDEN_ESCAPE_SC'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_rpt(
+ p_id=>wwv_flow_imp.id(71000000040003)
+,p_application_user=>'APXWS_DEFAULT'
+,p_report_seq=>10
+,p_report_alias=>'71000000040002'
+,p_status=>'PUBLIC'
+,p_is_default=>'Y'
+,p_report_columns=>'NAME:BASE_WOUNDS:BONUS_ATTRIBUTE:TRAITS'
+,p_sort_column_1=>'SORT_ORDER'
+,p_sort_direction_1=>'ASC'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000040010)
+,p_plug_name=>'Armor'
+,p_static_id=>'armor'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>2103954283454391425
+,p_plug_display_sequence=>20
+,p_plug_item_display_point=>'ABOVE'
+,p_query_type=>'SQL'
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select item_id, name, spd, bod, mnd, wil, sig, arm, wounds_mod, traits_html traits, allowed_classes',
+'  from vw_armor_v'))
+,p_plug_source_type=>'NATIVE_IR'
+,p_ai_enabled=>false
+);
+wwv_flow_imp_page.create_worksheet(
+ p_id=>wwv_flow_imp.id(71000000040011)
+,p_max_row_count_message=>'The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.'
+,p_no_data_found_message=>'No data found.'
+,p_pagination_type=>'ROWS_X_TO_Y'
+,p_pagination_display_pos=>'BOTTOM_RIGHT'
+,p_report_list_mode=>'TABS'
+,p_lazy_loading=>false
+,p_show_detail_link=>'N'
+,p_download_formats=>'CSV:HTML:XLSX:PDF'
+,p_internal_uid=>71000000040011
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040013)
+,p_db_column_name=>'ITEM_ID'
+,p_display_order=>1
+,p_column_identifier=>'A'
+,p_column_label=>'Id'
+,p_column_type=>'NUMBER'
+,p_display_text_as=>'HIDDEN_ESCAPE_SC'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040014)
+,p_db_column_name=>'NAME'
+,p_display_order=>2
+,p_column_identifier=>'B'
+,p_column_label=>'Armor'
+,p_column_type=>'STRING'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040015)
+,p_db_column_name=>'SPD'
+,p_display_order=>3
+,p_column_identifier=>'C'
+,p_column_label=>'SPD'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_heading_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040016)
+,p_db_column_name=>'BOD'
+,p_display_order=>4
+,p_column_identifier=>'D'
+,p_column_label=>'BOD'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_heading_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040017)
+,p_db_column_name=>'MND'
+,p_display_order=>5
+,p_column_identifier=>'E'
+,p_column_label=>'MND'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_heading_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040018)
+,p_db_column_name=>'WIL'
+,p_display_order=>6
+,p_column_identifier=>'F'
+,p_column_label=>'WIL'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_heading_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040019)
+,p_db_column_name=>'SIG'
+,p_display_order=>7
+,p_column_identifier=>'G'
+,p_column_label=>'SIG'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_heading_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040020)
+,p_db_column_name=>'ARM'
+,p_display_order=>8
+,p_column_identifier=>'H'
+,p_column_label=>'ARM'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_heading_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040021)
+,p_db_column_name=>'WOUNDS_MOD'
+,p_display_order=>9
+,p_column_identifier=>'I'
+,p_column_label=>'Wounds +'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_heading_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040022)
+,p_db_column_name=>'TRAITS'
+,p_display_order=>10
+,p_column_identifier=>'J'
+,p_column_label=>'Traits'
+,p_column_type=>'STRING'
+,p_display_text_as=>'WITHOUT_MODIFICATION'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000040023)
+,p_db_column_name=>'ALLOWED_CLASSES'
+,p_display_order=>11
+,p_column_identifier=>'K'
+,p_column_label=>'Classes'
+,p_column_type=>'STRING'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_rpt(
+ p_id=>wwv_flow_imp.id(71000000040012)
+,p_application_user=>'APXWS_DEFAULT'
+,p_report_seq=>10
+,p_report_alias=>'71000000040011'
+,p_status=>'PUBLIC'
+,p_is_default=>'Y'
+,p_report_columns=>'NAME:SPD:BOD:MND:WIL:SIG:ARM:WOUNDS_MOD:TRAITS:ALLOWED_CLASSES'
+,p_sort_column_1=>'ARM'
+,p_sort_direction_1=>'ASC'
+,p_sort_column_2=>'NAME'
+,p_sort_direction_2=>'ASC'
+);
+wwv_flow_imp.component_end;
+end;
+/
