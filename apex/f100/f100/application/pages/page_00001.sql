@@ -24,16 +24,18 @@ wwv_flow_imp_page.create_page(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(8614589595560039)
-,p_plug_name=>'Voidwatch TacNET'
-,p_static_id=>'voidwatch-codex'
+,p_plug_name=>'Voidwatch Banner'
+,p_static_id=>'voidwatch-banner'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_escape_on_http_output=>'Y'
-,p_plug_template=>2677445476673898083
+,p_plug_template=>3374665444246510938
 ,p_plug_display_sequence=>10
-,p_plug_display_point=>'REGION_POSITION_01'
 ,p_plug_item_display_point=>'ABOVE'
-,p_plug_query_num_rows=>15
-,p_region_image=>'#APP_FILES#icons/app-icon-512.png'
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'<div style="text-align:center;padding:8px 0 16px">',
+'  <img src="#APP_FILES#voidwatch-banner.webp" alt="Voidwatch" width="1200" height="600"',
+'       style="width:100%;max-width:720px;height:auto">',
+'</div>'))
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'expand_shortcuts', 'N',
   'output_as', 'HTML')).to_clob
