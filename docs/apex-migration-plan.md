@@ -74,12 +74,9 @@ as tables instead of JSON (this also allows squad sharing and reports).
 
 ## 4. Open items
 
-1. **The sheet export in the repo is old.** It predates the 2026-09-29/30 fixes: no `Ref_Munitions`,
-   no `Master_NPCs` column O (AP), one-column `Ref_Conditions`, IDs still `=ROW()-1`.
-   Load from a fresh export.
-2. **Existing squads.** The new site is a different web address, so it can't read the old
-   site's localStorage, and User Properties are only readable by each player. Options:
-   a temporary "Export squads" code in the old app plus "Import" in the new one, or a fresh start.
+1. ~~The sheet export in the repo is old.~~ **Done 2026-12-17:** all four Apps Script fix passes
+   (09-29, 09-30, 09-30b, 10-09) applied to the .xlsx with `tools/apply_sheet_fixes.py`.
+2. ~~Existing squads.~~ **Decided:** not migrated; players start fresh.
 3. `appsscript.json` and `docs/OUTSTANDING_RULES.md` (referenced in Code.gs) aren't in the repo.
 4. **Always Free limits.** Oracle stops an Always-Free database after a period of inactivity
    (7 days at time of writing) and may later reclaim it. Check Oracle's current terms.
