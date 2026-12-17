@@ -19,13 +19,16 @@ wwv_flow_imp_page.create_page(
 ,p_autocomplete_on_off=>'OFF'
 ,p_javascript_code=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '/* Game board (page 81).',
-'   Taps call the page''s ACT process, which returns the new board. Every 4 seconds the page asks the',
+'   Taps call the page''s ACT process, which returns the new board. After each tap an Undo bar shows',
+'   for a few seconds; it calls the UNDO process. New round runs the same way (ROUND process). Every 4 seconds the page asks the',
 '   BOARD process whether the game changed (another player tapped); if so it redraws.',
 '   Open panels (Conditions, Profile) are remembered per model so a redraw does not close them.',
 '   No ampersand characters in this file: APEX would treat them as substitution strings. */',
 'var vwGame = (function () {',
 '  var open = {};',
 '  var busy = false;',
+'  var undoTimer = null;',
+'  var UNDO_SECONDS = 8;',
 '',
 '  function board() { return document.getElementById(''vw-board''); }',
 '',
@@ -64,6 +67,56 @@ wwv_flow_imp_page.create_page(
 '      }',
 '      if (data.v !== undefined) { b.setAttribute(''data-version'', data.v); }',
 '    }',
+'    if (data.undo) { showUndo(data.undo); }',
+'  }',
+'',
+'  function hideUndo() {',
+'    var bar = document.getElementById(''vw-undo'');',
+'    if (bar) { bar.classList.remove(''is-open''); }',
+'    clearTimeout(undoTimer);',
+'  }',
+'',
+'  /* A bar at the bottom of the screen: what just happened, and an Undo button. */',
+'  function showUndo(undo) {',
+'    var bar = document.getElementById(''vw-undo'');',
+'    if (!bar) {',
+'      bar = document.createElement(''div'');',
+'      bar.id = ''vw-undo'';',
+'      bar.setAttribute(''role'', ''status'');',
+'      bar.innerHTML = ''<span class="vw-undo-text"></span><button type="button" class="vw-b">Undo</button>''',
+'        + ''<span class="vw-undo-time"></span>'';',
+'      document.body.appendChild(bar);',
+'      bar.querySelector(''button'').addEventListener(''click'', function () {',
+'        var id = bar.getAttribute(''data-id'');',
+'        hideUndo();',
+'        busy = true;',
+'        apex.server.process(''UNDO'', { x01: id }, { dataType: ''json'' })',
+'          .done(apply)',
+'          .fail(function () { apex.message.alert(''Could not reach the server. Check your connection and try again.''); })',
+'          .always(function () { busy = false; });',
+'      });',
+'    }',
+'    bar.setAttribute(''data-id'', undo.id);',
+'    bar.querySelector(''.vw-undo-text'').textContent = undo.label;',
+'    var time = bar.querySelector(''.vw-undo-time'');',
+'    time.style.animation = ''none'';',
+'    void time.offsetWidth;  /* restart the countdown line */',
+'    time.style.animation = ''vw-undo-count '' + UNDO_SECONDS + ''s linear forwards'';',
+'    bar.classList.add(''is-open'');',
+'    clearTimeout(undoTimer);',
+'    undoTimer = setTimeout(hideUndo, UNDO_SECONDS * 1000);',
+'  }',
+'',
+'  function newRound() {',
+'    apex.message.confirm(''Start the next round? Every model becomes Ready. Downed knights who were not ''',
+'      + ''stabilized become casualties (rulebook 6.5).'', function (ok) {',
+'      if (!ok) { return; }',
+'      busy = true;',
+'      apex.server.process(''ROUND'', {}, { dataType: ''json'' })',
+'        .done(apply)',
+'        .fail(function () { apex.message.alert(''Could not reach the server. Check your connection and try again.''); })',
+'        .always(function () { busy = false; });',
+'    });',
 '  }',
 '',
 '  function poll() {',
@@ -118,7 +171,7 @@ wwv_flow_imp_page.create_page(
 '    restore();',
 '  }',
 '',
-'  return { init: init };',
+'  return { init: init, newRound: newRound };',
 '})();',
 '',
 '/* Copy the value of an input (share link, TTS code) and confirm on the button. */',
@@ -215,7 +268,18 @@ wwv_flow_imp_page.create_page(
 '.vw-log ol { list-style: none; margin: 6px 0; padding: 0; max-height: 320px; overflow: auto; }',
 '.vw-log li { padding: 3px 0; border-top: 1px solid var(--ut-component-border-color, #e6e6e6); }',
 '.vw-spawn-sum { font-size: 1.1rem; }',
-'.vw-ucard h3 .vw-qty { font-size: .8em; }'))
+'.vw-ucard h3 .vw-qty { font-size: .8em; }',
+'.vw-kill { border-color: #b3261e; color: #ff8a80; font-weight: 700; font-size: .9rem; }',
+'.vw-kill:hover, .vw-kill:focus-visible { background: #b3261e; color: #fff; border-color: #b3261e; }',
+'/* Undo bar (appears for a few seconds after each tap on the board). */',
+'#vw-undo { position: fixed; left: 50%; bottom: 16px; z-index: 900; display: none; align-items: center; gap: 12px;',
+'  max-width: calc(100% - 24px); padding: 8px 8px 8px 16px; transform: translateX(-50%); overflow: hidden;',
+'  border-radius: 8px; background: #2b2f36; color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.45); }',
+'#vw-undo.is-open { display: flex; }',
+'#vw-undo .vw-undo-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+'#vw-undo .vw-b { border-color: #ff6a13; color: #ff6a13; font-weight: 700; }',
+'#vw-undo .vw-undo-time { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #ff6a13; }',
+'@keyframes vw-undo-count { from { width: 100%; } to { width: 0; } }'))
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
 ,p_help_text=>'The shared board. Everyone in the game sees the same models; tap to change wounds, activation, Overwatch tokens and conditions. The board updates by itself every few seconds.'
@@ -352,14 +416,14 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_name=>'NEW_ROUND'
 ,p_static_id=>'new-round'
 ,p_show_as_disabled=>false
-,p_button_action=>'SUBMIT'
+,p_button_action=>'REDIRECT_URL'
 ,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
 ,p_button_template_id=>4075790603270660137
 ,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'New round'
 ,p_button_position=>'NEXT'
-,p_confirm_message=>'Start the next round? Every model becomes Ready. Downed knights who were not stabilized become casualties (rulebook 6.5).'
-,p_confirm_style=>'danger'
+,p_button_redirect_url=>'javascript:vwGame.newRound();'
+,p_button_execute_validations=>'N'
 ,p_button_condition=>'P81_CAN_PLAY'
 ,p_button_condition2=>'Y'
 ,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
@@ -385,7 +449,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_icon_css_classes=>'fa-random'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(71000000081020)
+ p_id=>wwv_flow_imp.id(71000000081019)
 ,p_branch_action=>'f?p=&APP_ID.:80:&APP_SESSION.::&DEBUG.:::&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
 ,p_branch_type=>'REDIRECT_URL'
@@ -393,7 +457,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(71000000081021)
+ p_id=>wwv_flow_imp.id(71000000081020)
 ,p_branch_action=>'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.::P81_CODE:&P81_CODE.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
 ,p_branch_type=>'REDIRECT_URL'
@@ -471,7 +535,7 @@ wwv_flow_imp_page.create_page_item(
   'value_protected', 'Y')).to_clob
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081022)
+ p_id=>wwv_flow_imp.id(71000000081021)
 ,p_process_sequence=>10
 ,p_process_point=>'ON_DEMAND'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -487,10 +551,10 @@ wwv_flow_imp_page.create_page_process(
 '  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000081022
+,p_internal_uid=>71000000081021
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081023)
+ p_id=>wwv_flow_imp.id(71000000081024)
 ,p_process_sequence=>20
 ,p_process_point=>'ON_DEMAND'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -498,10 +562,10 @@ wwv_flow_imp_page.create_page_process(
 ,p_static_id=>'board'
 ,p_process_sql_clob=>'vw_game_api.print_board_json(:P81_GAME_ID, to_number(apex_application.g_x01));'
 ,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000081023
+,p_internal_uid=>71000000081024
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081019)
+ p_id=>wwv_flow_imp.id(71000000081018)
 ,p_process_sequence=>30
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -514,7 +578,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_when=>'DELETE_GAME'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
 ,p_process_success_message=>'Game deleted.'
-,p_internal_uid=>71000000081019
+,p_internal_uid=>71000000081018
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(71000000081017)
@@ -559,19 +623,40 @@ wwv_flow_imp_page.create_page_process(
 ,p_internal_uid=>71000000081016
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081018)
-,p_process_sequence=>20
-,p_process_point=>'AFTER_SUBMIT'
+ p_id=>wwv_flow_imp.id(71000000081022)
+,p_process_sequence=>30
+,p_process_point=>'ON_DEMAND'
 ,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'New round'
-,p_static_id=>'new-round'
-,p_process_sql_clob=>'vw_game_api.new_round(:P81_GAME_ID);'
+,p_process_name=>'ROUND'
+,p_static_id=>'round'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'begin',
+'  vw_game_api.new_round(:P81_GAME_ID);',
+'  vw_game_api.print_board_json(:P81_GAME_ID, null);',
+'exception when others then',
+'  rollback;',
+'  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
+'end;'))
 ,p_process_clob_language=>'PLSQL'
-,p_process_error_message=>'#SQLERRM_TEXT#'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>'NEW_ROUND'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
-,p_internal_uid=>71000000081018
+,p_internal_uid=>71000000081022
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000081023)
+,p_process_sequence=>40
+,p_process_point=>'ON_DEMAND'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'UNDO'
+,p_static_id=>'undo'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'begin',
+'  vw_game_api.undo(to_number(apex_application.g_x01));',
+'  vw_game_api.print_board_json(:P81_GAME_ID, null);',
+'exception when others then',
+'  rollback;',
+'  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_internal_uid=>71000000081023
 );
 wwv_flow_imp.component_end;
 end;

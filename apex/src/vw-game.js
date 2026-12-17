@@ -1,11 +1,14 @@
 /* Game board (page 81).
-   Taps call the page's ACT process, which returns the new board. Every 4 seconds the page asks the
+   Taps call the page's ACT process, which returns the new board. After each tap an Undo bar shows
+   for a few seconds; it calls the UNDO process. New round runs the same way (ROUND process). Every 4 seconds the page asks the
    BOARD process whether the game changed (another player tapped); if so it redraws.
    Open panels (Conditions, Profile) are remembered per model so a redraw does not close them.
    No ampersand characters in this file: APEX would treat them as substitution strings. */
 var vwGame = (function () {
   var open = {};
   var busy = false;
+  var undoTimer = null;
+  var UNDO_SECONDS = 8;
 
   function board() { return document.getElementById('vw-board'); }
 
@@ -44,6 +47,56 @@ var vwGame = (function () {
       }
       if (data.v !== undefined) { b.setAttribute('data-version', data.v); }
     }
+    if (data.undo) { showUndo(data.undo); }
+  }
+
+  function hideUndo() {
+    var bar = document.getElementById('vw-undo');
+    if (bar) { bar.classList.remove('is-open'); }
+    clearTimeout(undoTimer);
+  }
+
+  /* A bar at the bottom of the screen: what just happened, and an Undo button. */
+  function showUndo(undo) {
+    var bar = document.getElementById('vw-undo');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'vw-undo';
+      bar.setAttribute('role', 'status');
+      bar.innerHTML = '<span class="vw-undo-text"></span><button type="button" class="vw-b">Undo</button>'
+        + '<span class="vw-undo-time"></span>';
+      document.body.appendChild(bar);
+      bar.querySelector('button').addEventListener('click', function () {
+        var id = bar.getAttribute('data-id');
+        hideUndo();
+        busy = true;
+        apex.server.process('UNDO', { x01: id }, { dataType: 'json' })
+          .done(apply)
+          .fail(function () { apex.message.alert('Could not reach the server. Check your connection and try again.'); })
+          .always(function () { busy = false; });
+      });
+    }
+    bar.setAttribute('data-id', undo.id);
+    bar.querySelector('.vw-undo-text').textContent = undo.label;
+    var time = bar.querySelector('.vw-undo-time');
+    time.style.animation = 'none';
+    void time.offsetWidth;  /* restart the countdown line */
+    time.style.animation = 'vw-undo-count ' + UNDO_SECONDS + 's linear forwards';
+    bar.classList.add('is-open');
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(hideUndo, UNDO_SECONDS * 1000);
+  }
+
+  function newRound() {
+    apex.message.confirm('Start the next round? Every model becomes Ready. Downed knights who were not '
+      + 'stabilized become casualties (rulebook 6.5).', function (ok) {
+      if (!ok) { return; }
+      busy = true;
+      apex.server.process('ROUND', {}, { dataType: 'json' })
+        .done(apply)
+        .fail(function () { apex.message.alert('Could not reach the server. Check your connection and try again.'); })
+        .always(function () { busy = false; });
+    });
   }
 
   function poll() {
@@ -98,7 +151,7 @@ var vwGame = (function () {
     restore();
   }
 
-  return { init: init };
+  return { init: init, newRound: newRound };
 })();
 
 /* Copy the value of an input (share link, TTS code) and confirm on the button. */

@@ -119,9 +119,9 @@ end if;""")
              url='f?p=&APP_ID.:83:&APP_SESSION.::&DEBUG.:83:P83_GAME_ID:&P81_GAME_ID.', **when('P81_CAN_PLAY'))
     p.button(btns, 'SPAWN', 'Spawn', 30, action='REDIRECT_PAGE', icon='fa-random',
              url='f?p=&APP_ID.:85:&APP_SESSION.::&DEBUG.:85:P85_GAME_ID:&P81_GAME_ID.', **when('P81_CAN_PLAY'))
-    new_round = p.button(btns, 'NEW_ROUND', 'New round', 40, hot=True, icon='fa-refresh',
-                         confirm='Start the next round? Every model becomes Ready. Downed knights who were not '
-                                 'stabilized become casualties (rulebook 6.5).', **when('P81_CAN_PLAY'))
+    # New round runs over AJAX (vwGame.newRound asks first) so it can be undone like a tap.
+    p.button(btns, 'NEW_ROUND', 'New round', 40, hot=True, icon='fa-refresh', action='REDIRECT_URL',
+             url='javascript:vwGame.newRound();', **when('P81_CAN_PLAY'))
     p.button(btns, 'END_GAME', 'End game', 50, action='REDIRECT_PAGE', icon='fa-flag-checkered',
              url='f?p=&APP_ID.:84:&APP_SESSION.::&DEBUG.:84:P84_GAME_ID:&P81_GAME_ID.', **when('P81_IS_HOST'))
     delete = p.button(btns, 'DELETE_GAME', 'Delete game', 60, danger=True,
@@ -146,7 +146,6 @@ begin
   end if;
 end;""", point='BEFORE_HEADER', error_text=False)
     p.process('Join game', 10, 'vw_game_api.join_game(:P81_GAME_ID);', when_requests='JOIN', success='You joined the game.')
-    p.process('New round', 20, 'vw_game_api.new_round(:P81_GAME_ID);', when_requests='NEW_ROUND')
     p.process('Delete game', 30, 'vw_game_api.delete_game(:P81_GAME_ID);', when_requests='DELETE_GAME',
               success='Game deleted.')
     p.branch(10, 'f?p=&APP_ID.:80:&APP_SESSION.::&DEBUG.:::&success_msg=#SUCCESS_MSG#', delete)
@@ -155,6 +154,22 @@ end;""", point='BEFORE_HEADER', error_text=False)
 begin
   vw_game_api.act(to_number(apex_application.g_x01), apex_application.g_x02,
                   to_number(apex_application.g_x03), to_number(apex_application.g_x04));
+  vw_game_api.print_board_json(:P81_GAME_ID, null);
+exception when others then
+  rollback;
+  htp.prn('{"error":' || apex_json.stringify(regexp_replace(sqlerrm, '^ORA-[0-9]+: ')) || '}');
+end;""", point='ON_DEMAND', error_text=False)
+    p.process('ROUND', 30, """
+begin
+  vw_game_api.new_round(:P81_GAME_ID);
+  vw_game_api.print_board_json(:P81_GAME_ID, null);
+exception when others then
+  rollback;
+  htp.prn('{"error":' || apex_json.stringify(regexp_replace(sqlerrm, '^ORA-[0-9]+: ')) || '}');
+end;""", point='ON_DEMAND', error_text=False)
+    p.process('UNDO', 40, """
+begin
+  vw_game_api.undo(to_number(apex_application.g_x01));
   vw_game_api.print_board_json(:P81_GAME_ID, null);
 exception when others then
   rollback;
@@ -231,12 +246,16 @@ end if;""", point='BEFORE_HEADER')
 $('#P85_KNIGHTS').on('change', function () {
   var n = parseInt(this.value, 10);
   if (n > 0) { apex.item('P85_BUDGET').setValue(n * Number(apex.item('P85_TPK').getValue())); }
-});""", help_text='Random threats for a Threat Cost budget (4 per knight by default). Each profile appears once; '
-                  'cheap units come in groups. Add the result to a game to track it on the board.')
+});
+$('#P85_GAME_ID').on('change', function () { apex.page.submit('GAME'); });""",
+                 help_text='Random threats for a Threat Cost budget (4 per knight by default). Each profile appears once; '
+                           'cheap units come in groups. With a game picked, the knights and faction come from that game '
+                           'and the spawn only fills the room left: threats already on the table count against the '
+                           'budget and are not picked again.')
     p.page()
     f = p.region('Spawn Settings', 10, static_id='spawn-settings', span=4)
     res = p.region('Spawned Threats', 20, static_id='spawn-result', new_row=False, span=8,
-                   plsql='vw_game_api.print_spawn(:P85_RESULT, :P85_FACTION_ID, to_number(:P85_BUDGET));')
+                   plsql='vw_game_api.print_spawn(:P85_RESULT, :P85_FACTION_ID, to_number(:P85_BUDGET), :P85_GAME_ID);')
     p.select(f, 'P85_FACTION_ID', 'Enemy faction', ENEMY_FACTION_LOV, required=True, null_text='- Pick a faction -')
     p.text(f, 'P85_KNIGHTS', 'Knights on the table', 2, required=True, tag_attrs='inputmode="numeric"')
     p.text(f, 'P85_BUDGET', 'Threat Cost budget', 3, required=True, tag_attrs='inputmode="numeric"')
@@ -261,11 +280,11 @@ declare
 begin
   select num_value into :P85_TPK from vw_setting where code = 'THREAT_PER_KNIGHT';
   if :P85_GAME_ID is not null then
-    select share_code, nvl(:P85_FACTION_ID, faction_id) into :P85_GAME_CODE, :P85_FACTION_ID
+    -- A game sets the faction, and the knight count from its table (editable).
+    select share_code, faction_id into :P85_GAME_CODE, :P85_FACTION_ID
       from vw_game where game_id = :P85_GAME_ID;
     if :P85_KNIGHTS is null then
-      select count(*) into l_n from vw_game_model
-       where game_id = :P85_GAME_ID and knight_id is not null and state <> 'CASUALTY';
+      l_n := vw_game_api.knights_in_play(:P85_GAME_ID);
       if l_n > 0 then :P85_KNIGHTS := l_n; end if;
     end if;
   else
@@ -275,14 +294,35 @@ begin
   :P85_KNIGHTS    := nvl(:P85_KNIGHTS, 3);
   :P85_BUDGET     := nvl(:P85_BUDGET, to_number(:P85_KNIGHTS) * to_number(:P85_TPK));
 end;""", point='BEFORE_HEADER')
+    p.process('Game changed', 5, """
+:P85_KNIGHTS := null; :P85_BUDGET := null; :P85_RESULT := null; :P85_FACTION_ID := null;""", when_requests='GAME')
     p.process('Generate', 10, """
-if not regexp_like(:P85_BUDGET, '^[0-9]{1,3}$') or to_number(:P85_BUDGET) = 0 then
-  raise_application_error(-20300, 'Threat Cost budget must be a whole number from 1 to 999.');
-end if;
-:P85_RESULT := vw_game_api.spawn_roll(:P85_FACTION_ID, to_number(:P85_BUDGET));
-if :P85_RESULT is null then
-  raise_application_error(-20300, 'Nothing in that faction fits a budget of ' || :P85_BUDGET || '.');
-end if;""", when_requests='GENERATE')
+declare
+  l_room number;
+begin
+  if not regexp_like(:P85_BUDGET, '^[0-9]{1,3}$') or to_number(:P85_BUDGET) = 0 then
+    raise_application_error(-20300, 'Threat Cost budget must be a whole number from 1 to 999.');
+  end if;
+  if :P85_GAME_ID is null then
+    :P85_RESULT := vw_game_api.spawn_roll(:P85_FACTION_ID, to_number(:P85_BUDGET));
+    if :P85_RESULT is null then
+      raise_application_error(-20300, 'Nothing in that faction fits a budget of ' || :P85_BUDGET || '.');
+    end if;
+  else
+    -- Top up: only the room left, and only profiles not already on the table.
+    l_room := to_number(:P85_BUDGET) - vw_game_api.threat_in_play(:P85_GAME_ID);
+    if l_room <= 0 then
+      :P85_RESULT := null;
+      raise_application_error(-20300, 'The table is already at its budget (' || vw_game_api.threat_in_play(:P85_GAME_ID)
+        || ' of ' || :P85_BUDGET || ' Threat Cost). Kill something first, or raise the budget.');
+    end if;
+    :P85_RESULT := vw_game_api.spawn_roll(:P85_FACTION_ID, l_room, vw_game_api.units_in_play(:P85_GAME_ID));
+    if :P85_RESULT is null then
+      raise_application_error(-20300, 'No profile that is not already on the table fits the ' || l_room
+        || ' Threat Cost left.');
+    end if;
+  end if;
+end;""", when_requests='GENERATE')
     p.process('Add to game', 20, """
 if :P85_GAME_ID is null then
   raise_application_error(-20300, 'Pick a game to add the threats to.');
@@ -292,6 +332,7 @@ select share_code into :P85_GAME_CODE from vw_game where game_id = :P85_GAME_ID;
 :P85_RESULT := null;""", when_requests='ADD_TO_GAME', success='Threats added to the board.')
     p.branch(10, 'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.::P81_CODE:&P85_GAME_CODE.&success_msg=#SUCCESS_MSG#', add)
     p.branch(20, 'f?p=&APP_ID.:85:&APP_SESSION.::&DEBUG.:::', gen)
+    p.branch(30, 'f?p=&APP_ID.:85:&APP_SESSION.::&DEBUG.:::')
     out.append(p)
 
     # 86 Dice calculator -------------------------------------------------------
