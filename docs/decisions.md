@@ -94,6 +94,7 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 | Date | Topic | Decision |
 |---|---|---|
 | 2026-12-17 | App name | **Voidwatch TacNET** (display name; the URL alias stays `voidwatch-codex` so links and the QR code keep working). |
+| 2026-12-17 | Short link | GitHub Pages redirect `optimusprimarch.github.io/project-blaster/` (free, in this repo). Printed QR codes point at it, so a changed app URL only needs `site/` updated. |
 | 2026-12-17 | Squad builder | Cards + edit dialog; share links open for any signed-in user (read only, copy to own squads); weapon limits by slots as in the old app, hands deferred to the rules review. |
 | 2026-12-17 | COMBO downside | A model may attack with each COMBO weapon in the same activation, never both in one action; the second attack is at DISADVANTAGE 1. Text in `db/30_rules_errata.sql`. |
 
