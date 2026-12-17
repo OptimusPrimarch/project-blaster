@@ -68,6 +68,28 @@ Answers to `docs/apex-design-review.md` (2026-12-17). Newest decisions at the bo
 | N10 | Shared game with a **session ID that doubles as a share code**. Concurrent edits wanted if feasible. |
 | N11 | Campaigns: wanted, needs rules first. |
 
+## First load (2026-12-17): choices made while loading the sheet
+Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
+| Topic | What the load did |
+|---|---|
+| Faction keywords | SWARM is stored once on the faction, not on each unit. VOIDWATCH faction carries KNIGHT and VOIDWATCH. |
+| PARASITE FLYER | Dropped the FLYER *keyword* (it already has the FLYER trait; one code can't be both). |
+| LEAPER NIGHTMARE | Dropped PSIONIC (Q17). |
+| HULKING TALONS | Base profile ANTI-INFANTRY, STUN 1 (ANTI-INF is an alias). Variant "Siege": BRUTAL 3, STUN 1. |
+| GRENADE / MINE / MISSILE on items | Stored as the item's munition type, not as a trait. Venom mines are also MINE. |
+| Order of the Watchful | Gets MUNITIONS (CUSTOM AMMO); the three custom ammo rows are munition profiles. Pending the custom ammo brainstorm. |
+| Supersoldier | BASELINE ability; the other ten are ORDERs. |
+| Powers | "STRAIN n." prefix moved into a column. The two Psionic Lance rows are one power with two access rows (VOIDWATCH/MIND, SWARM/WILL). |
+| Conditions | Effects and applied/removed-by text from rulebook §10, renamed to sheet names (PINNED, STUNNED, BURNED). BLIND: ranged attacks only (Q7). TARGETED removes SHROUD. Added HACKED, JAMMED and the HACKABLE keyword. |
+| Added terms | PINNING (X) and REACH (X) (rulebook text). Aliases: FLY, BURNING (X), WATCHFUL, PIN, BLINDED, ANTI-INF, ANTI-X, IMMUNE (X), ENGULF (X) → BLAST (X), STAGGER → PINNING 1. |
+| OVERWATCH | Definition now says two tokens for a Knight, one for other models (Q10). |
+
+**Open items from the load**
+- COMMAND action (rulebook 3.3) not loaded: its code collides with the COMMAND unit keyword. Needs a new name for one of them.
+- SMOKE (X) not added: the sheet's SMOKE has no persistence value. Decide in the conditions overhaul.
+- PRONE, HUNKERED and INSPIRED have no effect text yet (`vw_data_health_v` lists them).
+- CLAWS (enemy weapon) has no traits in the sheet.
+
 ## Brainstorm queue (open)
 1. Combi-weapons / weapon composition (A13)
 2. Conditions overhaul (A16, Q8)

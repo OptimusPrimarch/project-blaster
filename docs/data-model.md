@@ -1,4 +1,6 @@
-# Voidwatch data model: draft v0.1 (for review before DDL)
+# Voidwatch data model: v0.2
+
+> **Built 2026-12-17.** The DDL is in `db/01_tables.sql` and is the authority where this page and the scripts differ. Run order and usage: `db/README.md`.
 
 Prefix `VW_` on every table. Surrogate keys are `GENERATED AS IDENTITY`; every table also gets
 audit columns (`created_by/at`, `updated_by/at`) and a `row_version` for optimistic locking.
