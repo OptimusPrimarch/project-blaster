@@ -1,0 +1,113 @@
+# Voidwatch database scripts
+
+Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous Database (Always Free, 26ai) with APEX. All objects are prefixed `VW_`.
+
+## Files (run in this order)
+
+| File | What it does | Safe to re-run? |
+|---|---|---|
+| `00_drop_all.sql` | **Deletes every `VW_` object and all data.** Only for a clean rebuild. | Yes (destructive) |
+| `01_tables.sql` | 39 tables, keys, check constraints, comments. | No (run 00 first) |
+| `02_audit.sql` | Packages `VW_AUDIT` and `VW_SCHEMA_UTIL`. Adds audit columns, indexes every foreign key, generates the audit/change-log triggers. | Yes |
+| `03_catalog_api.sql` | Package `VW_CATALOG`: lookups by name and the checked trait writers. | Yes |
+| `04_views.sql` | Package `VW_FMT` and the display views (`VW_UNIT_V`, `VW_ITEM_V`, `VW_TRAIT_V`, `VW_DATA_HEALTH_V`...). | Yes |
+| `05_auth.sql` | Package `VW_AUTH`: the app's sign-in hook (records the player, gives new accounts the Player role). | Yes |
+| `06_squad.sql` | View `VW_KNIGHT_V` and package `VW_SQUAD_API`: squad builder rules, saving, share codes, card HTML. | Yes |
+| `10_seed_reference.sql` | Attributes, settings, loadout slots, spawn rules. | No (empty tables only) |
+| `20_load_catalog.sql` | **Generated.** Terms, aliases, factions, classes, armor, weapons, equipment, Orders, munitions, enemy units, powers. | No (empty tables only) |
+| `30_rules_errata.sql` | Rules text changes made after the first load (newest at the bottom). | Yes |
+
+## Run it in APEX (first time)
+
+1. Sign in to your workspace (`VOIDWATCH_GAME`).
+2. **SQL Workshop > SQL Scripts > Upload**. Upload the `.sql` files, one at a time.
+3. Run them in the order above. You can skip `00` on a brand-new schema.
+4. After each run, open the results and check that **Statements with errors = 0**. The scripts end with a query for invalid objects, which should return no rows.
+5. `20_load_catalog.sql` ends by counting rows per table. Expected: 126 terms, 35 units, 136 items, 16 powers.
+
+If a script fails partway through, run `00_drop_all.sql` and start again from `01`.
+
+> **ORA-01031 (insufficient privileges) on `02_audit.sql`?** APEX runs scripts without database roles, so the schema needs direct grants. As `ADMIN` (Database Actions > SQL):
+> `grant create table, create view, create procedure, create trigger, create sequence to VOIDWATCH_GAME;`
+
+## One-time ADB setup (needed before any data loads)
+
+1. **Storage quota.** A new APEX workspace schema may have no quota, and every insert then fails with ORA-01950. As `ADMIN` (Database Actions > SQL):
+   `alter user VOIDWATCH_GAME quota unlimited on DATA;`
+2. **REST-Enabled SQL** (lets scripts run over HTTPS, without SQL Workshop). As `VOIDWATCH_GAME` in SQL Workshop > SQL Commands:
+   ```sql
+   begin
+     ords.enable_schema(p_enabled => true, p_schema => 'VOIDWATCH_GAME',
+       p_url_mapping_type => 'BASE_PATH', p_url_mapping_pattern => 'voidwatch_game',
+       p_auto_rest_auth => true);
+     commit;
+   end;
+   ```
+   The endpoint is `https://<adb-host>/ords/voidwatch_game/_/sql` and needs the schema login (Basic auth).
+   `tools/run_sql.py` posts script files to it (set `VW_SQL_URL`). In a Claude cloud session, the login is a network secret on the environment.
+
+## Day-to-day rules
+
+- **The database is the source of truth now.** Edit rules and profiles in the app (or in SQL), not in the spreadsheet. The spreadsheet was only the source for this first load.
+- **After any table change** (new table or column), run this so audit columns, foreign key indexes and triggers stay complete:
+  ```sql
+  begin vw_schema_util.refresh_all; end;
+  ```
+- **Write traits through `VW_CATALOG`**, not with plain inserts. It checks that the value fits the term (a number for BRUTAL (X), a keyword for ANTI-(X), an attribute for CHANNEL (X)):
+  ```sql
+  begin
+    vw_catalog.item_trait(vw_catalog.item_id('WEAPON', 'HAMR Rifle', 'VOIDWATCH'), 'PEN (X)', p_num => 1);
+  end;
+  ```
+- **Bulk loads:** call `vw_audit.set_logging(false)` first so the change log isn't filled, then `set_logging(true)`. Audit columns are still stamped.
+- **Review list:** `select * from vw_data_health_v;` shows missing definitions, unused terms and empty profiles.
+
+## The APEX app (app 100)
+
+The app's source is the split SQL export in `apex/f100/` (one file per page). It is installed and exported over the same REST endpoint:
+
+```bash
+python3 -I tools/gen_apex_pages.py      # regenerate the generated pages (10-74, 9000-9001, global page)
+python3 -I tools/apex_app.py import     # install apex/f100 into the workspace (replaces app 100)
+python3 -I tools/apex_app.py export     # pull the app back after edits in the App Builder
+```
+
+- Generated pages are defined in `tools/gen_apex_pages.py` (catalog) and `tools/gen_apex_squads.py` (squad builder, pages 70-74). Their scripts and styles are in `apex/src/`.
+- **Export after every App Builder session**, then commit, so the builder changes aren't overwritten by the next import.
+- The export's session checksum salt is a secret. The tool keeps it in `apex/.local/` (ignored by git) and puts it back on import.
+- Import uses a staging table `DEV_APP_FILE` in the schema.
+
+### Sign-in
+
+- Players sign in with Google (scheme "Google Sign-In", web credential `google-oauth`).
+  `vw_auth.post_login` (05_auth.sql) records them in `vw_player` and gives new accounts the Player role.
+- Admin backup login with the workspace account:
+  `/ords/r/voidwatch_game/voidwatch-codex/login?request=APEX_AUTHENTICATION%3Doracle-apex-accounts`
+- `tools/apex_app.py import` skips workspace components (the Google credential), because
+  re-installing one wipes its stored client secret. Use `--with-workspace` only on a fresh workspace,
+  then re-enter the secret in Workspace Utilities > Web Credentials.
+
+### Daily keep-alive and backup (GitHub Actions)
+
+`.github/workflows/keepalive-export.yml` runs every day at 11:23 UTC (and on demand from the Actions tab):
+it runs one query (Oracle counts SQL over HTTPS as activity, which stops the 7-day auto-stop) and
+exports app 100 into `apex/f100`, committing only when something changed. It needs the repository
+secrets `VW_SQL_URL`, `VW_SQL_USER` and `VW_SQL_PASSWORD`, and only runs on its schedule from `main`.
+A failed run (usually: database already stopped) emails you; start the database, wait 5 minutes, re-run.
+
+## Regenerate the catalog load
+
+Only needed to reload from the spreadsheet (for example, into a fresh database):
+
+```bash
+python3 -I tools/gen_load_sql.py "Voidwatch Threats Sheet.xlsx" db/20_load_catalog.sql
+```
+
+The generator stops on any trait token it can't match to a term, so typos are caught before the load. Its data fixes and term classifications are listed at the top of `tools/gen_load_sql.py`.
+
+## Key design points
+
+- **One vocabulary table.** `VW_TERM` holds every rules word: traits, keywords, conditions, actions, munition types and concepts. `VW_TERM_ALIAS` maps other spellings (FLY, ANTI-INF, STAGGER) to the canonical code.
+- **Typed trait values.** A trait row stores a number, another term, an attribute, or a nested trait (`parent_id`). The `(X)` is never stored in text. The views rebuild the printed label (`SWEEP 3"`, `ANTI-INFANTRY`, `AURA (ACCURATE 1)`).
+- **"No rows" means "no restriction".** An item with no `VW_ITEM_ALLOWED_CLASS` rows is open to every class. The same applies to required armor.
+- **Audit.** Every table has `CREATED_BY/AT`, `UPDATED_BY/AT` and `ROW_VERSION`. Catalog and rules tables also log column-level changes to `VW_CHANGE_LOG`, which will feed the errata page. Game tables are not logged; `ROW_VERSION` catches two players editing the same model at once.

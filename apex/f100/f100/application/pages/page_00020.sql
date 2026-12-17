@@ -1,0 +1,255 @@
+prompt --application/pages/page_00020
+begin
+--   Manifest
+--     PAGE: 00020
+--   Manifest End
+wwv_flow_imp.component_begin (
+ p_version_yyyy_mm_dd=>'2026.04.07'
+,p_release=>'26.2.1'
+,p_default_workspace_id=>8557037856432863
+,p_default_application_id=>100
+,p_default_id_offset=>0
+,p_default_owner=>'VOIDWATCH_GAME'
+);
+wwv_flow_imp_page.create_page(
+ p_id=>20
+,p_name=>'Threats'
+,p_alias=>'THREATS'
+,p_step_title=>'Threats'
+,p_autocomplete_on_off=>'OFF'
+,p_step_template=>4075783602716660119
+,p_page_template_options=>'#DEFAULT#'
+,p_protection_level=>'C'
+,p_help_text=>'Threat unit profiles. Hover or tap any trait or keyword for its rule.'
+,p_page_component_map=>'18'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000020001)
+,p_plug_name=>'Threat Units'
+,p_static_id=>'threat-units'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>2103954283454391425
+,p_plug_display_sequence=>10
+,p_plug_item_display_point=>'ABOVE'
+,p_query_type=>'SQL'
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select unit_id, faction_code faction, name, threat_cost cost,',
+'       spd, bod, mnd, wil, sig, arm, wnd, ap,',
+'       primary_weapon_html primary_weapon, secondary_weapon_html secondary_weapon,',
+'       traits_html traits, keywords_html keywords',
+'  from vw_unit_v',
+' where status = ''ACTIVE'''))
+,p_plug_source_type=>'NATIVE_IR'
+,p_ai_enabled=>false
+);
+wwv_flow_imp_page.create_worksheet(
+ p_id=>wwv_flow_imp.id(71000000020002)
+,p_max_row_count_message=>'The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.'
+,p_no_data_found_message=>'No data found.'
+,p_pagination_type=>'ROWS_X_TO_Y'
+,p_pagination_display_pos=>'BOTTOM_RIGHT'
+,p_report_list_mode=>'TABS'
+,p_lazy_loading=>false
+,p_show_detail_link=>'N'
+,p_download_formats=>'CSV:HTML:XLSX:PDF'
+,p_enable_mail_download=>'Y'
+,p_internal_uid=>71000000020002
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020015)
+,p_db_column_name=>'AP'
+,p_display_order=>12
+,p_column_identifier=>'L'
+,p_column_label=>'AP'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020013)
+,p_db_column_name=>'ARM'
+,p_display_order=>10
+,p_column_identifier=>'J'
+,p_column_label=>'ARM'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020009)
+,p_db_column_name=>'BOD'
+,p_display_order=>6
+,p_column_identifier=>'F'
+,p_column_label=>'BOD'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020007)
+,p_db_column_name=>'COST'
+,p_display_order=>4
+,p_column_identifier=>'D'
+,p_column_label=>'Cost'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020005)
+,p_db_column_name=>'FACTION'
+,p_display_order=>2
+,p_column_identifier=>'B'
+,p_column_label=>'Faction'
+,p_column_type=>'STRING'
+,p_display_text_as=>'HIDDEN_ESCAPE_SC'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020019)
+,p_db_column_name=>'KEYWORDS'
+,p_display_order=>16
+,p_column_identifier=>'P'
+,p_column_label=>'Keywords'
+,p_column_type=>'STRING'
+,p_display_text_as=>'WITHOUT_MODIFICATION'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020010)
+,p_db_column_name=>'MND'
+,p_display_order=>7
+,p_column_identifier=>'G'
+,p_column_label=>'MND'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020006)
+,p_db_column_name=>'NAME'
+,p_display_order=>3
+,p_column_identifier=>'C'
+,p_column_label=>'Unit'
+,p_column_type=>'STRING'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020016)
+,p_db_column_name=>'PRIMARY_WEAPON'
+,p_display_order=>13
+,p_column_identifier=>'M'
+,p_column_label=>'Primary Weapon'
+,p_column_type=>'STRING'
+,p_display_text_as=>'WITHOUT_MODIFICATION'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020017)
+,p_db_column_name=>'SECONDARY_WEAPON'
+,p_display_order=>14
+,p_column_identifier=>'N'
+,p_column_label=>'Secondary Weapon'
+,p_column_type=>'STRING'
+,p_display_text_as=>'WITHOUT_MODIFICATION'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020012)
+,p_db_column_name=>'SIG'
+,p_display_order=>9
+,p_column_identifier=>'I'
+,p_column_label=>'SIG'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020008)
+,p_db_column_name=>'SPD'
+,p_display_order=>5
+,p_column_identifier=>'E'
+,p_column_label=>'SPD'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020018)
+,p_db_column_name=>'TRAITS'
+,p_display_order=>15
+,p_column_identifier=>'O'
+,p_column_label=>'Traits'
+,p_column_type=>'STRING'
+,p_display_text_as=>'WITHOUT_MODIFICATION'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020004)
+,p_db_column_name=>'UNIT_ID'
+,p_display_order=>1
+,p_column_identifier=>'A'
+,p_column_label=>'Id'
+,p_column_type=>'NUMBER'
+,p_display_text_as=>'HIDDEN_ESCAPE_SC'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020011)
+,p_db_column_name=>'WIL'
+,p_display_order=>8
+,p_column_identifier=>'H'
+,p_column_label=>'WIL'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000020014)
+,p_db_column_name=>'WND'
+,p_display_order=>11
+,p_column_identifier=>'K'
+,p_column_label=>'WND'
+,p_column_type=>'NUMBER'
+,p_column_alignment=>'CENTER'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_rpt(
+ p_id=>wwv_flow_imp.id(71000000020003)
+,p_application_user=>'APXWS_DEFAULT'
+,p_report_seq=>10
+,p_report_alias=>'71000000020002'
+,p_status=>'PUBLIC'
+,p_is_default=>'Y'
+,p_report_columns=>'NAME:COST:SPD:BOD:MND:WIL:SIG:ARM:WND:AP:PRIMARY_WEAPON:SECONDARY_WEAPON:TRAITS:KEYWORDS'
+,p_sort_column_1=>'COST'
+,p_sort_direction_1=>'ASC'
+,p_sort_column_2=>'NAME'
+,p_sort_direction_2=>'ASC'
+);
+wwv_flow_imp.component_end;
+end;
+/
