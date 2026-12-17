@@ -1,0 +1,67 @@
+# Keeps the Always Free database awake and backs the APEX app up to this repo.
+#
+# Oracle stops an Always Free Autonomous Database after 7 days without activity;
+# running SQL over HTTPS counts as activity. This job runs every day:
+#   1. runs a query through ORDS REST-Enabled SQL (wakes the inactivity clock)
+#   2. exports app 100 (split SQL) into apex/f100 and commits it if anything changed
+# If the database is already stopped, step 1 fails and GitHub emails you: start the
+# database in the OCI console, wait ~5 minutes, then use "Run workflow" to retry.
+#
+# Needs three repository secrets (Settings > Secrets and variables > Actions):
+#   VW_SQL_URL       https://<host>/ords/voidwatch_game/_/sql
+#   VW_SQL_USER      VOIDWATCH_GAME
+#   VW_SQL_PASSWORD  the schema password
+# Scheduled runs only happen from the default branch (main).
+
+name: Keep database awake and back up the app
+
+on:
+  schedule:
+    - cron: '23 11 * * *'   # every day at 11:23 UTC
+  workflow_dispatch:         # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write            # lets the job commit the export
+
+concurrency:
+  group: keepalive-export
+  cancel-in-progress: false
+
+jobs:
+  keepalive-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VW_SQL_URL: ${{ secrets.VW_SQL_URL }}
+      VW_SQL_USER: ${{ secrets.VW_SQL_USER }}
+      VW_SQL_PASSWORD: ${{ secrets.VW_SQL_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wake the database (run a query)
+        run: python3 -I tools/run_sql.py -e "select count(*) terms from vw_term"
+
+      - name: Export app 100
+        run: python3 -I tools/apex_app.py export
+
+      - name: Commit the export if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apex/f100
+          if git diff --cached --quiet; then
+            echo "No app changes since the last export."
+            exit 0
+          fi
+          git commit -m "Scheduled export of APEX app 100"
+          git push
+
+      - name: Explain a failure
+        if: failure()
+        run: |
+          {
+            echo "### The keep-alive job failed"
+            echo "Most likely the database is stopped (7 days without activity) or a secret is wrong."
+            echo "1. OCI console > Autonomous Database > voidwatchgame > More actions > Start."
+            echo "2. Wait about 5 minutes, then Actions > this workflow > Run workflow."
+          } >> "$GITHUB_STEP_SUMMARY"

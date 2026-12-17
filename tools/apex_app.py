@@ -35,9 +35,19 @@ def salt_file(app_id):
     return os.path.join('apex', '.local', f'f{app_id}_checksum_salt.txt')
 
 
+def auth_headers():
+    """Basic auth from VW_SQL_USER / VW_SQL_PASSWORD when set (GitHub Actions secrets).
+    Left unset in a Claude cloud session, where the network proxy adds the login."""
+    user, pw = os.environ.get('VW_SQL_USER'), os.environ.get('VW_SQL_PASSWORD')
+    if not (user and pw):
+        return {}
+    import base64
+    return {'Authorization': 'Basic ' + base64.b64encode(f'{user}:{pw}'.encode()).decode()}
+
+
 def post(payload, content_type):
     data = payload.encode('utf-8') if isinstance(payload, str) else json.dumps(payload).encode('utf-8')
-    req = urllib.request.Request(URL, data=data, method='POST', headers={'Content-Type': content_type})
+    req = urllib.request.Request(URL, data=data, method='POST', headers={'Content-Type': content_type, **auth_headers()})
     with urllib.request.urlopen(req, timeout=900) as r:
         body = json.load(r)
     for it in body.get('items', []):

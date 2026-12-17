@@ -87,6 +87,14 @@ python3 -I tools/apex_app.py export     # pull the app back after edits in the A
   re-installing one wipes its stored client secret. Use `--with-workspace` only on a fresh workspace,
   then re-enter the secret in Workspace Utilities > Web Credentials.
 
+### Daily keep-alive and backup (GitHub Actions)
+
+`.github/workflows/keepalive-export.yml` runs every day at 11:23 UTC (and on demand from the Actions tab):
+it runs one query (Oracle counts SQL over HTTPS as activity, which stops the 7-day auto-stop) and
+exports app 100 into `apex/f100`, committing only when something changed. It needs the repository
+secrets `VW_SQL_URL`, `VW_SQL_USER` and `VW_SQL_PASSWORD`, and only runs on its schedule from `main`.
+A failed run (usually: database already stopped) emails you; start the database, wait 5 minutes, re-run.
+
 ## Regenerate the catalog load
 
 Only needed to reload from the spreadsheet (for example, into a fresh database):
