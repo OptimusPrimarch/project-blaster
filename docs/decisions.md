@@ -40,7 +40,7 @@ Answers to `docs/apex-design-review.md` (2026-12-17). Newest decisions at the bo
 | Q4 | Gear validation at build time. In play: first weapon swap is free, further swaps cost an action (exact cost TBD vs rules). Hand tracking only at build time. |
 | Q5 | Dictionary BRUTAL is correct (only applies if the attack gets through ARM). |
 | Q6 | Dictionary GUIDED is correct. |
-| Q7 | Melee does **not** bypass ARM. Fix BLIND's wording and rulebook §6.3. *(Done: BLIND at first load; §6.3 in `db/41_rulebook_errata.sql`.)* |
+| Q7 | Melee does **not** bypass ARM. Fix BLIND's wording and rulebook §6.3. Cover gives no ARM against melee. *(Done: BLIND at first load; §6.3 and §4.2 in `db/41_rulebook_errata.sql`.)* |
 | Q8 | Allow stacking for now; review later. |
 | Q9 | Use the sheet's names as canonical codes; rulebook names become aliases. |
 | Q10 | Knights gain **2** tokens on OVERWATCH; Order of the Vigilant gives 3. *(Done: rulebook OVERWATCH action in `db/41_rulebook_errata.sql`; game board **Overwatch +N** button.)* |
@@ -106,7 +106,8 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 | 2026-12-17 | Game companion | Spawn with a game chosen fills only the room left in that table's budget, with new profiles only (no refill of groups already there). **Kill** removes one model (the next steps up at full wounds). **Undo** for 8 seconds after a change, last change only, for the player who made it. |
 | 2026-12-17 | Rulebook in the app | The rulebook is read and edited in the app (page 90; admins edit on page 91). The Word file was imported once and is retired; PDF export deferred. Conditions, keyword tables and Appendix A are drawn live from the rules data, so where the Word text and the dictionary differed (ACCURATE, SMOKE, Recon wounds) the app shows the dictionary. Ideas taken from the Warmachine app: one library search across rules and terms, tap-a-term rule popups, rules updates published straight to the app ("Updated" badge for 30 days). |
 | 2026-12-17 | Printing | One Print page for squads, games, spawns and threat factions. Cards are tarot size (70 x 120 mm), four per Letter/A4 sheet, black on white with cut lines and wound boxes; a List layout for one-page rosters; an optional rules sheet with every term used. The squad page's old in-page Print roster button is replaced by this page. |
-| 2026-12-17 | Errata Q7, Q10 | Rulebook §6.3 now says melee does not bypass ARM (target ARM and cover ARM both apply). The OVERWATCH action text says two tokens for a Knight, one for other models, three with Order of the Vigilant (its cross-reference now points to Section 7, Reactions). The game board gets an **Overwatch +N** button: the count comes from `KNIGHT_OVERWATCH_TOKENS` / `UNIT_OVERWATCH_TOKENS`, or from a knight's Order text ("gains N tokens when it takes the OVERWATCH action"). |
+| 2026-12-17 | Errata Q7, Q10 | Rulebook §6.3 now says melee does not bypass ARM (the target's ARM applies), but cover gives no ARM against melee; §4.2 says cover ARM is against ranged attacks only. The OVERWATCH action text says two tokens for a Knight, one for other models, three with Order of the Vigilant (its cross-reference now points to Section 7, Reactions). The game board gets an **Overwatch +N** button: the count comes from `KNIGHT_OVERWATCH_TOKENS` / `UNIT_OVERWATCH_TOKENS`, or from a knight's Order text ("gains N tokens when it takes the OVERWATCH action"). |
+| 2026-12-17 | WATCHER / WATCHFUL | WATCHER is the trait's name; WATCHFUL stays as an alias (popup and search still find it). Rulebook §13.1 now says WATCHER. The game board enforces it: a Horde unit without WATCHER gets no Overwatch button and the action is refused. |
 
 ## Brainstorm queue (open)
 1. Combi-weapons / weapon composition (A13)

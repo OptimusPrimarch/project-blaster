@@ -85,6 +85,7 @@ create or replace package vw_game_api as
 
   -- Tokens the OVERWATCH action gives this model: KNIGHT_OVERWATCH_TOKENS (2) or UNIT_OVERWATCH_TOKENS (1),
   -- or what the knight's Order says ("gains 3 tokens when it takes the OVERWATCH action": Order of the Vigilant).
+  -- 0 for a Horde unit without WATCHER (rulebook 13.1).
   function overwatch_gain (p_model_id in number) return number;
 
   -- One tap on the board. p_action: WOUND, MODELS, OW (p_value +1/-1), OWACT (take the OVERWATCH action),
@@ -536,11 +537,22 @@ create or replace package body vw_game_api as
 
   function overwatch_gain (p_model_id in number) return number is
     l_knight number;
+    l_unit   number;
     l_n      number;
   begin
-    select knight_id into l_knight from vw_game_model where game_model_id = p_model_id;
+    select knight_id, unit_id into l_knight, l_unit from vw_game_model where game_model_id = p_model_id;
     if l_knight is null then
-      return nvl(setting('UNIT_OVERWATCH_TOKENS'), 1);
+      -- Rulebook 13.1: Horde units cannot take OVERWATCH unless they have WATCHER (old name WATCHFUL).
+      select count(*) into l_n
+        from (select keyword_term_id from vw_unit_keyword where unit_id = l_unit
+              union
+              select fk.keyword_term_id from vw_faction_keyword fk join vw_unit u on u.faction_id = fk.faction_id
+               where u.unit_id = l_unit) k
+        join vw_term t on t.term_id = k.keyword_term_id
+       where t.code = 'HORDE'
+         and not exists (select 1 from vw_unit_trait ut join vw_term w on w.term_id = ut.term_id
+                          where ut.unit_id = l_unit and w.code = 'WATCHER');
+      return case when l_n > 0 then 0 else nvl(setting('UNIT_OVERWATCH_TOKENS'), 1) end;
     end if;
     -- An item that changes the count says so in its rules text (data, not code).
     select max(to_number(regexp_substr(i.rules_text, '([0-9]+) tokens when it takes the OVERWATCH action', 1, 1, 'i', 1)))
@@ -654,6 +666,9 @@ create or replace package body vw_game_api as
     elsif p_action = 'OWACT' then
       -- The OVERWATCH action: a Knight places 2 tokens (3 with Order of the Vigilant), any other model 1.
       l_n := overwatch_gain(p_model_id);
+      if l_n = 0 then
+        fail(m.label || ' is a Horde unit without WATCHER, so it cannot take Overwatch.');
+      end if;
       m.overwatch_tokens := m.overwatch_tokens + l_n;
       log_event(m.game_id, 'OVERWATCH', m.label || ' takes Overwatch: +' || l_n || case when l_n = 1 then ' token' else ' tokens' end
                   || ' (' || m.overwatch_tokens || ' held).', p_model_id);
@@ -770,6 +785,7 @@ create or replace package body vw_game_api as
 
   function model_card (m vw_game_model%rowtype, p_edit boolean) return clob is
     l      clob;
+    l_owg  number := case when p_edit then overwatch_gain(m.game_model_id) end;  -- 0: cannot take Overwatch
     l_ap   number := nvl(m.ap, setting('UNIT_DEFAULT_AP'));
     l_chips varchar2(4000);
     l_tag  varchar2(400);
@@ -826,8 +842,8 @@ create or replace package body vw_game_api as
         || '<b class="vw-num">' || m.overwatch_tokens || '</b>'
         || case when p_edit then btn('OW', 1, '+', 'Gain one Overwatch token (a free token for an uneven model count)') end
         || '</span>'
-        || case when p_edit then btn('OWACT', null, 'Overwatch +' || overwatch_gain(m.game_model_id),
-                  'Take the OVERWATCH action: place ' || overwatch_gain(m.game_model_id) || ' token(s)', p_class => 'vw-owact') end
+        || case when p_edit and l_owg > 0 then btn('OWACT', null, 'Overwatch +' || l_owg,
+                  'Take the OVERWATCH action: place ' || l_owg || ' token(s)', p_class => 'vw-owact') end
         || '</div>');
     end if;
 
