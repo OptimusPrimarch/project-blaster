@@ -1,0 +1,86 @@
+/* Print page (75): tarot cards (70 x 120 mm, four to a sheet), compact lists and the rules sheet.
+   Everything printed is black on white. Card text is sized in em so vw-print.js can shrink a full card to fit.
+   No ampersand characters in this file (APEX substitution). */
+.vw-print-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 6px; }
+.vw-seg { display: inline-flex; gap: 4px; }
+.vw-check { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.vw-check input { width: 20px; height: 20px; }
+.vw-print-title { font-size: 1.25rem; margin: 4px 0 10px; }
+
+/* Screen: the cards flow and wrap; the sheets only matter on paper. */
+.vw-sheets { display: flex; flex-wrap: wrap; gap: 12px; }
+.vw-sheet { display: contents; }
+
+.vw-tc, .vw-plist, .vw-gloss { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.vw-tc { width: 70mm; height: 120mm; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden;
+  padding: 3mm 3mm 2mm; background: #fff; color: #111; border: 1px dashed #888; font-size: 8.5pt; line-height: 1.25; }
+.vw-tc-body { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.vw-tc-foot { display: flex; justify-content: space-between; gap: 2mm; margin-top: 1mm; padding-top: .8mm;
+  border-top: 1px solid #bbb; font-size: .78em; color: #555; white-space: nowrap; overflow: hidden; }
+.vw-tc-foot::after { content: "Voidwatch TacNET"; }
+.vw-tc article { display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; }
+.vw-tc header { display: block; margin: 0 0 1.2mm; padding: 0 0 .8mm; border-bottom: .5mm solid #111; }
+.vw-tc header h3 { margin: 0; font-size: 1.45em; line-height: 1.15; text-transform: uppercase; letter-spacing: .02em; color: #111; }
+.vw-tc .vw-sub { display: block; font-size: .9em; color: #444; }
+.vw-tc .vw-qty { font-size: .85em; }
+.vw-tc .vw-stats { width: 100%; margin: 0 0 1.2mm; border-collapse: collapse; table-layout: fixed; }
+.vw-tc .vw-stats th { padding: .3mm 0; background: #111; color: #fff; font-size: .72em; font-weight: 700; text-align: center; }
+.vw-tc .vw-stats td { padding: .5mm 0; border: 1px solid #111; background: #fff; color: #111; font-size: 1.25em;
+  font-weight: 700; text-align: center; }
+.vw-tc .vw-stats td.vw-bonus { text-decoration: underline; }
+.vw-tc .vw-gear { margin: 0; padding: 0; list-style: none; }
+.vw-tc .vw-gear li { margin: 0; padding: .5mm 0; border-bottom: 1px solid #ddd; }
+.vw-tc .vw-slot { display: inline-block; min-width: 0; margin-right: .8mm; font-size: .75em; color: #555;
+  text-transform: uppercase; letter-spacing: .04em; }
+.vw-tc .vw-rules { margin-top: .3mm; font-size: .87em; color: #333; }
+.vw-tc .vw-term, .vw-plist .vw-term { display: inline-block; margin: 0 0 .3mm; padding: 0 .6mm; border: 1px solid #888 !important;
+  border-radius: 2px; background: #fff !important; color: #111 !important; font-size: .87em; line-height: 1.3; box-shadow: none; }
+.vw-tc-rules { margin-top: 1mm; font-size: .87em; color: #222; }
+.vw-tc-rules p { margin: 0 0 .5mm; }
+.vw-track { margin-top: 1mm; }
+.vw-track > div { margin-bottom: .4mm; }
+.vw-box { display: inline-block; width: 3.6mm; height: 3.6mm; margin: 0 .6mm .6mm 0; border: 1px solid #111;
+  background: #fff; vertical-align: middle; }
+
+/* List */
+.vw-plist-wrap { overflow-x: auto; margin-bottom: 16px; }
+.vw-plist { width: 100%; min-width: 640px; border-collapse: collapse; background: #fff; color: #111; font-size: 8pt; line-height: 1.3; }
+.vw-plist th, .vw-plist td { padding: 1mm 1.2mm; border: 1px solid #999; vertical-align: top; text-align: left; }
+.vw-plist thead th { background: #111; color: #fff; font-size: 7pt; }
+.vw-plist tbody td:not(.vw-l-gear):not(.vw-l-track) { width: 7mm; text-align: center; font-weight: 700; font-size: 9pt; }
+.vw-plist tbody th { width: 34mm; font-weight: 400; }
+.vw-plist .vw-sub { color: #444; font-size: 7pt; }
+.vw-plist .vw-slot { font-size: 6.5pt; color: #555; text-transform: uppercase; letter-spacing: .04em; }
+.vw-plist .vw-l-gear div { margin: 0 0 .5mm; }
+.vw-plist .vw-l-track { width: 24mm; }
+.vw-plist tr { break-inside: avoid; }
+
+/* Rules sheet */
+.vw-gloss { margin-top: 16px; padding: 6mm; background: #fff; color: #111; }
+.vw-gloss h2 { margin: 0 0 3mm; font-size: 11pt; color: #111; }
+.vw-gloss dl { margin: 0; columns: 2 60mm; column-gap: 6mm; font-size: 7.5pt; line-height: 1.3; }
+.vw-gloss dl > div { break-inside: avoid; margin-bottom: 1.5mm; }
+.vw-gloss dt { font-weight: 700; }
+.vw-gloss dt .vw-sub { font-weight: 400; color: #666; }
+.vw-gloss dd { margin: 0; }
+body.vw-no-gloss .vw-gloss { display: none; }
+
+@page { margin: 10mm; }
+@media print {
+  .t-Header, .t-Body-nav, .t-Body-title, .t-Body-actions, .t-Body-side, .t-Footer, .t-Body-topButton, .t-Breadcrumb,
+  .t-Region-header, .vw-noprint, #vw-pop, #vw-undo { display: none !important; }
+  html, body, .t-Body, .t-Body-main, .t-Body-content, .t-Body-contentInner, .t-Body-wrap, .t-Region, .t-Region-body,
+  .t-Region-bodyWrap { margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important;
+    background: #fff !important; color: #000 !important; }
+  .vw-print-title { margin: 0 0 3mm; font-size: 10pt; color: #000; }
+  .vw-sheets { display: block; }
+  .vw-sheet { display: grid; grid-template-columns: 70mm 70mm; grid-auto-rows: 120mm; justify-content: center;
+    break-inside: avoid; break-after: page; }
+  .vw-sheet:last-child { break-after: auto; }
+  .vw-plist-wrap { overflow: visible; }
+  .vw-plist { min-width: 0; }
+  .vw-gloss { break-before: page; margin: 0; padding: 0; }
+}
+@media screen {
+  .vw-tc-full { border: 2px solid #c62828; }   /* still too long at the smallest size: shorten the rules text */
+}

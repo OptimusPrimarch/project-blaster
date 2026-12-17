@@ -590,7 +590,8 @@ create or replace package body vw_squad_api as
     l_edit := can_edit(l_squad.squad_id);
     select count(*) into l_n from vw_knight where squad_id = l_squad.squad_id;
 
-    -- Printable roster: the browser's Print (or Save as PDF) shows only the knight cards, black on white.
+    -- The Print button opens page 75 (tarot cards or a list). This style still keeps the browser's own Print
+    -- of this page to the knight cards, black on white.
     htp.p('<style media="print">'
        || '.t-Header,.t-Body-nav,.t-Body-title,.t-Body-actions,.t-Footer,.t-Body-topButton,.t-Region-headerItems--buttons,'
        || '.t-Region-buttons,.vw-share,.vw-edit,.vw-noprint,.vw-hint{display:none !important}'
@@ -603,8 +604,6 @@ create or replace package body vw_squad_api as
        || '.vw-stats td.vw-bonus{color:#000 !important;text-decoration:underline}a{color:#000 !important}'
        || '</style>');
     htp.p('<div class="vw-squad-head">'
-       || case when l_n > 0 then '<button type="button" class="t-Button t-Button--small t-Button--iconLeft vw-noprint" style="float:right;margin-left:8px" '
-            || 'onclick="window.print()"><span class="t-Icon fa fa-print" aria-hidden="true"></span>Print roster</button>' end
        || '<p><b>' || l_n || '</b> of ' || l_max || ' knights &middot; Threat budget <b>'
        || l_n * setting('THREAT_PER_KNIGHT') || '</b>'
        || case when l_n < l_min then ' &middot; <span class="vw-warn">needs at least ' || l_min || ' knights to play</span>' end

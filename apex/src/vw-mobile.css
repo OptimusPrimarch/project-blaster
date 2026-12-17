@@ -1,0 +1,40 @@
+/* Voidwatch: phone layout for every page (inlined on the Global Page).
+   No ampersands in this file: APEX would treat them as substitutions. */
+
+/* Touch screens: iPhones zoom the page in when a field under 16px is tapped,
+   and small buttons are hard to hit, so raise both. */
+@media (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea { font-size: 16px; }
+  .t-Button--small { min-height: 40px; padding-left: 12px; padding-right: 12px; }
+  .a-IRR-button--pagination, .t-Button--closeAlert { min-width: 40px; min-height: 40px; }
+}
+
+@media (max-width: 640px) {
+  /* Region buttons wrap onto a second line instead of running off screen. */
+  .t-Region-buttons { flex-wrap: wrap; gap: 6px; height: auto; }
+  .t-Region-buttons-left, .t-Region-buttons-right { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }
+  .t-Region-buttons-right { justify-content: flex-end; flex: 1 1 0; }
+  .t-Region-buttons .t-Button { margin: 0; }
+
+  /* Report search bar fits the screen. */
+  .a-IRR-search, .a-IRR-searchFieldContainer { min-width: 0; max-width: 100%; }
+
+  /* Reports: each row becomes a card, each value gets its column name above it
+     (vw-mobile.js copies the names into data-label). Numbers sit side by side. */
+  .a-IRR-reportView .a-IRR-table tr.vw-hrow { display: none; }
+  /* The sticky-header widget pulls the table up by the header height; undo that once the header is hidden. */
+  .a-IRR-reportView .t-fht-thead { display: none; }
+  .a-IRR-reportView table.a-IRR-table.vw-stack { margin-top: 0 !important; }
+  .a-IRR-reportView table.a-IRR-table.vw-stack,
+  .a-IRR-reportView table.a-IRR-table.vw-stack > tbody { display: block; width: 100%; }
+  .a-IRR-reportView .vw-stack tr { display: block; padding: 10px 12px; border-bottom: 1px solid var(--ut-component-border-color, #444); }
+  .a-IRR-reportView .vw-stack td[data-label] { display: block; height: auto; border: 0; padding: 3px 0; line-height: 1.4;
+    text-align: left; white-space: normal; }
+  .a-IRR-reportView .vw-stack td[data-label]::before { content: attr(data-label); display: block; font-size: .7rem;
+    font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .65; }
+  .a-IRR-reportView .vw-stack td[data-label]:first-child { font-size: 1.05rem; font-weight: 700; }
+  .a-IRR-reportView .vw-stack td[data-label]:first-child::before { display: none; }
+  .a-IRR-reportView .vw-stack td[data-label].u-tC,
+  .a-IRR-reportView .vw-stack td[data-label].u-tR { display: inline-block; min-width: 3.4em; margin-right: 4px; text-align: center; }
+  .a-IRR-reportView .vw-stack td[data-label]:empty { display: none; }
+}

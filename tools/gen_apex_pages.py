@@ -23,7 +23,7 @@ HEADER = """begin
 --   Manifest End
 wwv_flow_imp.component_begin (
  p_version_yyyy_mm_dd=>'2026.04.07'
-,p_release=>'26.2.1'
+,p_release=>'26.2.2'
 ,p_default_workspace_id=>8557037856432863
 ,p_default_application_id=>100
 ,p_default_id_offset=>0
@@ -202,8 +202,9 @@ def global_page():
     assert '&' not in css + js, 'no & in page source (APEX substitution)'
     p.static_region('Rules Term Popups', f'<style>\n{css}</style>\n<script>\n{js}</script>', 9000)
     mobile = open(os.path.join('apex', 'src', 'vw-mobile.js'), encoding='utf-8').read()
-    assert '&' not in mobile, 'no & in page source (APEX substitution)'
-    p.static_region('Mobile Menu Fix', f'<script>\n{mobile}</script>', 8990)
+    mobile_css = open(os.path.join('apex', 'src', 'vw-mobile.css'), encoding='utf-8').read()
+    assert '&' not in mobile + mobile_css, 'no & in page source (APEX substitution)'
+    p.static_region('Mobile Menu Fix', f'<style>\n{mobile_css}</style>\n<script>\n{mobile}</script>', 8990)
     p.plsql_region('Rules Term Data', 'vw_fmt.print_terms_js;', 9010)
     return p
 
@@ -229,6 +230,9 @@ select t.term_id,
 
     p = Page(20, 'Threats', 'THREATS', help_text='Threat unit profiles. Hover or tap any trait or keyword for its rule.')
     p.page()
+    p.static_region('Print Threats', '<a class="t-Button t-Button--small t-Button--iconLeft" '
+                    'href="f?p=&APP_ID.:75:&APP_SESSION.::NO:75:P75_FACTION:ALL">'
+                    '<span class="t-Icon fa fa-print" aria-hidden="true"></span>Print threat cards</a>', 5)
     p.ir('Threat Units', """
 select unit_id, faction_code faction, name, threat_cost cost,
        spd, bod, mnd, wil, sig, arm, wnd, ap,
@@ -261,7 +265,7 @@ select item_id,
  where faction_code = 'VOIDWATCH'
    and item_type <> 'ARMOR'
    and status = 'ACTIVE'""",
-         [('ITEM_ID', 'Id', 'hidden_num'), ('ITEM_TYPE', 'Type', 'text'), ('NAME', 'Name', 'text'),
+         [('ITEM_ID', 'Id', 'hidden_num'), ('NAME', 'Name', 'text'), ('ITEM_TYPE', 'Type', 'text'),
           ('SLOT', 'Slot / Kind', 'text'), ('TRAITS', 'Traits', 'html'), ('RULES_TEXT', 'Rules', 'text'),
           ('MUNITION_TYPES', 'Munition Type', 'text'), ('ALLOWED_CLASSES', 'Classes', 'text'),
           ('REQUIRED_ARMOR', 'Armor', 'text')],
@@ -350,6 +354,7 @@ PRIVACY_HTML = """
 
 
 NAV = [  # page, label, icon, static id, admin
+    (90, 'Rulebook', 'fa-file-text-o', 'rulebook', False),
     (10, 'Rules Dictionary', 'fa-book', 'rules', False),
     (20, 'Threats', 'fa-bug', 'threats', False),
     (30, 'Armory', 'fa-shield', 'armory', False),
@@ -362,17 +367,18 @@ NAV = [  # page, label, icon, static id, admin
     (86, 'Dice Calculator', 'fa-calculator', 'dice', False),
     (87, 'Playtest Log', 'fa-list-alt', 'playtests', False),
 ]
-NAV_SEQ = {70: 5, 80: 6, 85: 7, 86: 8}  # menu order when it differs from page * 10 (play pages first)
+NAV_SEQ = {70: 5, 80: 6, 85: 7, 86: 8, 90: 9}  # menu order when it differs from page * 10 (play pages first)
 
 
 def patch_nav():
     path = os.path.join(APP_DIR, 'shared_components', 'navigation', 'lists', 'navigation_menu.sql')
     s = open(path, encoding='utf-8').read()
     add = []
-    for i, (page, label, icon, sid, admin) in enumerate(NAV):
+    for page, label, icon, sid, admin in NAV:
         if f"p_static_id=>'{sid}'" in s:
             continue
-        a = [f"wwv_flow_imp_shared.create_list_item(\n p_id=>wwv_flow_imp.id({ID_BASE + 900000 + i})",
+        # Id from the page number, not the list position: a new entry must never reuse an existing item's id.
+        a = [f"wwv_flow_imp_shared.create_list_item(\n p_id=>wwv_flow_imp.id({ID_BASE + 900100 + page})",
              f",p_list_item_display_sequence=>{NAV_SEQ.get(page, page * 10)}", f",p_list_item_link_text=>{lit(label)}",
              f",p_static_id=>{lit(sid)}",
              f",p_list_item_link_target=>'f?p=&APP_ID.:{page}:&APP_SESSION.::&DEBUG.:::'",
@@ -407,7 +413,8 @@ def main():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the script folder off the path
     from gen_apex_squads import squad_pages
     from gen_apex_games import game_pages
-    ps = pages() + squad_pages() + game_pages()
+    from gen_apex_book import book_pages
+    ps = pages() + squad_pages() + game_pages() + book_pages()
     written += [p.write() for p in ps]
     patch_nav()
     patch_install([0] + [p.id for p in ps])

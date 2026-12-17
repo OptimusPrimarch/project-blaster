@@ -5,7 +5,7 @@ begin
 --   Manifest End
 wwv_flow_imp.component_begin (
  p_version_yyyy_mm_dd=>'2026.04.07'
-,p_release=>'26.2.1'
+,p_release=>'26.2.2'
 ,p_default_workspace_id=>8557037856432863
 ,p_default_application_id=>100
 ,p_default_id_offset=>0
@@ -34,7 +34,7 @@ wwv_flow_imp_page.create_page(
 ,p_javascript_code_onload=>'$(document).on(''apexafterclosedialog'', function () { location.reload(); });'
 ,p_inline_css=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '/* Squad builder cards (pages 70, 71, 72). */',
-'.vw-sgrid, .vw-kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }',
+'.vw-sgrid, .vw-kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; }',
 '.vw-scard, .vw-kcard { display: block; border: 1px solid var(--ut-component-border-color, #d6d6d6); border-radius: 8px;',
 '  padding: 12px 14px; background: var(--ut-component-background-color, #fff); color: inherit; }',
 '.vw-scard { text-decoration: none; }',
@@ -54,6 +54,11 @@ wwv_flow_imp_page.create_page(
 '.vw-gear li { padding: 4px 0; border-top: 1px dashed var(--ut-component-border-color, #e6e6e6); line-height: 1.6; }',
 '.vw-slot { display: inline-block; min-width: 76px; font-size: .75em; text-transform: uppercase; letter-spacing: .04em; opacity: .65; }',
 '.vw-rules { font-size: .9em; opacity: .85; margin-left: 80px; }',
+'@media (max-width: 640px) {',
+'  .vw-scard, .vw-kcard { padding: 10px; }',
+'  .vw-rules { margin-left: 0; }',
+'  .vw-stats th { font-size: .7em; padding: 2px 0; }',
+'}',
 '.vw-errors { margin: 0 0 10px; padding: 8px 8px 8px 28px; border-radius: 6px;',
 '  background: var(--ut-palette-danger-shade, #fdecea); color: var(--ut-palette-danger, #b3261e); }',
 '.vw-share { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0 10px; }',
@@ -62,7 +67,7 @@ wwv_flow_imp_page.create_page(
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
 ,p_help_text=>'A squad and its knights. Anyone signed in can open a squad from its share link; only the owner can change it.'
-,p_page_component_map=>'10'
+,p_page_component_map=>'17'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000071001)
@@ -97,7 +102,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_icon_css_classes=>'fa-plus'
 );
 wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000071008)
+ p_id=>wwv_flow_imp.id(71000000071009)
 ,p_button_sequence=>30
 ,p_button_plug_id=>wwv_flow_imp.id(71000000071001)
 ,p_button_name=>'COPY'
@@ -113,7 +118,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_icon_css_classes=>'fa-copy'
 );
 wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000071010)
+ p_id=>wwv_flow_imp.id(71000000071011)
 ,p_button_sequence=>20
 ,p_button_plug_id=>wwv_flow_imp.id(71000000071001)
 ,p_button_name=>'DELETE_SQUAD'
@@ -151,7 +156,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_icon_css_classes=>'fa-pencil'
 );
 wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000071009)
+ p_id=>wwv_flow_imp.id(71000000071010)
 ,p_button_sequence=>10
 ,p_button_plug_id=>wwv_flow_imp.id(71000000071001)
 ,p_button_name=>'MY_SQUADS'
@@ -165,20 +170,36 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_redirect_url=>'f?p=&APP_ID.:70:&APP_SESSION.::&DEBUG.:::'
 ,p_button_execute_validations=>'N'
 );
-wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(71000000071014)
-,p_branch_action=>'f?p=&APP_ID.:71:&APP_SESSION.::&DEBUG.::P71_CODE:&P71_CODE.&success_msg=#SUCCESS_MSG#'
-,p_branch_point=>'AFTER_PROCESSING'
-,p_branch_type=>'REDIRECT_URL'
-,p_branch_when_button_id=>wwv_flow_imp.id(71000000071008)
-,p_branch_sequence=>10
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000071008)
+,p_button_sequence=>25
+,p_button_plug_id=>wwv_flow_imp.id(71000000071001)
+,p_button_name=>'PRINT'
+,p_static_id=>'print'
+,p_show_as_disabled=>false
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'Print'
+,p_button_position=>'NEXT'
+,p_button_redirect_url=>'f?p=&APP_ID.:75:&APP_SESSION.::&DEBUG.:75:P75_SQUAD:&P71_CODE.'
+,p_button_execute_validations=>'N'
+,p_icon_css_classes=>'fa-print'
 );
 wwv_flow_imp_page.create_page_branch(
  p_id=>wwv_flow_imp.id(71000000071015)
+,p_branch_action=>'f?p=&APP_ID.:71:&APP_SESSION.::&DEBUG.::P71_CODE:&P71_CODE.&success_msg=#SUCCESS_MSG#'
+,p_branch_point=>'AFTER_PROCESSING'
+,p_branch_type=>'REDIRECT_URL'
+,p_branch_when_button_id=>wwv_flow_imp.id(71000000071009)
+,p_branch_sequence=>10
+);
+wwv_flow_imp_page.create_page_branch(
+ p_id=>wwv_flow_imp.id(71000000071016)
 ,p_branch_action=>'f?p=&APP_ID.:70:&APP_SESSION.::&DEBUG.:::&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
 ,p_branch_type=>'REDIRECT_URL'
-,p_branch_when_button_id=>wwv_flow_imp.id(71000000071010)
+,p_branch_when_button_id=>wwv_flow_imp.id(71000000071011)
 ,p_branch_sequence=>20
 );
 wwv_flow_imp_page.create_page_item(
@@ -229,7 +250,7 @@ wwv_flow_imp_page.create_page_item(
   'value_protected', 'Y')).to_clob
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000071012)
+ p_id=>wwv_flow_imp.id(71000000071013)
 ,p_process_sequence=>10
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -242,10 +263,10 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_when=>'COPY'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
 ,p_process_success_message=>'Squad copied to your squads.'
-,p_internal_uid=>71000000071012
+,p_internal_uid=>71000000071013
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000071013)
+ p_id=>wwv_flow_imp.id(71000000071014)
 ,p_process_sequence=>20
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -258,10 +279,10 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_when=>'DELETE_SQUAD'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
 ,p_process_success_message=>'Squad deleted.'
-,p_internal_uid=>71000000071013
+,p_internal_uid=>71000000071014
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000071011)
+ p_id=>wwv_flow_imp.id(71000000071012)
 ,p_process_sequence=>10
 ,p_process_point=>'BEFORE_HEADER'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -277,7 +298,7 @@ wwv_flow_imp_page.create_page_process(
 '  select name into :P71_NAME from vw_squad where squad_id = :P71_SQUAD_ID;',
 'end if;'))
 ,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000071011
+,p_internal_uid=>71000000071012
 );
 wwv_flow_imp.component_end;
 end;

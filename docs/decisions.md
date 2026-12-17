@@ -87,7 +87,7 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 **Open items from the load**
 - COMMAND action (rulebook 3.3) not loaded: its code collides with the COMMAND unit keyword. Needs a new name for one of them.
 - SMOKE (X) not added: the sheet's SMOKE has no persistence value. Decide in the conditions overhaul.
-- PRONE, HUNKERED and INSPIRED have no effect text yet (`vw_data_health_v` lists them).
+- ~~PRONE, HUNKERED and INSPIRED have no effect text yet.~~ Done 2026-12-17 (see Later decisions).
 - CLAWS (enemy weapon) has no traits in the sheet.
 
 ## Later decisions
@@ -100,7 +100,12 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 | 2026-12-17 | Game tracker | **Shared game** joined by share code (N10); everyone sees one board. Any player in the game may change any model (playtest trust). |
 | 2026-12-17 | Enemies in play | Spawned enemies are tracked on the board as groups (wounds on the front model + models left). |
 | 2026-12-17 | Spawn | Old algorithm kept for the playtest (each profile once, random until nothing fits); budget defaults to knights x `THREAT_PER_KNIGHT` and is editable. Spawn redesign stays in the brainstorm queue. |
+| 2026-12-17 | Condition text | HUNKERED from the HUNKER trait (+1 ARM, half SPEED, height unchanged). **Provisional, to confirm in playtest:** PRONE = volume only as tall as its base (hidden by low terrain), no Advance or Dodge, moves and stands with REPOSITION; INSPIRED = ADVANTAGE 1 on WILL tests and contests to resist effects, not on Channel rolls. Text in `db/30_rules_errata.sql`. |
+| 2026-12-17 | Mobile pass | Every page checked at 320px (smallest phone) and 390px. Reports show each row as a card on phones; card grids, region buttons and the report search fit the screen; touch buttons at least 40px; fields 16px so iPhones don't zoom. Armory lists Name before Type. |
 | 2026-12-17 | Playtest extras | Playtest log, dice calculator and printable roster built; rulebook pages deferred. |
+| 2026-12-17 | Game companion | Spawn with a game chosen fills only the room left in that table's budget, with new profiles only (no refill of groups already there). **Kill** removes one model (the next steps up at full wounds). **Undo** for 8 seconds after a change, last change only, for the player who made it. |
+| 2026-12-17 | Rulebook in the app | The rulebook is read and edited in the app (page 90; admins edit on page 91). The Word file was imported once and is retired; PDF export deferred. Conditions, keyword tables and Appendix A are drawn live from the rules data, so where the Word text and the dictionary differed (ACCURATE, SMOKE, Recon wounds) the app shows the dictionary. Ideas taken from the Warmachine app: one library search across rules and terms, tap-a-term rule popups, rules updates published straight to the app ("Updated" badge for 30 days). |
+| 2026-12-17 | Printing | One Print page for squads, games, spawns and threat factions. Cards are tarot size (70 x 120 mm), four per Letter/A4 sheet, black on white with cut lines and wound boxes; a List layout for one-page rosters; an optional rules sheet with every term used. The squad page's old in-page Print roster button is replaced by this page. |
 
 ## Brainstorm queue (open)
 1. Combi-weapons / weapon composition (A13)

@@ -20,3 +20,31 @@
     });
   });
 })();
+
+/* Voidwatch: phone-friendly reports. On small screens vw-mobile.css shows each
+   report row as a card; this copies each column heading onto its cells
+   (data-label) so the card can name every value. Runs on load and after every
+   report refresh (search, sort, paging). */
+(function () {
+  function label(root) {
+    var tables = (root || document).querySelectorAll('.a-IRR-reportView table.a-IRR-table');
+    Array.prototype.forEach.call(tables, function (t) {
+      var names = {};
+      Array.prototype.forEach.call(t.querySelectorAll('th.a-IRR-header'), function (th) {
+        names[th.id] = (th.textContent || '').trim();
+        th.parentNode.classList.add('vw-hrow');
+      });
+      Array.prototype.forEach.call(t.querySelectorAll('td[headers]'), function (td) {
+        var n = names[td.getAttribute('headers')];
+        if (n) { td.setAttribute('data-label', n); }
+      });
+      t.classList.add('vw-stack');
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    label();
+    if (window.apex) {
+      apex.jQuery(document).on('apexafterrefresh', function (e) { label(e.target); });
+    }
+  });
+})();

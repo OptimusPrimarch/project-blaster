@@ -5,7 +5,7 @@ begin
 --   Manifest End
 wwv_flow_imp.component_begin (
  p_version_yyyy_mm_dd=>'2026.04.07'
-,p_release=>'26.2.1'
+,p_release=>'26.2.2'
 ,p_default_workspace_id=>8557037856432863
 ,p_default_application_id=>100
 ,p_default_id_offset=>0
@@ -86,10 +86,10 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000030005)
+ p_id=>wwv_flow_imp.id(71000000030006)
 ,p_db_column_name=>'ITEM_TYPE'
-,p_display_order=>2
-,p_column_identifier=>'B'
+,p_display_order=>3
+,p_column_identifier=>'C'
 ,p_column_label=>'Type'
 ,p_column_type=>'STRING'
 ,p_heading_alignment=>'LEFT'
@@ -108,10 +108,10 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000030006)
+ p_id=>wwv_flow_imp.id(71000000030005)
 ,p_db_column_name=>'NAME'
-,p_display_order=>3
-,p_column_identifier=>'C'
+,p_display_order=>2
+,p_column_identifier=>'B'
 ,p_column_label=>'Name'
 ,p_column_type=>'STRING'
 ,p_heading_alignment=>'LEFT'
@@ -170,7 +170,7 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_alias=>'71000000030002'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
-,p_report_columns=>'ITEM_TYPE:NAME:SLOT:TRAITS:RULES_TEXT:MUNITION_TYPES:ALLOWED_CLASSES:REQUIRED_ARMOR'
+,p_report_columns=>'NAME:ITEM_TYPE:SLOT:TRAITS:RULES_TEXT:MUNITION_TYPES:ALLOWED_CLASSES:REQUIRED_ARMOR'
 ,p_sort_column_1=>'ITEM_TYPE'
 ,p_sort_direction_1=>'ASC'
 ,p_sort_column_2=>'SLOT'

@@ -5,7 +5,7 @@ begin
 --   Manifest End
 wwv_flow_imp.component_begin (
  p_version_yyyy_mm_dd=>'2026.04.07'
-,p_release=>'26.2.1'
+,p_release=>'26.2.2'
 ,p_default_workspace_id=>8557037856432863
 ,p_default_application_id=>100
 ,p_default_id_offset=>0
@@ -19,7 +19,7 @@ wwv_flow_imp_page.create_page(
 ,p_autocomplete_on_off=>'OFF'
 ,p_inline_css=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '/* Squad builder cards (pages 70, 71, 72). */',
-'.vw-sgrid, .vw-kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }',
+'.vw-sgrid, .vw-kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; }',
 '.vw-scard, .vw-kcard { display: block; border: 1px solid var(--ut-component-border-color, #d6d6d6); border-radius: 8px;',
 '  padding: 12px 14px; background: var(--ut-component-background-color, #fff); color: inherit; }',
 '.vw-scard { text-decoration: none; }',
@@ -39,6 +39,11 @@ wwv_flow_imp_page.create_page(
 '.vw-gear li { padding: 4px 0; border-top: 1px dashed var(--ut-component-border-color, #e6e6e6); line-height: 1.6; }',
 '.vw-slot { display: inline-block; min-width: 76px; font-size: .75em; text-transform: uppercase; letter-spacing: .04em; opacity: .65; }',
 '.vw-rules { font-size: .9em; opacity: .85; margin-left: 80px; }',
+'@media (max-width: 640px) {',
+'  .vw-scard, .vw-kcard { padding: 10px; }',
+'  .vw-rules { margin-left: 0; }',
+'  .vw-stats th { font-size: .7em; padding: 2px 0; }',
+'}',
 '.vw-errors { margin: 0 0 10px; padding: 8px 8px 8px 28px; border-radius: 6px;',
 '  background: var(--ut-palette-danger-shade, #fdecea); color: var(--ut-palette-danger, #b3261e); }',
 '.vw-share { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0 10px; }',
@@ -51,7 +56,7 @@ wwv_flow_imp_page.create_page(
 '.vw-round { font-weight: 700; font-size: 1.25rem; color: #ff6a13; }',
 '.vw-h { font-size: 1.1rem; margin: 18px 0 8px; }',
 '.vw-h .vw-sub { font-weight: 400; font-size: .8rem; margin-left: 6px; }',
-'.vw-ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }',
+'.vw-ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; }',
 '.vw-gm { border: 1px solid var(--ut-component-border-color, #d6d6d6); border-left: 4px solid #6b8fb5; border-radius: 8px;',
 '  padding: 10px 12px; background: var(--ut-component-background-color, #fff); }',
 '.vw-gm.vw-st-downed { border-left-color: #d9822b; }',
@@ -89,10 +94,17 @@ wwv_flow_imp_page.create_page(
 '.vw-log li { padding: 3px 0; border-top: 1px solid var(--ut-component-border-color, #e6e6e6); }',
 '.vw-spawn-sum { font-size: 1.1rem; }',
 '.vw-ucard h3 .vw-qty { font-size: .8em; }',
-'/* Let the board''s action buttons wrap on phones instead of running off screen. */',
-'.page-81 .t-Region-buttons { flex-wrap: wrap; gap: 6px; height: auto; }',
-'.page-81 .t-Region-buttons-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: 1 1 0; min-width: 0; max-width: 100%; }',
-'.page-81 .t-Region-buttons-right .t-Button { margin: 0; }'))
+'.vw-kill { border-color: #b3261e; color: #ff8a80; font-weight: 700; font-size: .9rem; }',
+'.vw-kill:hover, .vw-kill:focus-visible { background: #b3261e; color: #fff; border-color: #b3261e; }',
+'/* Undo bar (appears for a few seconds after each tap on the board). */',
+'#vw-undo { position: fixed; left: 50%; bottom: 16px; z-index: 900; display: none; align-items: center; gap: 12px;',
+'  max-width: calc(100% - 24px); padding: 8px 8px 8px 16px; transform: translateX(-50%); overflow: hidden;',
+'  border-radius: 8px; background: #2b2f36; color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.45); }',
+'#vw-undo.is-open { display: flex; }',
+'#vw-undo .vw-undo-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+'#vw-undo .vw-b { border-color: #ff6a13; color: #ff6a13; font-weight: 700; }',
+'#vw-undo .vw-undo-time { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #ff6a13; }',
+'@keyframes vw-undo-count { from { width: 100%; } to { width: 0; } }'))
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
 ,p_protection_level=>'C'

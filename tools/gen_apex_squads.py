@@ -9,7 +9,7 @@ All rules live in the database package vw_squad_api (db/06_squad.sql).
 """
 import os
 
-from gen_apex_pages import Page, lit, text_block, ID_BASE, T_REGION_STANDARD, T_REGION_BLANK_NO_GRID
+from gen_apex_pages import Page, lit, text_block, ID_BASE, T_REGION_STANDARD, T_REGION_BLANK_NO_GRID, AUTH_ADMIN
 
 T_PAGE_DIALOG = 2103835248774687739
 T_REGION_BUTTONS = 2129856781885180476
@@ -54,6 +54,8 @@ class FormPage(Page):
             a += [",p_dialog_chained=>'N'", ",p_dialog_resizable=>'Y'"]
             if self.width:
                 a.append(f",p_dialog_width=>{lit(self.width)}")
+        if self.admin:
+            a.append(f",p_required_role=>wwv_flow_imp.id({AUTH_ADMIN})")
         a.append(f",p_protection_level=>{lit(self.protection)}")
         if self.help_text:
             a.append(f",p_help_text=>{lit(self.help_text)}")
@@ -117,8 +119,8 @@ class FormPage(Page):
                    prompt, required,
                    [('disabled', 'N'), ('submit_when_enter_pressed', 'N'), ('subtype', 'TEXT'), ('trim_spaces', 'BOTH')])
 
-    def textarea(self, region, name, prompt, maxlen=4000):
-        self._item(region, name, 'NATIVE_TEXTAREA', [",p_cSize=>60", f",p_cMaxlength=>{maxlen}", ",p_cHeight=>4"],
+    def textarea(self, region, name, prompt, maxlen=4000, height=4):
+        self._item(region, name, 'NATIVE_TEXTAREA', [",p_cSize=>60", f",p_cMaxlength=>{maxlen}", f",p_cHeight=>{height}"],
                    prompt, False,
                    [('auto_height', 'N'), ('character_counter', 'Y'), ('resizable', 'Y'), ('trim_spaces', 'BOTH')])
 
@@ -262,6 +264,8 @@ def squad_pages():
              url='f?p=&APP_ID.:72:&APP_SESSION.::&DEBUG.:72:P72_SQUAD_ID:&P71_SQUAD_ID.', **is_owner)
     p.button(r, 'EDIT_SQUAD', 'Rename', 20, action='REDIRECT_PAGE', icon='fa-pencil',
              url='f?p=&APP_ID.:74:&APP_SESSION.::&DEBUG.:74:P74_SQUAD_ID:&P71_SQUAD_ID.', **is_owner)
+    p.button(r, 'PRINT', 'Print', 25, action='REDIRECT_PAGE', icon='fa-print',
+             url='f?p=&APP_ID.:75:&APP_SESSION.::&DEBUG.:75:P75_SQUAD:&P71_CODE.')
     copy = p.button(r, 'COPY', 'Copy to my squads', 30, icon='fa-copy',
                     cond_item='P71_SQUAD_ID', cond_type='ITEM_IS_NOT_NULL')
     p.button(r, 'MY_SQUADS', 'My squads', 10, action='REDIRECT_PAGE', position='PREVIOUS',

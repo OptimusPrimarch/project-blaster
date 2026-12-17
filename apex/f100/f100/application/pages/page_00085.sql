@@ -5,7 +5,7 @@ begin
 --   Manifest End
 wwv_flow_imp.component_begin (
  p_version_yyyy_mm_dd=>'2026.04.07'
-,p_release=>'26.2.1'
+,p_release=>'26.2.2'
 ,p_default_workspace_id=>8557037856432863
 ,p_default_application_id=>100
 ,p_default_id_offset=>0
@@ -19,13 +19,16 @@ wwv_flow_imp_page.create_page(
 ,p_autocomplete_on_off=>'OFF'
 ,p_javascript_code=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '/* Game board (page 81).',
-'   Taps call the page''s ACT process, which returns the new board. Every 4 seconds the page asks the',
+'   Taps call the page''s ACT process, which returns the new board. After each tap an Undo bar shows',
+'   for a few seconds; it calls the UNDO process. New round runs the same way (ROUND process). Every 4 seconds the page asks the',
 '   BOARD process whether the game changed (another player tapped); if so it redraws.',
 '   Open panels (Conditions, Profile) are remembered per model so a redraw does not close them.',
 '   No ampersand characters in this file: APEX would treat them as substitution strings. */',
 'var vwGame = (function () {',
 '  var open = {};',
 '  var busy = false;',
+'  var undoTimer = null;',
+'  var UNDO_SECONDS = 8;',
 '',
 '  function board() { return document.getElementById(''vw-board''); }',
 '',
@@ -64,6 +67,56 @@ wwv_flow_imp_page.create_page(
 '      }',
 '      if (data.v !== undefined) { b.setAttribute(''data-version'', data.v); }',
 '    }',
+'    if (data.undo) { showUndo(data.undo); }',
+'  }',
+'',
+'  function hideUndo() {',
+'    var bar = document.getElementById(''vw-undo'');',
+'    if (bar) { bar.classList.remove(''is-open''); }',
+'    clearTimeout(undoTimer);',
+'  }',
+'',
+'  /* A bar at the bottom of the screen: what just happened, and an Undo button. */',
+'  function showUndo(undo) {',
+'    var bar = document.getElementById(''vw-undo'');',
+'    if (!bar) {',
+'      bar = document.createElement(''div'');',
+'      bar.id = ''vw-undo'';',
+'      bar.setAttribute(''role'', ''status'');',
+'      bar.innerHTML = ''<span class="vw-undo-text"></span><button type="button" class="vw-b">Undo</button>''',
+'        + ''<span class="vw-undo-time"></span>'';',
+'      document.body.appendChild(bar);',
+'      bar.querySelector(''button'').addEventListener(''click'', function () {',
+'        var id = bar.getAttribute(''data-id'');',
+'        hideUndo();',
+'        busy = true;',
+'        apex.server.process(''UNDO'', { x01: id }, { dataType: ''json'' })',
+'          .done(apply)',
+'          .fail(function () { apex.message.alert(''Could not reach the server. Check your connection and try again.''); })',
+'          .always(function () { busy = false; });',
+'      });',
+'    }',
+'    bar.setAttribute(''data-id'', undo.id);',
+'    bar.querySelector(''.vw-undo-text'').textContent = undo.label;',
+'    var time = bar.querySelector(''.vw-undo-time'');',
+'    time.style.animation = ''none'';',
+'    void time.offsetWidth;  /* restart the countdown line */',
+'    time.style.animation = ''vw-undo-count '' + UNDO_SECONDS + ''s linear forwards'';',
+'    bar.classList.add(''is-open'');',
+'    clearTimeout(undoTimer);',
+'    undoTimer = setTimeout(hideUndo, UNDO_SECONDS * 1000);',
+'  }',
+'',
+'  function newRound() {',
+'    apex.message.confirm(''Start the next round? Every model becomes Ready. Downed knights who were not ''',
+'      + ''stabilized become casualties (rulebook 6.5).'', function (ok) {',
+'      if (!ok) { return; }',
+'      busy = true;',
+'      apex.server.process(''ROUND'', {}, { dataType: ''json'' })',
+'        .done(apply)',
+'        .fail(function () { apex.message.alert(''Could not reach the server. Check your connection and try again.''); })',
+'        .always(function () { busy = false; });',
+'    });',
 '  }',
 '',
 '  function poll() {',
@@ -118,7 +171,7 @@ wwv_flow_imp_page.create_page(
 '    restore();',
 '  }',
 '',
-'  return { init: init };',
+'  return { init: init, newRound: newRound };',
 '})();',
 '',
 '/* Copy the value of an input (share link, TTS code) and confirm on the button. */',
@@ -140,10 +193,11 @@ wwv_flow_imp_page.create_page(
 '$(''#P85_KNIGHTS'').on(''change'', function () {',
 '  var n = parseInt(this.value, 10);',
 '  if (n > 0) { apex.item(''P85_BUDGET'').setValue(n * Number(apex.item(''P85_TPK'').getValue())); }',
-'});'))
+'});',
+'$(''#P85_GAME_ID'').on(''change'', function () { apex.page.submit(''GAME''); });'))
 ,p_inline_css=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '/* Squad builder cards (pages 70, 71, 72). */',
-'.vw-sgrid, .vw-kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }',
+'.vw-sgrid, .vw-kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; }',
 '.vw-scard, .vw-kcard { display: block; border: 1px solid var(--ut-component-border-color, #d6d6d6); border-radius: 8px;',
 '  padding: 12px 14px; background: var(--ut-component-background-color, #fff); color: inherit; }',
 '.vw-scard { text-decoration: none; }',
@@ -163,6 +217,11 @@ wwv_flow_imp_page.create_page(
 '.vw-gear li { padding: 4px 0; border-top: 1px dashed var(--ut-component-border-color, #e6e6e6); line-height: 1.6; }',
 '.vw-slot { display: inline-block; min-width: 76px; font-size: .75em; text-transform: uppercase; letter-spacing: .04em; opacity: .65; }',
 '.vw-rules { font-size: .9em; opacity: .85; margin-left: 80px; }',
+'@media (max-width: 640px) {',
+'  .vw-scard, .vw-kcard { padding: 10px; }',
+'  .vw-rules { margin-left: 0; }',
+'  .vw-stats th { font-size: .7em; padding: 2px 0; }',
+'}',
 '.vw-errors { margin: 0 0 10px; padding: 8px 8px 8px 28px; border-radius: 6px;',
 '  background: var(--ut-palette-danger-shade, #fdecea); color: var(--ut-palette-danger, #b3261e); }',
 '.vw-share { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0 10px; }',
@@ -175,7 +234,7 @@ wwv_flow_imp_page.create_page(
 '.vw-round { font-weight: 700; font-size: 1.25rem; color: #ff6a13; }',
 '.vw-h { font-size: 1.1rem; margin: 18px 0 8px; }',
 '.vw-h .vw-sub { font-weight: 400; font-size: .8rem; margin-left: 6px; }',
-'.vw-ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }',
+'.vw-ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; }',
 '.vw-gm { border: 1px solid var(--ut-component-border-color, #d6d6d6); border-left: 4px solid #6b8fb5; border-radius: 8px;',
 '  padding: 10px 12px; background: var(--ut-component-background-color, #fff); }',
 '.vw-gm.vw-st-downed { border-left-color: #d9822b; }',
@@ -213,14 +272,22 @@ wwv_flow_imp_page.create_page(
 '.vw-log li { padding: 3px 0; border-top: 1px solid var(--ut-component-border-color, #e6e6e6); }',
 '.vw-spawn-sum { font-size: 1.1rem; }',
 '.vw-ucard h3 .vw-qty { font-size: .8em; }',
-'/* Let the board''s action buttons wrap on phones instead of running off screen. */',
-'.page-81 .t-Region-buttons { flex-wrap: wrap; gap: 6px; height: auto; }',
-'.page-81 .t-Region-buttons-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: 1 1 0; min-width: 0; max-width: 100%; }',
-'.page-81 .t-Region-buttons-right .t-Button { margin: 0; }'))
+'.vw-kill { border-color: #b3261e; color: #ff8a80; font-weight: 700; font-size: .9rem; }',
+'.vw-kill:hover, .vw-kill:focus-visible { background: #b3261e; color: #fff; border-color: #b3261e; }',
+'/* Undo bar (appears for a few seconds after each tap on the board). */',
+'#vw-undo { position: fixed; left: 50%; bottom: 16px; z-index: 900; display: none; align-items: center; gap: 12px;',
+'  max-width: calc(100% - 24px); padding: 8px 8px 8px 16px; transform: translateX(-50%); overflow: hidden;',
+'  border-radius: 8px; background: #2b2f36; color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.45); }',
+'#vw-undo.is-open { display: flex; }',
+'#vw-undo .vw-undo-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+'#vw-undo .vw-b { border-color: #ff6a13; color: #ff6a13; font-weight: 700; }',
+'#vw-undo .vw-undo-time { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #ff6a13; }',
+'@keyframes vw-undo-count { from { width: 100%; } to { width: 0; } }'))
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
 ,p_protection_level=>'C'
-,p_help_text=>'Random threats for a Threat Cost budget (4 per knight by default). Each profile appears once; cheap units come in groups. Add the result to a game to track it on the board.'
+,p_help_text=>'Random threats for a Threat Cost budget (4 per knight by default). Each profile appears once; cheap units come in groups. With a game picked, the knights and faction come from that game and the spawn only fills the room left: threats already on the t'
+||'able count against the budget and are not picked again.'
 ,p_page_component_map=>'17'
 );
 wwv_flow_imp_page.create_page_plug(
@@ -234,7 +301,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_new_grid_row=>false
 ,p_plug_grid_column_span=>8
 ,p_plug_item_display_point=>'ABOVE'
-,p_plug_source=>'vw_game_api.print_spawn(:P85_RESULT, :P85_FACTION_ID, to_number(:P85_BUDGET));'
+,p_plug_source=>'vw_game_api.print_spawn(:P85_RESULT, :P85_FACTION_ID, to_number(:P85_BUDGET), :P85_GAME_ID);'
 ,p_plug_source_type=>'NATIVE_PLSQL'
 );
 wwv_flow_imp_page.create_page_plug(
@@ -300,7 +367,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_icon_css_classes=>'fa-random'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(71000000085016)
+ p_id=>wwv_flow_imp.id(71000000085017)
 ,p_branch_action=>'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.::P81_CODE:&P85_GAME_CODE.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
 ,p_branch_type=>'REDIRECT_URL'
@@ -308,12 +375,19 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(71000000085017)
+ p_id=>wwv_flow_imp.id(71000000085018)
 ,p_branch_action=>'f?p=&APP_ID.:85:&APP_SESSION.::&DEBUG.:::'
 ,p_branch_point=>'AFTER_PROCESSING'
 ,p_branch_type=>'REDIRECT_URL'
 ,p_branch_when_button_id=>wwv_flow_imp.id(71000000085010)
 ,p_branch_sequence=>20
+);
+wwv_flow_imp_page.create_page_branch(
+ p_id=>wwv_flow_imp.id(71000000085019)
+,p_branch_action=>'f?p=&APP_ID.:85:&APP_SESSION.::&DEBUG.:::'
+,p_branch_point=>'AFTER_PROCESSING'
+,p_branch_type=>'REDIRECT_URL'
+,p_branch_sequence=>30
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(71000000085005)
@@ -441,7 +515,7 @@ wwv_flow_imp_page.create_page_item(
   'value_protected', 'Y')).to_clob
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000085015)
+ p_id=>wwv_flow_imp.id(71000000085016)
 ,p_process_sequence=>20
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -460,7 +534,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_when=>'ADD_TO_GAME'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
 ,p_process_success_message=>'Threats added to the board.'
-,p_internal_uid=>71000000085015
+,p_internal_uid=>71000000085016
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(71000000085013)
@@ -475,11 +549,11 @@ wwv_flow_imp_page.create_page_process(
 'begin',
 '  select num_value into :P85_TPK from vw_setting where code = ''THREAT_PER_KNIGHT'';',
 '  if :P85_GAME_ID is not null then',
-'    select share_code, nvl(:P85_FACTION_ID, faction_id) into :P85_GAME_CODE, :P85_FACTION_ID',
+'    -- A game sets the faction, and the knight count from its table (editable).',
+'    select share_code, faction_id into :P85_GAME_CODE, :P85_FACTION_ID',
 '      from vw_game where game_id = :P85_GAME_ID;',
 '    if :P85_KNIGHTS is null then',
-'      select count(*) into l_n from vw_game_model',
-'       where game_id = :P85_GAME_ID and knight_id is not null and state <> ''CASUALTY'';',
+'      l_n := vw_game_api.knights_in_play(:P85_GAME_ID);',
 '      if l_n > 0 then :P85_KNIGHTS := l_n; end if;',
 '    end if;',
 '  else',
@@ -495,25 +569,59 @@ wwv_flow_imp_page.create_page_process(
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(71000000085014)
+,p_process_sequence=>5
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Game changed'
+,p_static_id=>'game-changed'
+,p_process_sql_clob=>':P85_KNIGHTS := null; :P85_BUDGET := null; :P85_RESULT := null; :P85_FACTION_ID := null;'
+,p_process_clob_language=>'PLSQL'
+,p_process_error_message=>'#SQLERRM_TEXT#'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when=>'GAME'
+,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_internal_uid=>71000000085014
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000085015)
 ,p_process_sequence=>10
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'Generate'
 ,p_static_id=>'generate'
 ,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'if not regexp_like(:P85_BUDGET, ''^[0-9]{1,3}$'') or to_number(:P85_BUDGET) = 0 then',
-'  raise_application_error(-20300, ''Threat Cost budget must be a whole number from 1 to 999.'');',
-'end if;',
-':P85_RESULT := vw_game_api.spawn_roll(:P85_FACTION_ID, to_number(:P85_BUDGET));',
-'if :P85_RESULT is null then',
-'  raise_application_error(-20300, ''Nothing in that faction fits a budget of '' || :P85_BUDGET || ''.'');',
-'end if;'))
+'declare',
+'  l_room number;',
+'begin',
+'  if not regexp_like(:P85_BUDGET, ''^[0-9]{1,3}$'') or to_number(:P85_BUDGET) = 0 then',
+'    raise_application_error(-20300, ''Threat Cost budget must be a whole number from 1 to 999.'');',
+'  end if;',
+'  if :P85_GAME_ID is null then',
+'    :P85_RESULT := vw_game_api.spawn_roll(:P85_FACTION_ID, to_number(:P85_BUDGET));',
+'    if :P85_RESULT is null then',
+'      raise_application_error(-20300, ''Nothing in that faction fits a budget of '' || :P85_BUDGET || ''.'');',
+'    end if;',
+'  else',
+'    -- Top up: only the room left, and only profiles not already on the table.',
+'    l_room := to_number(:P85_BUDGET) - vw_game_api.threat_in_play(:P85_GAME_ID);',
+'    if l_room <= 0 then',
+'      :P85_RESULT := null;',
+'      raise_application_error(-20300, ''The table is already at its budget ('' || vw_game_api.threat_in_play(:P85_GAME_ID)',
+'        || '' of '' || :P85_BUDGET || '' Threat Cost). Kill something first, or raise the budget.'');',
+'    end if;',
+'    :P85_RESULT := vw_game_api.spawn_roll(:P85_FACTION_ID, l_room, vw_game_api.units_in_play(:P85_GAME_ID));',
+'    if :P85_RESULT is null then',
+'      raise_application_error(-20300, ''No profile that is not already on the table fits the '' || l_room',
+'        || '' Threat Cost left.'');',
+'    end if;',
+'  end if;',
+'end;'))
 ,p_process_clob_language=>'PLSQL'
 ,p_process_error_message=>'#SQLERRM_TEXT#'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'GENERATE'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
-,p_internal_uid=>71000000085014
+,p_internal_uid=>71000000085015
 );
 wwv_flow_imp.component_end;
 end;
