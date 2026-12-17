@@ -27,6 +27,22 @@ If a script fails partway through, run `00_drop_all.sql` and start again from `0
 > **ORA-01031 (insufficient privileges) on `02_audit.sql`?** APEX runs scripts without database roles, so the schema needs direct grants. As `ADMIN` (Database Actions > SQL):
 > `grant create table, create view, create procedure, create trigger, create sequence to VOIDWATCH_GAME;`
 
+## One-time ADB setup (needed before any data loads)
+
+1. **Storage quota.** A new APEX workspace schema may have no quota, and every insert then fails with ORA-01950. As `ADMIN` (Database Actions > SQL):
+   `alter user VOIDWATCH_GAME quota unlimited on DATA;`
+2. **REST-Enabled SQL** (lets scripts run over HTTPS, without SQL Workshop). As `VOIDWATCH_GAME` in SQL Workshop > SQL Commands:
+   ```sql
+   begin
+     ords.enable_schema(p_enabled => true, p_schema => 'VOIDWATCH_GAME',
+       p_url_mapping_type => 'BASE_PATH', p_url_mapping_pattern => 'voidwatch_game',
+       p_auto_rest_auth => true);
+     commit;
+   end;
+   ```
+   The endpoint is `https://<adb-host>/ords/voidwatch_game/_/sql` and needs the schema login (Basic auth).
+   `tools/run_sql.py` posts script files to it (set `VW_SQL_URL`). In a Claude cloud session, the login is a network secret on the environment.
+
 ## Day-to-day rules
 
 - **The database is the source of truth now.** Edit rules and profiles in the app (or in SQL), not in the spreadsheet. The spreadsheet was only the source for this first load.
