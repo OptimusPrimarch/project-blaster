@@ -15,7 +15,7 @@ wwv_flow_imp_page.create_page(
  p_id=>9999
 ,p_name=>'Login Page'
 ,p_alias=>'LOGIN'
-,p_step_title=>'VOIDWATCH_CODEX - Log In'
+,p_step_title=>'Voidwatch TacNET - Log In'
 ,p_warn_on_unsaved_changes=>'N'
 ,p_first_item=>'AUTO_FIRST_ITEM'
 ,p_autocomplete_on_off=>'OFF'
@@ -27,7 +27,7 @@ wwv_flow_imp_page.create_page(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(8607364659559918)
-,p_plug_name=>'VOIDWATCH_CODEX'
+,p_plug_name=>'Voidwatch TacNET'
 ,p_static_id=>'voidwatch-codex'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>2677585639786677191

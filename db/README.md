@@ -15,6 +15,7 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `06_squad.sql` | View `VW_KNIGHT_V` and package `VW_SQUAD_API`: squad builder rules, saving, share codes, card HTML. | Yes |
 | `10_seed_reference.sql` | Attributes, settings, loadout slots, spawn rules. | No (empty tables only) |
 | `20_load_catalog.sql` | **Generated.** Terms, aliases, factions, classes, armor, weapons, equipment, Orders, munitions, enemy units, powers. | No (empty tables only) |
+| `30_rules_errata.sql` | Rules text changes made after the first load (newest at the bottom). | Yes |
 
 ## Run it in APEX (first time)
 

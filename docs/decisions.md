@@ -90,6 +90,13 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 - PRONE, HUNKERED and INSPIRED have no effect text yet (`vw_data_health_v` lists them).
 - CLAWS (enemy weapon) has no traits in the sheet.
 
+## Later decisions
+| Date | Topic | Decision |
+|---|---|---|
+| 2026-12-17 | App name | **Voidwatch TacNET** (display name; the URL alias stays `voidwatch-codex` so links and the QR code keep working). |
+| 2026-12-17 | Squad builder | Cards + edit dialog; share links open for any signed-in user (read only, copy to own squads); weapon limits by slots as in the old app, hands deferred to the rules review. |
+| 2026-12-17 | COMBO downside | A model may attack with each COMBO weapon in the same activation, never both in one action; the second attack is at DISADVANTAGE 1. Text in `db/30_rules_errata.sql`. |
+
 ## Brainstorm queue (open)
 1. Combi-weapons / weapon composition (A13)
 2. Conditions overhaul (A16, Q8)

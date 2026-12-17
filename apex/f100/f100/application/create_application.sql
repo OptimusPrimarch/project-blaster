@@ -14,7 +14,7 @@ wwv_flow_imp.component_begin (
 wwv_imp_workspace.create_flow(
  p_id=>wwv_flow.g_flow_id
 ,p_owner=>nvl(wwv_flow_application_install.get_schema,'VOIDWATCH_GAME')
-,p_name=>nvl(wwv_flow_application_install.get_application_name,'VOIDWATCH_CODEX')
+,p_name=>nvl(wwv_flow_application_install.get_application_name,'Voidwatch TacNET')
 ,p_alias=>nvl(wwv_flow_application_install.get_application_alias,'VOIDWATCH-CODEX')
 ,p_page_view_logging=>'YES'
 ,p_page_protection_enabled_y_n=>'Y'
@@ -31,7 +31,7 @@ wwv_imp_workspace.create_flow(
 ,p_authentication_id=>wwv_flow_imp.id(71000000990001)
 ,p_application_tab_set=>1
 ,p_logo_type=>'T'
-,p_logo_text=>'VOIDWATCH_CODEX'
+,p_logo_text=>'Voidwatch TacNET'
 ,p_proxy_server=>nvl(wwv_flow_application_install.get_proxy,'')
 ,p_no_proxy_domains=>nvl(wwv_flow_application_install.get_no_proxy_domains,'')
 ,p_flow_version=>'Release 1.0'
@@ -44,7 +44,7 @@ wwv_imp_workspace.create_flow(
 ,p_rejoin_existing_sessions=>'P'
 ,p_csv_encoding=>'Y'
 ,p_substitution_string_01=>'APP_NAME'
-,p_substitution_value_01=>'VOIDWATCH_CODEX'
+,p_substitution_value_01=>'Voidwatch TacNET'
 ,p_file_prefix=>nvl(wwv_flow_application_install.get_static_app_file_prefix,'')
 ,p_files_version=>2461392032349
 ,p_version_scn=>'51447166517861'
