@@ -13,7 +13,7 @@ A full editorial pass over the rulebook (87 sections) and the rules dictionary (
 
 The patch changes a section or term only if its live text still equals the snapshot. Anything edited in the app after the snapshot is skipped and reported.
 
-## Part 1: The wording pass (ready to apply)
+## Part 1: The wording pass (applied 2026-12-17)
 
 80 sections and 33 dictionary terms change. These edits keep every rule's meaning. Where two texts disagree, the wording pass keeps each text's current meaning; the disagreement goes to Part 2.
 
