@@ -21,6 +21,7 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `30_rules_errata.sql` | Rules text changes made after the first load (newest at the bottom). | Yes |
 | `40_rulebook.sql` | **Generated once** from the Word rulebook (`tools/import_rulebook.py`). Adds only sections whose slug is missing, so it never overwrites edits made in the app. | Yes |
 | `41_rulebook_errata.sql` | Rulebook text changes after the import (each replaces one exact sentence, so app edits are kept). | Yes |
+| `42_rulebook_edit_pass.sql` | **Generated** by `tools/gen_book_patch.py` from `docs/rulebook-pass/`: the wording pass to `docs/rules-writing-standard.md`. Changes a section or term only if its text still matches the snapshot, so app edits are kept. | Yes |
 
 ## Run it in APEX (first time)
 
