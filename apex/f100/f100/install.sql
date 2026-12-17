@@ -64,6 +64,7 @@ prompt --install
 @@application/pages/page_00040.sql
 @@application/pages/page_00050.sql
 @@application/pages/page_00060.sql
+@@application/pages/page_09000.sql
 @@application/pages/page_09999.sql
 @@application/pages/page_10000.sql
 @@application/pages/page_10010.sql

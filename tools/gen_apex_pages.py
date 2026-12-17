@@ -36,6 +36,7 @@ FOOTER = "wwv_flow_imp.component_end;\nend;\n/\n"
 T_PAGE_STANDARD = 4075783602716660119
 T_REGION_IR = 2103954283454391425
 T_REGION_BLANK_NO_GRID = 3374665444246510938
+T_REGION_STANDARD = 4075786578761660127
 AUTH_ADMIN = 8605196331559885          # authorization "Administration Rights"
 
 ID_BASE = 71000000000000               # our component ids: ID_BASE + page*1000 + n
@@ -52,8 +53,9 @@ def text_block(s):
 
 
 class Page:
-    def __init__(self, page_id, name, alias, title=None, admin=False, help_text=None):
+    def __init__(self, page_id, name, alias, title=None, admin=False, help_text=None, public=False):
         self.id, self.name, self.alias = page_id, name, alias
+        self.public = public
         self.title, self.admin, self.help_text = title or name, admin, help_text
         self.n = 0
         self.out = []
@@ -69,6 +71,8 @@ class Page:
              ",p_page_template_options=>'#DEFAULT#'"]
         if self.admin:
             a.append(f",p_required_role=>wwv_flow_imp.id({AUTH_ADMIN})")
+        if self.public:
+            a.append(",p_page_is_public_y_n=>'Y'")
         a += [",p_protection_level=>'C'"]
         if self.help_text:
             a.append(f",p_help_text=>{lit(self.help_text)}")
@@ -299,7 +303,33 @@ select check_code, severity, object_type, object_name, detail
           ('OBJECT_NAME', 'Name', 'text'), ('DETAIL', 'Detail', 'text')],
          sort=[('SEVERITY', 'DESC'), ('CHECK_CODE', 'ASC'), ('OBJECT_NAME', 'ASC')])
     out.append(p)
+    p = Page(9000, 'Privacy', 'PRIVACY', title='Privacy Policy', public=True)
+    p.page()
+    p.static_region('Privacy Policy', PRIVACY_HTML, 10, template=T_REGION_STANDARD)
+    out.append(p)
     return out
+
+
+PRIVACY_HTML = """
+<p><strong>Voidwatch</strong> is a free companion app for a tabletop wargame, run by one person for a small group of players. It is not a business.</p>
+<h3>What we store</h3>
+<ul>
+<li><strong>Your Google account email</strong>, used only as your sign-in identity. Other players never see it.</li>
+<li><strong>A display name</strong> (your Google first name to start with). Other players see this; you can change it.</li>
+<li><strong>When you sign in</strong> (first and last sign-in time).</li>
+<li><strong>What you create in the app</strong>: squads, knights, games and feedback comments.</li>
+</ul>
+<h3>What we do not do</h3>
+<ul>
+<li>We do not sell or share your information with anyone.</li>
+<li>We do not use it for advertising or tracking. Sign-in asks Google only for your name and email address.</li>
+</ul>
+<h3>Where it is kept</h3>
+<p>In an Oracle Cloud database (United States) that only the game admin can access.</p>
+<h3>Removing your data</h3>
+<p>Ask the game admin and your account and everything you created will be deleted.</p>
+<p><em>Last updated December 2026.</em></p>
+"""
 
 
 NAV = [  # page, label, icon, static id, admin
