@@ -3,6 +3,7 @@
 
 Usage:  VW_SQL_URL=https://<host>/ords/voidwatch_game/_/sql python3 -I tools/run_sql.py db/01_tables.sql [more.sql ...]
         python3 -I tools/run_sql.py -e "select count(*) from vw_unit"
+        -v first prints DBMS_OUTPUT (scripts need "set serveroutput on")
 
 Authentication (Basic, the schema login) is not handled here: in a Claude cloud session the
 network proxy adds it from the environment's network secret. Exits 1 if any statement failed.
@@ -27,9 +28,13 @@ def run(sql, label):
         for line in it.get('response', []):
             if line.strip() and ('rror' in line or 'ORA-' in line):
                 errs += 1; print('  ' + line.strip()[:300])
+            elif VERBOSE and line.strip() and 'successfully completed' not in line:
+                print(line.rstrip())
     print(f">>> {label}: {len(body.get('items',[]))} statements, {errs} errors")
     return errs
 args = sys.argv[1:]; total = 0; i = 0
+VERBOSE = bool(args) and args[0] == '-v'
+if VERBOSE: args = args[1:]
 while i < len(args):
     if args[i] == '-e':
         total += run(args[i+1], 'inline'); i += 2
