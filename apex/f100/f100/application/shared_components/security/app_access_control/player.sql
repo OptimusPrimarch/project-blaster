@@ -1,7 +1,7 @@
-prompt --application/shared_components/security/app_access_control/reader
+prompt --application/shared_components/security/app_access_control/player
 begin
 --   Manifest
---     ACL ROLE: Reader
+--     ACL ROLE: Player
 --   Manifest End
 wwv_flow_imp.component_begin (
  p_version_yyyy_mm_dd=>'2026.04.07'
@@ -13,9 +13,9 @@ wwv_flow_imp.component_begin (
 );
 wwv_flow_imp_shared.create_acl_role(
  p_id=>wwv_flow_imp.id(8605018915559884)
-,p_static_id=>'READER'
-,p_name=>'Reader'
-,p_description=>'Role assigned to application readers.'
+,p_static_id=>'PLAYER'
+,p_name=>'Player'
+,p_description=>'Every signed-in player: read rules, build squads, join games. Given automatically on first sign-in.'
 ,p_version_scn=>'SH256:vmP-ozbK0YK2PWJBw-FIve6SxhPxsqFi7yI6JPE-efc'
 );
 wwv_flow_imp.component_end;

@@ -30,11 +30,11 @@ wwv_flow_imp_page.create_page(
 ,p_help_text=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '<p>Use this form to enter users, their email address and set their access level. ',
 'The settings defined under <em>Configure Access Control</em> will determine whether the username must be their email address or can be any alphanumeric entry.</p>',
-'<p>This application supports the following 3 access levels: Reader, Contributor, and Administrator.</p>',
+'<p>This application supports the following 3 access levels: Player, Commenter, and Administrator.</p>',
 '<ul>',
-'  <li><strong>Readers</strong> have read-only access to all information and can also view reports.</li>',
-'  <li><strong>Contributors</strong> can create, edit and delete information and view reports.</li>',
-'  <li><strong>Administrators</strong>, in addition to Contributors capability, can also perform configuration of the application by accessing the Administration section of the application.</li>',
+'  <li><strong>Players</strong> can read the rules, build squads and join games. Everyone gets this role on first sign-in.</li>',
+'  <li><strong>Commenters</strong> can also leave feedback comments on rules and profiles.</li>',
+'  <li><strong>Administrators</strong>, in addition to Commenter capability, can also perform configuration of the application by accessing the Administration section of the application.</li>',
 '</ul>',
 '<p>When editing an existing user you can lock their account which will prevent them from accessing the application.</p>',
 '<p><em><strong>Note:</strong>   If using Oracle APEX accounts then users entered here must also be defined as end users by a Workspace Administrator, who can also set their password.</em></p>'))
@@ -195,11 +195,11 @@ wwv_flow_imp_page.create_page_item(
 ,p_is_persistent=>'N'
 ,p_lov_display_extra=>'NO'
 ,p_help_text=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'<p>When Access Control is enabled, Administrators have the ability to restrict access to certain application features for authenticated users. This application supports the following 3 roles: Reader, Contributor, and Administrator.</p>',
+'<p>When Access Control is enabled, Administrators have the ability to restrict access to certain application features for authenticated users. This application supports the following 3 roles: Player, Commenter, and Administrator.</p>',
 '<ul>',
-'  <li><strong>Readers</strong> have read-only access to all information and can also view reports.</li>',
-'  <li><strong>Contributors</strong> can create,edit and delete information and view reports.</li>',
-'  <li><strong>Administrators</strong>,in addition to Contributors capability,can also perform configuration of the application.</li>',
+'  <li><strong>Players</strong> can read the rules, build squads and join games. Everyone gets this role on first sign-in.</li>',
+'  <li><strong>Commenters</strong> can also leave feedback comments on rules and profiles.</li>',
+'  <li><strong>Administrators</strong>,in addition to Commenter capability,can also perform configuration of the application.</li>',
 '</ul>'))
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'number_of_columns', '1')).to_clob

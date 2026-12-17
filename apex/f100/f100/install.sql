@@ -22,8 +22,8 @@ prompt --install
 @@application/shared_components/security/authorizations/contribution_rights.sql
 @@application/shared_components/security/authorizations/reader_rights.sql
 @@application/shared_components/security/app_access_control/administrator.sql
-@@application/shared_components/security/app_access_control/contributor.sql
-@@application/shared_components/security/app_access_control/reader.sql
+@@application/shared_components/security/app_access_control/commenter.sql
+@@application/shared_components/security/app_access_control/player.sql
 @@application/shared_components/navigation/navigation_bar.sql
 @@application/shared_components/logic/application_settings.sql
 @@application/shared_components/navigation/tabs/standard.sql

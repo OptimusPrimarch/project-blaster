@@ -32,11 +32,11 @@ wwv_flow_imp_page.create_page(
 'If you select <strong>Yes</strong> then you must also select how users not included in the users list are treated.</p>',
 '<p>Select between requiring email addresses and any alphanumeric value for Usernames.<br>',
 'Generally, you should set this setting to <strong>E-mail Address</strong> if your application uses (or will be configured to use) a centralized authentication scheme such as Oracle Access Manager, or SSO.</p>',
-'<p><em><strong>Note:</strong> This application supports the following 3 access levels: Reader, Contributor, and Administrator.',
+'<p><em><strong>Note:</strong> This application supports the following 3 access levels: Player, Commenter, and Administrator.',
 '<ul>',
-'  <li><strong>Readers</strong> have read-only access to all information and can also view reports.</li>',
-'  <li><strong>Contributors</strong> can create, edit and delete information and view reports.</li>',
-'  <li><strong>Administrators</strong>, in addition to Contributors capability, can also perform configuration of the application by accessing the Administration section of the application.</li>',
+'  <li><strong>Players</strong> can read the rules, build squads and join games. Everyone gets this role on first sign-in.</li>',
+'  <li><strong>Commenters</strong> can also leave feedback comments on rules and profiles.</li>',
+'  <li><strong>Administrators</strong>, in addition to Commenter capability, can also perform configuration of the application by accessing the Administration section of the application.</li>',
 '</ul>',
 '</em></p>'))
 ,p_page_component_map=>'16'

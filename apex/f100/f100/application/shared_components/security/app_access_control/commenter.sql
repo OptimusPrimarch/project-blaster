@@ -1,7 +1,7 @@
-prompt --application/shared_components/security/app_access_control/contributor
+prompt --application/shared_components/security/app_access_control/commenter
 begin
 --   Manifest
---     ACL ROLE: Contributor
+--     ACL ROLE: Commenter
 --   Manifest End
 wwv_flow_imp.component_begin (
  p_version_yyyy_mm_dd=>'2026.04.07'
@@ -13,9 +13,9 @@ wwv_flow_imp.component_begin (
 );
 wwv_flow_imp_shared.create_acl_role(
  p_id=>wwv_flow_imp.id(8604994425559883)
-,p_static_id=>'CONTRIBUTOR'
-,p_name=>'Contributor'
-,p_description=>'Role assigned to application contributors.'
+,p_static_id=>'COMMENTER'
+,p_name=>'Commenter'
+,p_description=>'Trusted players who can also leave feedback comments on rules and profiles.'
 ,p_version_scn=>'SH256:E1I9yvnWl7TTVCZZdLycGZM5J4upKtPrWG-og_uLylc'
 );
 wwv_flow_imp.component_end;

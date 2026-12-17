@@ -80,7 +80,7 @@ create or replace package body vw_schema_util as
   function is_logged (p_table in varchar2) return boolean is
   begin
     return p_table not like 'VW\_GAME%' escape '\'
-       and p_table not in ('VW_SQUAD','VW_KNIGHT','VW_KNIGHT_ITEM','VW_COMMENT','VW_CHANGE_LOG','VW_BOOK_RELEASE');
+       and p_table not in ('VW_PLAYER','VW_SQUAD','VW_KNIGHT','VW_KNIGHT_ITEM','VW_COMMENT','VW_CHANGE_LOG','VW_BOOK_RELEASE');
   end is_logged;
 
   procedure run (p_sql in clob) is

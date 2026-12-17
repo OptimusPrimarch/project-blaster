@@ -28,33 +28,6 @@ wwv_flow_imp_shared.create_list_item(
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
 wwv_flow_imp_shared.create_list_item(
- p_id=>wwv_flow_imp.id(8613662142560030)
-,p_list_item_display_sequence=>10
-,p_list_item_link_text=>'Home'
-,p_static_id=>'home'
-,p_list_item_link_target=>'f?p=&APP_ID.:1:&APP_SESSION.::&DEBUG.:::'
-,p_list_item_icon=>'fa-home'
-,p_list_item_current_type=>'TARGET_PAGE'
-);
-wwv_flow_imp_shared.create_list_item(
- p_id=>wwv_flow_imp.id(71000000900000)
-,p_list_item_display_sequence=>100
-,p_list_item_link_text=>'Rules Dictionary'
-,p_static_id=>'rules'
-,p_list_item_link_target=>'f?p=&APP_ID.:10:&APP_SESSION.::&DEBUG.:::'
-,p_list_item_icon=>'fa-book'
-,p_list_item_current_type=>'TARGET_PAGE'
-);
-wwv_flow_imp_shared.create_list_item(
- p_id=>wwv_flow_imp.id(71000000900001)
-,p_list_item_display_sequence=>200
-,p_list_item_link_text=>'Threats'
-,p_static_id=>'threats'
-,p_list_item_link_target=>'f?p=&APP_ID.:20:&APP_SESSION.::&DEBUG.:::'
-,p_list_item_icon=>'fa-bug'
-,p_list_item_current_type=>'TARGET_PAGE'
-);
-wwv_flow_imp_shared.create_list_item(
  p_id=>wwv_flow_imp.id(71000000900002)
 ,p_list_item_display_sequence=>300
 ,p_list_item_link_text=>'Armory'
@@ -73,6 +46,25 @@ wwv_flow_imp_shared.create_list_item(
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
 wwv_flow_imp_shared.create_list_item(
+ p_id=>wwv_flow_imp.id(71000000900005)
+,p_list_item_display_sequence=>600
+,p_list_item_link_text=>'Data Health'
+,p_static_id=>'data-health'
+,p_list_item_link_target=>'f?p=&APP_ID.:60:&APP_SESSION.::&DEBUG.:::'
+,p_list_item_icon=>'fa-heartbeat'
+,p_security_scheme=>wwv_flow_imp.id(8605196331559885)
+,p_list_item_current_type=>'TARGET_PAGE'
+);
+wwv_flow_imp_shared.create_list_item(
+ p_id=>wwv_flow_imp.id(8613662142560030)
+,p_list_item_display_sequence=>10
+,p_list_item_link_text=>'Home'
+,p_static_id=>'home'
+,p_list_item_link_target=>'f?p=&APP_ID.:1:&APP_SESSION.::&DEBUG.:::'
+,p_list_item_icon=>'fa-home'
+,p_list_item_current_type=>'TARGET_PAGE'
+);
+wwv_flow_imp_shared.create_list_item(
  p_id=>wwv_flow_imp.id(71000000900004)
 ,p_list_item_display_sequence=>500
 ,p_list_item_link_text=>'Powers'
@@ -82,13 +74,21 @@ wwv_flow_imp_shared.create_list_item(
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
 wwv_flow_imp_shared.create_list_item(
- p_id=>wwv_flow_imp.id(71000000900005)
-,p_list_item_display_sequence=>600
-,p_list_item_link_text=>'Data Health'
-,p_static_id=>'data-health'
-,p_list_item_link_target=>'f?p=&APP_ID.:60:&APP_SESSION.::&DEBUG.:::'
-,p_list_item_icon=>'fa-heartbeat'
-,p_security_scheme=>wwv_flow_imp.id(8605196331559885)
+ p_id=>wwv_flow_imp.id(71000000900000)
+,p_list_item_display_sequence=>100
+,p_list_item_link_text=>'Rules Dictionary'
+,p_static_id=>'rules'
+,p_list_item_link_target=>'f?p=&APP_ID.:10:&APP_SESSION.::&DEBUG.:::'
+,p_list_item_icon=>'fa-book'
+,p_list_item_current_type=>'TARGET_PAGE'
+);
+wwv_flow_imp_shared.create_list_item(
+ p_id=>wwv_flow_imp.id(71000000900001)
+,p_list_item_display_sequence=>200
+,p_list_item_link_text=>'Threats'
+,p_static_id=>'threats'
+,p_list_item_link_target=>'f?p=&APP_ID.:20:&APP_SESSION.::&DEBUG.:::'
+,p_list_item_icon=>'fa-bug'
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
 wwv_flow_imp.component_end;

@@ -17,9 +17,9 @@ wwv_flow_imp_shared.create_security_scheme(
 ,p_static_id=>'contribution-rights'
 ,p_scheme_type=>'NATIVE_IS_IN_GROUP'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'name', 'Administrator,Contributor',
+  'name', 'Administrator,Commenter',
   'type', 'A')).to_clob
-,p_error_message=>'Insufficient privileges, user is not a Contributor'
+,p_error_message=>'Insufficient privileges, user is not a Commenter'
 ,p_version_scn=>'SH256:ciFz4rcxddalYIUr3Jinzh7tWbPXCTrEEDvj0GvJb6Y'
 ,p_caching=>'BY_USER_BY_PAGE_VIEW'
 );
