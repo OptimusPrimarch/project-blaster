@@ -87,7 +87,7 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 **Open items from the load**
 - COMMAND action (rulebook 3.3) not loaded: its code collides with the COMMAND unit keyword. Needs a new name for one of them.
 - SMOKE (X) not added: the sheet's SMOKE has no persistence value. Decide in the conditions overhaul.
-- PRONE, HUNKERED and INSPIRED have no effect text yet (`vw_data_health_v` lists them).
+- ~~PRONE, HUNKERED and INSPIRED have no effect text yet.~~ Done 2026-12-17 (see Later decisions).
 - CLAWS (enemy weapon) has no traits in the sheet.
 
 ## Later decisions
@@ -100,6 +100,7 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 | 2026-12-17 | Game tracker | **Shared game** joined by share code (N10); everyone sees one board. Any player in the game may change any model (playtest trust). |
 | 2026-12-17 | Enemies in play | Spawned enemies are tracked on the board as groups (wounds on the front model + models left). |
 | 2026-12-17 | Spawn | Old algorithm kept for the playtest (each profile once, random until nothing fits); budget defaults to knights x `THREAT_PER_KNIGHT` and is editable. Spawn redesign stays in the brainstorm queue. |
+| 2026-12-17 | Condition text | HUNKERED from the HUNKER trait (+1 ARM, half SPEED, height unchanged). **Provisional, to confirm in playtest:** PRONE = volume only as tall as its base (hidden by low terrain), no Advance or Dodge, moves and stands with REPOSITION; INSPIRED = ADVANTAGE 1 on WILL tests and contests to resist effects, not on Channel rolls. Text in `db/30_rules_errata.sql`. |
 | 2026-12-17 | Playtest extras | Playtest log, dice calculator and printable roster built; rulebook pages deferred. |
 
 ## Brainstorm queue (open)
