@@ -12,6 +12,7 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `03_catalog_api.sql` | Package `VW_CATALOG`: lookups by name and the checked trait writers. | Yes |
 | `04_views.sql` | Package `VW_FMT` and the display views (`VW_UNIT_V`, `VW_ITEM_V`, `VW_TRAIT_V`, `VW_DATA_HEALTH_V`...). | Yes |
 | `05_auth.sql` | Package `VW_AUTH`: the app's sign-in hook (records the player, gives new accounts the Player role). | Yes |
+| `06_squad.sql` | View `VW_KNIGHT_V` and package `VW_SQUAD_API`: squad builder rules, saving, share codes, card HTML. | Yes |
 | `10_seed_reference.sql` | Attributes, settings, loadout slots, spawn rules. | No (empty tables only) |
 | `20_load_catalog.sql` | **Generated.** Terms, aliases, factions, classes, armor, weapons, equipment, Orders, munitions, enemy units, powers. | No (empty tables only) |
 
@@ -65,12 +66,12 @@ If a script fails partway through, run `00_drop_all.sql` and start again from `0
 The app's source is the split SQL export in `apex/f100/` (one file per page). It is installed and exported over the same REST endpoint:
 
 ```bash
-python3 -I tools/gen_apex_pages.py      # regenerate the generated pages (10-60, global page)
+python3 -I tools/gen_apex_pages.py      # regenerate the generated pages (10-74, 9000-9001, global page)
 python3 -I tools/apex_app.py import     # install apex/f100 into the workspace (replaces app 100)
 python3 -I tools/apex_app.py export     # pull the app back after edits in the App Builder
 ```
 
-- Generated pages are defined in `tools/gen_apex_pages.py`. The term-popup script and styles are in `apex/src/`.
+- Generated pages are defined in `tools/gen_apex_pages.py` (catalog) and `tools/gen_apex_squads.py` (squad builder, pages 70-74). Their scripts and styles are in `apex/src/`.
 - **Export after every App Builder session**, then commit, so the builder changes aren't overwritten by the next import.
 - The export's session checksum salt is a secret. The tool keeps it in `apex/.local/` (ignored by git) and puts it back on import.
 - Import uses a staging table `DEV_APP_FILE` in the schema.

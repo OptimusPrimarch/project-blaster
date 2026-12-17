@@ -353,7 +353,9 @@ NAV = [  # page, label, icon, static id, admin
     (40, 'Classes and Armor', 'fa-users', 'classes', False),
     (50, 'Powers', 'fa-bolt', 'powers', False),
     (60, 'Data Health', 'fa-heartbeat', 'data-health', True),
+    (70, 'My Squads', 'fa-flag', 'squads', False),
 ]
+NAV_SEQ = {70: 5}  # menu order when it differs from page * 10 (My Squads first)
 
 
 def patch_nav():
@@ -364,7 +366,7 @@ def patch_nav():
         if f"p_static_id=>'{sid}'" in s:
             continue
         a = [f"wwv_flow_imp_shared.create_list_item(\n p_id=>wwv_flow_imp.id({ID_BASE + 900000 + i})",
-             f",p_list_item_display_sequence=>{page * 10}", f",p_list_item_link_text=>{lit(label)}",
+             f",p_list_item_display_sequence=>{NAV_SEQ.get(page, page * 10)}", f",p_list_item_link_text=>{lit(label)}",
              f",p_static_id=>{lit(sid)}",
              f",p_list_item_link_target=>'f?p=&APP_ID.:{page}:&APP_SESSION.::&DEBUG.:::'",
              f",p_list_item_icon=>{lit(icon)}"]
@@ -394,7 +396,10 @@ def patch_install(page_ids):
 
 def main():
     written = [global_page().write()]
-    ps = pages()
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the script folder off the path
+    from gen_apex_squads import squad_pages
+    ps = pages() + squad_pages()
     written += [p.write() for p in ps]
     patch_nav()
     patch_install([0] + [p.id for p in ps])

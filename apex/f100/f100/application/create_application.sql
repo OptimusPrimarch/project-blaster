@@ -46,8 +46,8 @@ wwv_imp_workspace.create_flow(
 ,p_substitution_string_01=>'APP_NAME'
 ,p_substitution_value_01=>'VOIDWATCH_CODEX'
 ,p_file_prefix=>nvl(wwv_flow_application_install.get_static_app_file_prefix,'')
-,p_files_version=>2461392023259
-,p_version_scn=>'51446928513756'
+,p_files_version=>2461392032349
+,p_version_scn=>'51447166054590'
 ,p_print_server_type=>'NATIVE'
 ,p_file_storage=>'DB'
 ,p_is_pwa=>'Y'

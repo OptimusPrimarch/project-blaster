@@ -19,6 +19,8 @@ prompt --install
 @@application/shared_components/files/icons_app_icon_256_rounded_png.sql
 @@application/shared_components/files/icons_app_icon_32_png.sql
 @@application/shared_components/files/icons_app_icon_512_png.sql
+@@application/shared_components/files/voidwatch_apex_style_css.sql
+@@application/shared_components/files/voidwatch_apex_style_min_css.sql
 @@application/shared_components/security/authorizations/administration_rights.sql
 @@application/shared_components/security/authorizations/contribution_rights.sql
 @@application/shared_components/security/authorizations/reader_rights.sql
@@ -66,6 +68,10 @@ prompt --install
 @@application/pages/page_00040.sql
 @@application/pages/page_00050.sql
 @@application/pages/page_00060.sql
+@@application/pages/page_00070.sql
+@@application/pages/page_00071.sql
+@@application/pages/page_00072.sql
+@@application/pages/page_00074.sql
 @@application/pages/page_09000.sql
 @@application/pages/page_09001.sql
 @@application/pages/page_09999.sql

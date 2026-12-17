@@ -83,6 +83,15 @@ wwv_flow_imp_shared.create_list_item(
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
 wwv_flow_imp_shared.create_list_item(
+ p_id=>wwv_flow_imp.id(71000000900006)
+,p_list_item_display_sequence=>5
+,p_list_item_link_text=>'My Squads'
+,p_static_id=>'squads'
+,p_list_item_link_target=>'f?p=&APP_ID.:70:&APP_SESSION.::&DEBUG.:::'
+,p_list_item_icon=>'fa-flag'
+,p_list_item_current_type=>'TARGET_PAGE'
+);
+wwv_flow_imp_shared.create_list_item(
  p_id=>wwv_flow_imp.id(71000000900001)
 ,p_list_item_display_sequence=>200
 ,p_list_item_link_text=>'Threats'
