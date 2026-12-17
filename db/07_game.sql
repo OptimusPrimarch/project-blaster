@@ -83,7 +83,12 @@ create or replace package vw_game_api as
   procedure end_game (p_game_id in number, p_result in varchar2, p_notes in varchar2);
   procedure delete_game (p_game_id in number);
 
-  -- One tap on the board. p_action: WOUND, MODELS, OW (p_value +1/-1), ACT (cycle READY > SPENT > DONE),
+  -- Tokens the OVERWATCH action gives this model: KNIGHT_OVERWATCH_TOKENS (2) or UNIT_OVERWATCH_TOKENS (1),
+  -- or what the knight's Order says ("gains 3 tokens when it takes the OVERWATCH action": Order of the Vigilant).
+  function overwatch_gain (p_model_id in number) return number;
+
+  -- One tap on the board. p_action: WOUND, MODELS, OW (p_value +1/-1), OWACT (take the OVERWATCH action),
+  -- ACT (cycle READY > SPENT > DONE),
   -- COND (p_value +1/-1, p_cond = condition term_id), KILL (enemy: the front model is slain), REMOVE.
   procedure act (p_model_id in number, p_action in varchar2, p_value in number default null, p_cond in number default null);
   -- Put the board back as it was before the tap that made p_undo_id. Only for the player who tapped,
@@ -529,6 +534,25 @@ create or replace package body vw_game_api as
     delete from vw_game where game_id = p_game_id;
   end delete_game;
 
+  function overwatch_gain (p_model_id in number) return number is
+    l_knight number;
+    l_n      number;
+  begin
+    select knight_id into l_knight from vw_game_model where game_model_id = p_model_id;
+    if l_knight is null then
+      return nvl(setting('UNIT_OVERWATCH_TOKENS'), 1);
+    end if;
+    -- An item that changes the count says so in its rules text (data, not code).
+    select max(to_number(regexp_substr(i.rules_text, '([0-9]+) tokens when it takes the OVERWATCH action', 1, 1, 'i', 1)))
+      into l_n
+      from vw_knight_item ki join vw_item i on i.item_id = ki.item_id
+     where ki.knight_id = l_knight
+       and regexp_like(i.rules_text, '[0-9]+ tokens when it takes the OVERWATCH action', 'i');
+    return coalesce(l_n, setting('KNIGHT_OVERWATCH_TOKENS'), 2);
+  exception when no_data_found then
+    return 0;
+  end overwatch_gain;
+
   procedure act (p_model_id in number, p_action in varchar2, p_value in number default null, p_cond in number default null) is
     m       vw_game_model%rowtype;
     l_delta number := sign(nvl(p_value, 1));
@@ -541,7 +565,8 @@ create or replace package body vw_game_api as
       when 'MODELS' then case when l_delta < 0 then 'Removed a model from ' else 'Added a model to ' end
       when 'KILL'   then 'Killed one '
       when 'ACT'    then 'Activation of '
-      when 'OW'     then case when l_delta < 0 then 'Spent Overwatch on ' else 'Overwatch on ' end
+      when 'OW'     then case when l_delta < 0 then 'Spent Overwatch on ' else 'Overwatch token on ' end
+      when 'OWACT'  then 'Overwatch action by '
       when 'COND'   then case when l_delta < 0 then 'Removed a condition from ' else 'Condition on ' end
       when 'REMOVE' then 'Removed '
       else p_action || ' ' end || m.label);
@@ -625,6 +650,13 @@ create or replace package body vw_game_api as
 
     elsif p_action = 'OW' then
       m.overwatch_tokens := greatest(0, m.overwatch_tokens + l_delta);
+
+    elsif p_action = 'OWACT' then
+      -- The OVERWATCH action: a Knight places 2 tokens (3 with Order of the Vigilant), any other model 1.
+      l_n := overwatch_gain(p_model_id);
+      m.overwatch_tokens := m.overwatch_tokens + l_n;
+      log_event(m.game_id, 'OVERWATCH', m.label || ' takes Overwatch: +' || l_n || case when l_n = 1 then ' token' else ' tokens' end
+                  || ' (' || m.overwatch_tokens || ' held).', p_model_id);
 
     elsif p_action = 'COND' then
       if l_delta > 0 then
@@ -792,8 +824,11 @@ create or replace package body vw_game_api as
         || '<span class="vw-ctr"><span class="vw-lbl">' || vw_fmt.chip('OVERWATCH') || '</span>'
         || case when p_edit then btn('OW', -1, '&minus;', 'Spend an Overwatch token', p_class => 'vw-neg') end
         || '<b class="vw-num">' || m.overwatch_tokens || '</b>'
-        || case when p_edit then btn('OW', 1, '+', 'Gain an Overwatch token') end
-        || '</span></div>');
+        || case when p_edit then btn('OW', 1, '+', 'Gain one Overwatch token (a free token for an uneven model count)') end
+        || '</span>'
+        || case when p_edit then btn('OWACT', null, 'Overwatch +' || overwatch_gain(m.game_model_id),
+                  'Take the OVERWATCH action: place ' || overwatch_gain(m.game_model_id) || ' token(s)', p_class => 'vw-owact') end
+        || '</div>');
     end if;
 
     if l_chips is not null then
