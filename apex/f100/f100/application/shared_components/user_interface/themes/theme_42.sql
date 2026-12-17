@@ -21,7 +21,7 @@ wwv_flow_imp_shared.create_theme(
 ,p_navigation_type=>'L'
 ,p_nav_bar_type=>'LIST'
 ,p_is_locked=>false
-,p_current_theme_style_id=>4194319937007846
+,p_current_theme_style_id=>3548222857250920465
 ,p_default_page_template=>4075783602716660119
 ,p_default_dialog_template=>2103835248774687739
 ,p_error_template=>2104585595298951431
@@ -56,7 +56,7 @@ wwv_flow_imp_shared.create_theme(
 '#THEME_FILES#js/theme42#MIN#.js?v=#APEX_VERSION#'))
 ,p_css_file_urls=>'#THEME_FILES#css/Core#MIN#.css?v=#APEX_VERSION#'
 ,p_reference_id=>wwv_imp_util.get_subscription_id(4075791579648660165,2000,'universal-theme',8842.262)
-,p_version_scn=>'SH256:RRpkFWomFRPQkkM81H_a31TNkSuq29xNgPxr4A2Y_Gg'
+,p_version_scn=>'SH256:Tr0UtmQAkD4TMStsK7jXLqWUIIBe-0EfFF9_vLf9Xx4'
 ,p_version_scn_master=>'SH256:S3Fh7S4ZMPpy-ID1j0RgxJIrTUyM6ZXOJB4KD7haOtc'
 );
 wwv_flow_imp.component_end;

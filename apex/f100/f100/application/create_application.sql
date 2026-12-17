@@ -47,7 +47,7 @@ wwv_imp_workspace.create_flow(
 ,p_substitution_value_01=>'VOIDWATCH_CODEX'
 ,p_file_prefix=>nvl(wwv_flow_application_install.get_static_app_file_prefix,'')
 ,p_files_version=>2461392032349
-,p_version_scn=>'51447166054590'
+,p_version_scn=>'51447166517861'
 ,p_print_server_type=>'NATIVE'
 ,p_file_storage=>'DB'
 ,p_is_pwa=>'Y'
@@ -66,6 +66,9 @@ wwv_imp_workspace.create_flow(
 ,p_navigation_list_position=>'SIDE'
 ,p_navigation_list_template_id=>2471166859590295591
 ,p_nav_list_template_options=>'#DEFAULT#:js-defaultCollapsed:js-navCollapsed--hidden:t-TreeNav--styleA'
+,p_css_file_urls=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'#THEME_FILES#css/Vita-Dark#MIN#.css',
+'#APP_FILES#voidwatch-apex-style.css'))
 ,p_nav_bar_type=>'LIST'
 ,p_nav_bar_list_id=>wwv_flow_imp.id(8600226536559818)
 ,p_nav_bar_list_template_id=>2850970698196720012
