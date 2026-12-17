@@ -96,14 +96,14 @@ class Page:
   'output_as', 'HTML')).to_clob
 );""")
 
-    def plsql_region(self, name, plsql, seq, point='BODY'):
+    def plsql_region(self, name, plsql, seq, point='BODY', template=T_REGION_BLANK_NO_GRID):
         rid = self.nid()
         self.out.append(f"""wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id({rid})
 ,p_plug_name=>{lit(name)}
 ,p_static_id=>{lit(re.sub('[^a-z0-9]+', '-', name.lower()).strip('-'))}
 ,p_region_template_options=>'#DEFAULT#'
-,p_plug_template=>{T_REGION_BLANK_NO_GRID}
+,p_plug_template=>{template}
 ,p_plug_display_sequence=>{seq}
 ,p_plug_display_point=>{lit(point)}
 ,p_plug_source=>{text_block(plsql)}
@@ -307,7 +307,21 @@ select check_code, severity, object_type, object_name, detail
     p.page()
     p.static_region('Privacy Policy', PRIVACY_HTML, 10, template=T_REGION_STANDARD)
     out.append(p)
+    # Landing page after Sign Out. Public, so it does not bounce straight back to Google.
+    p = Page(9001, 'Signed Out', 'SIGNED-OUT', title='Signed Out', public=True)
+    p.page()
+    p.plsql_region('Signed Out', SIGNED_OUT_PLSQL, 10, template=T_REGION_STANDARD)
+    out.append(p)
     return out
+
+
+SIGNED_OUT_PLSQL = """
+htp.p('<p>You are signed out of Voidwatch.</p>'
+   || '<p>You may still be signed in to Google in this browser. To use a different Google account, '
+   || 'sign out of Google first or use a private window.</p>'
+   || '<p><a class="t-Button t-Button--hot" href="'
+   || apex_escape.html_attribute(apex_page.get_url(p_page => 1, p_session => 0))
+   || '">Sign in with Google</a></p>');"""
 
 
 PRIVACY_HTML = """

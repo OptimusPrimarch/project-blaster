@@ -24,6 +24,7 @@ wwv_flow_imp_shared.create_authentication(
   'scope', 'profile,email',
   'username', 'email')).to_clob
 ,p_invalid_session_type=>'LOGIN'
+,p_logout_url=>'f?p=&APP_ID.:9001:0'
 ,p_post_auth_process=>'vw_auth.post_login'
 ,p_use_secure_cookie_yn=>'N'
 ,p_ras_mode=>0
