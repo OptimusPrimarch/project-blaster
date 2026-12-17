@@ -1,0 +1,331 @@
+"""Playtest pages for app 100. Called by tools/gen_apex_pages.py (run that, not this).
+
+  80  Games          your games in progress, start one, join by code
+  81  Game           the shared board, opened by share code (?p81_code=XXXXXX)
+  82  New Game       title, enemy faction, optionally bring a squad
+  83  Add Squad      modal: bring one of your squads to the game
+  84  End Game       modal: result and playtest notes (host)
+  85  Spawn          random encounter for a Threat Cost budget; add it to a game
+  86  Dice           odds calculator for the standard roll
+  87  Playtest Log   every ended game, with results and notes
+
+All game rules live in the database package vw_game_api (db/07_game.sql).
+"""
+from gen_apex_pages import text_block, T_REGION_BLANK_NO_GRID
+from gen_apex_squads import FormPage, src, T_REGION_BUTTONS
+
+RELOAD_ON_DIALOG = "$(document).on('apexafterclosedialog', function () { location.reload(); });"
+SHORT_LINK = 'https://optimusprimarch.github.io/project-blaster/game?p81_code='
+
+MY_SQUADS_LOV = """
+select s.name || ' (' || (select count(*) from vw_knight k where k.squad_id = s.squad_id) || ' knights)' d, s.squad_id r
+  from vw_squad s
+ where s.owner = vw_game_api.me
+ order by s.name"""
+
+ENEMY_FACTION_LOV = """
+select f.name d, f.faction_id r
+  from vw_faction f
+ where f.is_player_side = 'N' and f.status = 'ACTIVE'
+   and exists (select 1 from vw_unit u where u.faction_id = f.faction_id and u.status = 'ACTIVE')
+ order by f.sort_order, f.name"""
+
+DICE_CSS = """
+.vw-dice-form { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 12px; }
+.vw-dice-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: .9rem; }
+.vw-dice-form select { min-width: 160px; min-height: 40px; }
+#vw-dice-sum p { margin: 4px 0; }
+.vw-dice-table { border-collapse: collapse; width: 100%; max-width: 600px; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.vw-dice-table th, .vw-dice-table td { white-space: nowrap; padding: 5px 8px; text-align: left; border-top: 1px solid var(--ut-component-border-color, #ddd); }
+.vw-dice-table thead th { font-size: .8rem; opacity: .75; border-top: 0; }
+.vw-dice-table tr.is-need { background: rgba(255, 106, 19, .16); }
+.vw-barcell { width: 45%; }
+.vw-bar { display: block; height: 10px; border-radius: 5px; background: #ff6a13; }"""
+
+
+def options(values, default):
+    return ''.join(f'<option value="{v}"{" selected" if v == default else ""}>{label}</option>' for v, label in values)
+
+
+DICE_HTML = f"""
+<div class="vw-dice">
+<div class="vw-dice-form">
+<label>Target number (TN)<select id="vw-tn" class="apex-item-select">{options([(i, str(i)) for i in range(1, 11)], 5)}</select></label>
+<label>Dice<select id="vw-mod" class="apex-item-select">{options(
+    [(-3, 'Disadvantage 3'), (-2, 'Disadvantage 2'), (-1, 'Disadvantage 1'), (0, 'Standard (4d10)'),
+     (1, 'Advantage 1'), (2, 'Advantage 2'), (3, 'Advantage 3')], 0)}</select></label>
+<label>Target ARM<select id="vw-arm" class="apex-item-select">{options([(i, str(i)) for i in range(0, 7)], 0)}</select></label>
+<label>Successes needed<select id="vw-need" class="apex-item-select">{options([(0, 'Any')] + [(i, str(i)) for i in range(1, 9)], 0)}</select></label>
+</div>
+<div id="vw-dice-sum" aria-live="polite"></div>
+<table class="vw-dice-table">
+<thead><tr><th scope="col">Successes</th><th scope="col">At least</th><th scope="col">Exactly</th><th scope="col"><span class="u-VisuallyHidden">Chart</span></th></tr></thead>
+<tbody id="vw-dice-rows"></tbody>
+</table>
+<p class="vw-hint">Standard roll: 4d10. A die under the TN is 1 success; a die equal to the TN is a critical, 2 successes.
+Advantage rolls extra dice and drops the worst; disadvantage drops the best. Each success left after ARM is 1 wound.</p>
+</div>"""
+
+
+def game_pages():
+    css = src('vw-squad.css') + '\n' + src('vw-game.css')
+    out = []
+
+    # 80 Games -----------------------------------------------------------------
+    p = FormPage(80, 'Games', 'GAMES', title='Games', css=css,
+                 help_text='Games you are playing. Start a game, or join a friend\'s game with its share code.')
+    p.page()
+    r = p.region('Your Games', 10, plsql='vw_game_api.print_my_games;', static_id='your-games')
+    p.button(r, 'NEW_GAME', 'New game', 10, action='REDIRECT_PAGE', hot=True, icon='fa-plus',
+             url='f?p=&APP_ID.:82:&APP_SESSION.::&DEBUG.:82::')
+    p.button(r, 'PLAYTEST_LOG', 'Playtest log', 10, action='REDIRECT_PAGE', position='PREVIOUS', icon='fa-list-alt',
+             url='f?p=&APP_ID.:87:&APP_SESSION.::&DEBUG.:::')
+    j = p.region('Join a Game', 20, static_id='join-game')
+    p.text(j, 'P80_CODE', 'Share code', 8, tag_attrs='autocapitalize="characters" autocomplete="off"')
+    join = p.button(j, 'JOIN', 'Open game', 10, icon='fa-sign-in')
+    p.process('Check code', 10, """
+:P80_CODE := upper(trim(:P80_CODE));
+if vw_game_api.game_id_for(:P80_CODE) is null then
+  raise_application_error(-20300, 'No game has the code ' || nvl(:P80_CODE, '(blank)') || '.');
+end if;""", when_requests='JOIN')
+    p.branch(10, 'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.:81:P81_CODE:&P80_CODE.', join)
+    out.append(p)
+
+    # 81 Game board -------------------------------------------------------------
+    p = FormPage(81, 'Game', 'GAME', title='&P81_TITLE.', protection='N', css=css,
+                 js=src('vw-game.js'), js_onload='vwGame.init();\n' + RELOAD_ON_DIALOG,
+                 help_text='The shared board. Everyone in the game sees the same models; tap to change wounds, '
+                           'activation, Overwatch tokens and conditions. The board updates by itself every few seconds.')
+    p.page()
+    share = p.region('Share', 5, template=T_REGION_BLANK_NO_GRID, static_id='share', plsql=f"""
+if :P81_GAME_ID is not null then
+  htp.p('<div class="vw-share"><span>Share code <b>' || apex_escape.html(:P81_CODE) || '</b></span>'
+     || '<input type="text" id="vw-game-link" readonly aria-label="Game link" value="{SHORT_LINK}'
+     || apex_escape.html_attribute(:P81_CODE) || '" onclick="this.select()">'
+     || '<button type="button" class="t-Button t-Button--small" onclick="vwCopyText(''vw-game-link'', this)">Copy link</button></div>');
+end if;""")
+    btns = p.region('Board', 10, title='&P81_TITLE.', static_id='board',
+                 plsql='if :P81_GAME_ID is null then\n  htp.p(\'<p>No game matches that code. It may have been deleted.</p>\');\n'
+                       'else\n  vw_game_api.print_board(:P81_GAME_ID);\nend if;')
+    for it, prot in (('P81_CODE', False), ('P81_GAME_ID', True), ('P81_TITLE', True), ('P81_CAN_PLAY', True),
+                     ('P81_CAN_JOIN', True), ('P81_IS_HOST', True)):
+        p.hidden(share, it, protected=prot)
+
+    def when(item):
+        return dict(cond_item=item, cond_value='Y', cond_type='VAL_OF_ITEM_IN_COND_EQ_COND2')
+
+    join = p.button(btns, 'JOIN', 'Join game', 10, hot=True, icon='fa-sign-in', **when('P81_CAN_JOIN'))
+    p.button(btns, 'ADD_SQUAD', 'Add squad', 20, action='REDIRECT_PAGE', icon='fa-flag',
+             url='f?p=&APP_ID.:83:&APP_SESSION.::&DEBUG.:83:P83_GAME_ID:&P81_GAME_ID.', **when('P81_CAN_PLAY'))
+    p.button(btns, 'SPAWN', 'Spawn', 30, action='REDIRECT_PAGE', icon='fa-random',
+             url='f?p=&APP_ID.:85:&APP_SESSION.::&DEBUG.:85:P85_GAME_ID:&P81_GAME_ID.', **when('P81_CAN_PLAY'))
+    new_round = p.button(btns, 'NEW_ROUND', 'New round', 40, hot=True, icon='fa-refresh',
+                         confirm='Start the next round? Every model becomes Ready. Downed knights who were not '
+                                 'stabilized become casualties (rulebook 6.5).', **when('P81_CAN_PLAY'))
+    p.button(btns, 'END_GAME', 'End game', 50, action='REDIRECT_PAGE', icon='fa-flag-checkered',
+             url='f?p=&APP_ID.:84:&APP_SESSION.::&DEBUG.:84:P84_GAME_ID:&P81_GAME_ID.', **when('P81_IS_HOST'))
+    delete = p.button(btns, 'DELETE_GAME', 'Delete game', 60, danger=True,
+                      confirm='Delete this game for everyone? Its log is deleted too. To keep it in the playtest log, use End game instead.',
+                      **when('P81_IS_HOST'))
+    p.button(btns, 'MY_GAMES', 'Games', 5, action='REDIRECT_PAGE', position='PREVIOUS',
+             url='f?p=&APP_ID.:80:&APP_SESSION.::&DEBUG.:::')
+    p.process('Load game', 10, """
+declare
+  l_status vw_game.status%type;
+begin
+  :P81_CODE    := upper(trim(:P81_CODE));
+  :P81_GAME_ID := vw_game_api.game_id_for(:P81_CODE);
+  if :P81_GAME_ID is null then
+    :P81_TITLE := 'Game not found';
+    :P81_CAN_PLAY := 'N'; :P81_CAN_JOIN := 'N'; :P81_IS_HOST := 'N';
+  else
+    select title, status into :P81_TITLE, l_status from vw_game where game_id = :P81_GAME_ID;
+    :P81_IS_HOST  := case when l_status <> 'ENDED' then vw_game_api.is_host(:P81_GAME_ID) else 'N' end;
+    :P81_CAN_PLAY := case when l_status <> 'ENDED' and vw_game_api.is_player(:P81_GAME_ID) = 'Y' then 'Y' else 'N' end;
+    :P81_CAN_JOIN := case when l_status <> 'ENDED' and vw_game_api.is_player(:P81_GAME_ID) = 'N' then 'Y' else 'N' end;
+  end if;
+end;""", point='BEFORE_HEADER', error_text=False)
+    p.process('Join game', 10, 'vw_game_api.join_game(:P81_GAME_ID);', when_requests='JOIN', success='You joined the game.')
+    p.process('New round', 20, 'vw_game_api.new_round(:P81_GAME_ID);', when_requests='NEW_ROUND')
+    p.process('Delete game', 30, 'vw_game_api.delete_game(:P81_GAME_ID);', when_requests='DELETE_GAME',
+              success='Game deleted.')
+    p.branch(10, 'f?p=&APP_ID.:80:&APP_SESSION.::&DEBUG.:::&success_msg=#SUCCESS_MSG#', delete)
+    p.branch(20, 'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.::P81_CODE:&P81_CODE.&success_msg=#SUCCESS_MSG#')
+    p.process('ACT', 10, """
+begin
+  vw_game_api.act(to_number(apex_application.g_x01), apex_application.g_x02,
+                  to_number(apex_application.g_x03), to_number(apex_application.g_x04));
+  vw_game_api.print_board_json(:P81_GAME_ID, null);
+exception when others then
+  rollback;
+  htp.prn('{"error":' || apex_json.stringify(regexp_replace(sqlerrm, '^ORA-[0-9]+: ')) || '}');
+end;""", point='ON_DEMAND', error_text=False)
+    p.process('BOARD', 20, 'vw_game_api.print_board_json(:P81_GAME_ID, to_number(apex_application.g_x01));',
+              point='ON_DEMAND', error_text=False)
+    out.append(p)
+
+    # 82 New game ----------------------------------------------------------------
+    p = FormPage(82, 'New Game', 'NEW-GAME', title='New Game',
+                 help_text='Start a game. Friends join with the share code on the board.')
+    p.page()
+    f = p.region('New Game', 10, static_id='new-game')
+    p.text(f, 'P82_TITLE', 'Game name', 80, required=True)
+    p.select(f, 'P82_FACTION_ID', 'Enemy faction', ENEMY_FACTION_LOV, required=True, null_text='- Pick a faction -')
+    p.select(f, 'P82_SQUAD_ID', 'Bring a squad', MY_SQUADS_LOV, null_text='- Not now -')
+    p.hidden(f, 'P82_CODE')
+    p.button(f, 'CANCEL', 'Cancel', 10, action='REDIRECT_PAGE', position='PREVIOUS',
+             url='f?p=&APP_ID.:80:&APP_SESSION.::&DEBUG.:::')
+    create = p.button(f, 'CREATE', 'Start game', 20, hot=True)
+    p.process('Defaults', 10, """
+:P82_TITLE := nvl(:P82_TITLE, 'Game ' || to_char(sysdate, 'DD Mon'));
+:P82_FACTION_ID := nvl(:P82_FACTION_ID, vw_catalog.faction_id('SWARM'));""", point='BEFORE_HEADER')
+    p.process('Create game', 10, """
+:P82_CODE := vw_game_api.create_game(:P82_TITLE, :P82_FACTION_ID);
+if :P82_SQUAD_ID is not null then
+  vw_game_api.add_squad(vw_game_api.game_id_for(:P82_CODE), :P82_SQUAD_ID);
+end if;""", when_requests='CREATE')
+    p.branch(10, 'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.:81:P81_CODE:&P82_CODE.', create)
+    out.append(p)
+
+    # 83 Add squad dialog --------------------------------------------------------
+    p = FormPage(83, 'Add Squad', 'ADD-SQUAD', title='Add Squad', modal=True, width='560',
+                 help_text='Bring one of your squads. To bring a friend\'s squad, open its share link and copy it to your squads first.')
+    p.page()
+    f = p.region('Squad', 10, template=T_REGION_BLANK_NO_GRID, static_id='squad-pick')
+    b = p.region('Buttons', 20, template=T_REGION_BUTTONS, point='REGION_POSITION_03', static_id='buttons')
+    p.hidden(f, 'P83_GAME_ID')
+    p.select(f, 'P83_SQUAD_ID', 'Squad', MY_SQUADS_LOV, required=True, null_text='- Pick a squad -')
+    p.cancel_button(b)
+    p.button(b, 'ADD', 'Add to game', 20, hot=True)
+    p.process('Add squad', 10, 'vw_game_api.add_squad(:P83_GAME_ID, :P83_SQUAD_ID);', when_requests='ADD')
+    p.close_dialog(20, 'ADD')
+    out.append(p)
+
+    # 84 End game dialog ---------------------------------------------------------
+    p = FormPage(84, 'End Game', 'END-GAME', title='End Game', modal=True, width='640',
+                 help_text='Record the result and anything worth remembering. The game moves to the playtest log.')
+    p.page()
+    f = p.region('Result', 10, template=T_REGION_BLANK_NO_GRID, static_id='result')
+    b = p.region('Buttons', 20, template=T_REGION_BUTTONS, point='REGION_POSITION_03', static_id='buttons')
+    p.hidden(f, 'P84_GAME_ID')
+    p.select(f, 'P84_RESULT', 'Result', """
+select d, r from (
+  select 'Knights win' d, 'KNIGHTS' r, 1 s from dual union all
+  select 'Horde wins', 'HORDE', 2 from dual union all
+  select 'Draw', 'DRAW', 3 from dual union all
+  select 'Abandoned', 'ABANDONED', 4 from dual)
+ order by s""", required=True, null_text='- Pick a result -')
+    p.textarea(f, 'P84_NOTES', 'Playtest notes')
+    p.cancel_button(b)
+    p.button(b, 'SAVE', 'End game', 20, hot=True)
+    p.process('Check host', 10, """
+if vw_game_api.is_host(:P84_GAME_ID) = 'N' then
+  raise_application_error(-20300, 'Only the host can end the game.');
+end if;""", point='BEFORE_HEADER')
+    p.process('End game', 10, 'vw_game_api.end_game(:P84_GAME_ID, :P84_RESULT, :P84_NOTES);', when_requests='SAVE')
+    p.close_dialog(20, 'SAVE')
+    out.append(p)
+
+    # 85 Spawn ------------------------------------------------------------------
+    p = FormPage(85, 'Spawn', 'SPAWN', title='Spawn', css=css, js=src('vw-game.js'), js_onload="""
+$('#P85_KNIGHTS').on('change', function () {
+  var n = parseInt(this.value, 10);
+  if (n > 0) { apex.item('P85_BUDGET').setValue(n * Number(apex.item('P85_TPK').getValue())); }
+});""", help_text='Random threats for a Threat Cost budget (4 per knight by default). Each profile appears once; '
+                  'cheap units come in groups. Add the result to a game to track it on the board.')
+    p.page()
+    f = p.region('Spawn Settings', 10, static_id='spawn-settings', span=4)
+    res = p.region('Spawned Threats', 20, static_id='spawn-result', new_row=False, span=8,
+                   plsql='vw_game_api.print_spawn(:P85_RESULT, :P85_FACTION_ID, to_number(:P85_BUDGET));')
+    p.select(f, 'P85_FACTION_ID', 'Enemy faction', ENEMY_FACTION_LOV, required=True, null_text='- Pick a faction -')
+    p.text(f, 'P85_KNIGHTS', 'Knights on the table', 2, required=True, tag_attrs='inputmode="numeric"')
+    p.text(f, 'P85_BUDGET', 'Threat Cost budget', 3, required=True, tag_attrs='inputmode="numeric"')
+    p.select(f, 'P85_GAME_ID', 'Game', """
+select g.title || ' (' || g.share_code || ')' d, g.game_id r
+  from vw_game g
+ where g.status <> 'ENDED'
+   and exists (select 1 from vw_game_player p where p.game_id = g.game_id and p.username = vw_game_api.me)
+ order by g.started_at desc""", null_text='- No game, just show me -')
+    p.hidden(f, 'P85_RESULT')
+    p.hidden(f, 'P85_TPK')
+    p.hidden(f, 'P85_GAME_CODE')
+    gen = p.button(f, 'GENERATE', 'Generate', 10, hot=True, icon='fa-random')
+    add = p.button(res, 'ADD_TO_GAME', 'Add to game', 10, icon='fa-plus',
+                   cond_item='P85_RESULT', cond_type='ITEM_IS_NOT_NULL')
+    p.button(f, 'BACK_TO_GAME', 'Back to game', 10, action='REDIRECT_PAGE', position='PREVIOUS',
+             url='f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.::P81_CODE:&P85_GAME_CODE.',
+             cond_item='P85_GAME_CODE', cond_type='ITEM_IS_NOT_NULL')
+    p.process('Defaults', 10, """
+declare
+  l_n number;
+begin
+  select num_value into :P85_TPK from vw_setting where code = 'THREAT_PER_KNIGHT';
+  if :P85_GAME_ID is not null then
+    select share_code, nvl(:P85_FACTION_ID, faction_id) into :P85_GAME_CODE, :P85_FACTION_ID
+      from vw_game where game_id = :P85_GAME_ID;
+    if :P85_KNIGHTS is null then
+      select count(*) into l_n from vw_game_model
+       where game_id = :P85_GAME_ID and knight_id is not null and state <> 'CASUALTY';
+      if l_n > 0 then :P85_KNIGHTS := l_n; end if;
+    end if;
+  else
+    :P85_GAME_CODE := null;
+  end if;
+  :P85_FACTION_ID := nvl(:P85_FACTION_ID, vw_catalog.faction_id('SWARM'));
+  :P85_KNIGHTS    := nvl(:P85_KNIGHTS, 3);
+  :P85_BUDGET     := nvl(:P85_BUDGET, to_number(:P85_KNIGHTS) * to_number(:P85_TPK));
+end;""", point='BEFORE_HEADER')
+    p.process('Generate', 10, """
+if not regexp_like(:P85_BUDGET, '^[0-9]{1,3}$') or to_number(:P85_BUDGET) = 0 then
+  raise_application_error(-20300, 'Threat Cost budget must be a whole number from 1 to 999.');
+end if;
+:P85_RESULT := vw_game_api.spawn_roll(:P85_FACTION_ID, to_number(:P85_BUDGET));
+if :P85_RESULT is null then
+  raise_application_error(-20300, 'Nothing in that faction fits a budget of ' || :P85_BUDGET || '.');
+end if;""", when_requests='GENERATE')
+    p.process('Add to game', 20, """
+if :P85_GAME_ID is null then
+  raise_application_error(-20300, 'Pick a game to add the threats to.');
+end if;
+vw_game_api.add_spawn(:P85_GAME_ID, :P85_RESULT);
+select share_code into :P85_GAME_CODE from vw_game where game_id = :P85_GAME_ID;
+:P85_RESULT := null;""", when_requests='ADD_TO_GAME', success='Threats added to the board.')
+    p.branch(10, 'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.::P81_CODE:&P85_GAME_CODE.&success_msg=#SUCCESS_MSG#', add)
+    p.branch(20, 'f?p=&APP_ID.:85:&APP_SESSION.::&DEBUG.:::', gen)
+    out.append(p)
+
+    # 86 Dice calculator -------------------------------------------------------
+    p = FormPage(86, 'Dice Calculator', 'DICE', title='Dice Calculator', css=DICE_CSS,
+                 js=src('vw-dice.js'), js_onload='vwDice.init();',
+                 help_text='Exact odds for the standard roll, with advantage or disadvantage, against a target ARM.')
+    p.page()
+    p.region('Dice', 10, html=DICE_HTML, static_id='dice')
+    out.append(p)
+
+    # 87 Playtest log ------------------------------------------------------------
+    p = FormPage(87, 'Playtest Log', 'PLAYTESTS', title='Playtest Log',
+                 help_text='Every ended game: who played, what was spawned, what fell, and the notes.')
+    p.page()
+    p.ir('Playtest Log', """
+select g.game_id, g.title, to_char(g.started_at, 'YYYY-MM-DD') played,
+       nvl((select pl.display_name from vw_player pl where pl.username = g.host), regexp_replace(g.host, '@.*$')) host,
+       f.name faction, g.round_no rounds,
+       (select count(*) from vw_game_model m where m.game_id = g.game_id and m.knight_id is not null) knights,
+       (select count(*) from vw_game_model m where m.game_id = g.game_id and m.knight_id is not null and m.state = 'CASUALTY') knights_lost,
+       g.threat_budget threat_spawned,
+       (select nvl(sum(m.models_max - m.models), 0) from vw_game_model m where m.game_id = g.game_id and m.unit_id is not null) enemies_slain,
+       initcap(g.result) result,
+       dbms_lob.substr(g.notes, 4000, 1) notes,
+       '<a href="' || apex_escape.html_attribute(apex_page.get_url(p_page => 81, p_items => 'P81_CODE', p_values => g.share_code))
+       || '">Open</a>' game_link
+  from vw_game g
+  left join vw_faction f on f.faction_id = g.faction_id
+ where g.status = 'ENDED'""",
+         [('GAME_ID', 'Id', 'hidden_num'), ('TITLE', 'Game', 'text'), ('PLAYED', 'Played', 'text'),
+          ('HOST', 'Host', 'text'), ('FACTION', 'Enemy', 'text'), ('ROUNDS', 'Rounds', 'num'),
+          ('KNIGHTS', 'Knights', 'num'), ('KNIGHTS_LOST', 'Knights Lost', 'num'),
+          ('THREAT_SPAWNED', 'Threat Spawned', 'num'), ('ENEMIES_SLAIN', 'Enemies Slain', 'num'),
+          ('RESULT', 'Result', 'text'), ('NOTES', 'Notes', 'text'), ('GAME_LINK', 'Board', 'html')],
+         sort=[('PLAYED', 'DESC')])
+    out.append(p)
+    return out

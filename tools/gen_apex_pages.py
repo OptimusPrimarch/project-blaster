@@ -357,8 +357,12 @@ NAV = [  # page, label, icon, static id, admin
     (50, 'Powers', 'fa-bolt', 'powers', False),
     (60, 'Data Health', 'fa-heartbeat', 'data-health', True),
     (70, 'My Squads', 'fa-flag', 'squads', False),
+    (80, 'Games', 'fa-gamepad', 'games', False),
+    (85, 'Spawn', 'fa-random', 'spawn', False),
+    (86, 'Dice Calculator', 'fa-calculator', 'dice', False),
+    (87, 'Playtest Log', 'fa-list-alt', 'playtests', False),
 ]
-NAV_SEQ = {70: 5}  # menu order when it differs from page * 10 (My Squads first)
+NAV_SEQ = {70: 5, 80: 6, 85: 7, 86: 8}  # menu order when it differs from page * 10 (play pages first)
 
 
 def patch_nav():
@@ -402,7 +406,8 @@ def main():
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the script folder off the path
     from gen_apex_squads import squad_pages
-    ps = pages() + squad_pages()
+    from gen_apex_games import game_pages
+    ps = pages() + squad_pages() + game_pages()
     written += [p.write() for p in ps]
     patch_nav()
     patch_install([0] + [p.id for p in ps])

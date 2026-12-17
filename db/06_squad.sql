@@ -83,6 +83,8 @@ create or replace package vw_squad_api as
                          p_order in number, p_errors in apex_t_varchar2 default null) return clob;
   procedure print_squad (p_share_code in varchar2);
   procedure print_my_squads;
+  -- One knight's card (no edit link), for the game board.
+  function knight_card_html (p_knight_id in number) return clob;
 
 end vw_squad_api;
 /
@@ -553,6 +555,15 @@ create or replace package body vw_squad_api as
     return l;
   end knight_card;
 
+  function knight_card_html (p_knight_id in number) return clob is
+    k vw_knight_v%rowtype;
+  begin
+    select * into k from vw_knight_v where knight_id = p_knight_id;
+    return knight_card(k, null);
+  exception when no_data_found then
+    return '<p class="vw-hint">This knight was deleted from its squad.</p>';
+  end knight_card_html;
+
   procedure print_clob (p in clob) is
     l_off number := 1;
   begin
@@ -579,7 +590,21 @@ create or replace package body vw_squad_api as
     l_edit := can_edit(l_squad.squad_id);
     select count(*) into l_n from vw_knight where squad_id = l_squad.squad_id;
 
+    -- Printable roster: the browser's Print (or Save as PDF) shows only the knight cards, black on white.
+    htp.p('<style media="print">'
+       || '.t-Header,.t-Body-nav,.t-Body-title,.t-Body-actions,.t-Footer,.t-Body-topButton,.t-Region-headerItems--buttons,'
+       || '.t-Region-buttons,.vw-share,.vw-edit,.vw-noprint,.vw-hint{display:none !important}'
+       || 'html,body,.t-Body,.t-Body-main,.t-Body-content,.t-Body-contentInner,.t-Region,.t-Region-header,.t-Region-body,'
+       || '.vw-kcard{background:#fff !important;color:#000 !important;box-shadow:none !important}'
+       || '.t-Body-main,.t-Body-content,.t-Body-contentInner{margin:0 !important;padding:0 !important}'
+       || '.vw-kgrid{display:grid !important;grid-template-columns:repeat(2,1fr) !important;gap:8px !important}'
+       || '.vw-kcard{break-inside:avoid;border:1px solid #000 !important}'
+       || '.vw-term{color:#000 !important;background:none !important;border:1px solid #888 !important}'
+       || '.vw-stats td.vw-bonus{color:#000 !important;text-decoration:underline}a{color:#000 !important}'
+       || '</style>');
     htp.p('<div class="vw-squad-head">'
+       || case when l_n > 0 then '<button type="button" class="t-Button t-Button--small t-Button--iconLeft vw-noprint" style="float:right;margin-left:8px" '
+            || 'onclick="window.print()"><span class="t-Icon fa fa-print" aria-hidden="true"></span>Print roster</button>' end
        || '<p><b>' || l_n || '</b> of ' || l_max || ' knights &middot; Threat budget <b>'
        || l_n * setting('THREAT_PER_KNIGHT') || '</b>'
        || case when l_n < l_min then ' &middot; <span class="vw-warn">needs at least ' || l_min || ' knights to play</span>' end
