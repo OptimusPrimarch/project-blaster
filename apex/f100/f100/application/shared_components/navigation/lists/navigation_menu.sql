@@ -56,12 +56,39 @@ wwv_flow_imp_shared.create_list_item(
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
 wwv_flow_imp_shared.create_list_item(
+ p_id=>wwv_flow_imp.id(71000000900009)
+,p_list_item_display_sequence=>8
+,p_list_item_link_text=>'Dice Calculator'
+,p_static_id=>'dice'
+,p_list_item_link_target=>'f?p=&APP_ID.:86:&APP_SESSION.::&DEBUG.:::'
+,p_list_item_icon=>'fa-calculator'
+,p_list_item_current_type=>'TARGET_PAGE'
+);
+wwv_flow_imp_shared.create_list_item(
+ p_id=>wwv_flow_imp.id(71000000900007)
+,p_list_item_display_sequence=>6
+,p_list_item_link_text=>'Games'
+,p_static_id=>'games'
+,p_list_item_link_target=>'f?p=&APP_ID.:80:&APP_SESSION.::&DEBUG.:::'
+,p_list_item_icon=>'fa-gamepad'
+,p_list_item_current_type=>'TARGET_PAGE'
+);
+wwv_flow_imp_shared.create_list_item(
  p_id=>wwv_flow_imp.id(8613662142560030)
 ,p_list_item_display_sequence=>10
 ,p_list_item_link_text=>'Home'
 ,p_static_id=>'home'
 ,p_list_item_link_target=>'f?p=&APP_ID.:1:&APP_SESSION.::&DEBUG.:::'
 ,p_list_item_icon=>'fa-home'
+,p_list_item_current_type=>'TARGET_PAGE'
+);
+wwv_flow_imp_shared.create_list_item(
+ p_id=>wwv_flow_imp.id(71000000900010)
+,p_list_item_display_sequence=>870
+,p_list_item_link_text=>'Playtest Log'
+,p_static_id=>'playtests'
+,p_list_item_link_target=>'f?p=&APP_ID.:87:&APP_SESSION.::&DEBUG.:::'
+,p_list_item_icon=>'fa-list-alt'
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
 wwv_flow_imp_shared.create_list_item(
@@ -80,6 +107,15 @@ wwv_flow_imp_shared.create_list_item(
 ,p_static_id=>'rules'
 ,p_list_item_link_target=>'f?p=&APP_ID.:10:&APP_SESSION.::&DEBUG.:::'
 ,p_list_item_icon=>'fa-book'
+,p_list_item_current_type=>'TARGET_PAGE'
+);
+wwv_flow_imp_shared.create_list_item(
+ p_id=>wwv_flow_imp.id(71000000900008)
+,p_list_item_display_sequence=>7
+,p_list_item_link_text=>'Spawn'
+,p_static_id=>'spawn'
+,p_list_item_link_target=>'f?p=&APP_ID.:85:&APP_SESSION.::&DEBUG.:::'
+,p_list_item_icon=>'fa-random'
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
 wwv_flow_imp_shared.create_list_item(

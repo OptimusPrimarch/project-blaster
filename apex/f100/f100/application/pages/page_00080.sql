@@ -1,0 +1,223 @@
+prompt --application/pages/page_00080
+begin
+--   Manifest
+--     PAGE: 00080
+--   Manifest End
+wwv_flow_imp.component_begin (
+ p_version_yyyy_mm_dd=>'2026.04.07'
+,p_release=>'26.2.1'
+,p_default_workspace_id=>8557037856432863
+,p_default_application_id=>100
+,p_default_id_offset=>0
+,p_default_owner=>'VOIDWATCH_GAME'
+);
+wwv_flow_imp_page.create_page(
+ p_id=>80
+,p_name=>'Games'
+,p_alias=>'GAMES'
+,p_step_title=>'Games'
+,p_autocomplete_on_off=>'OFF'
+,p_inline_css=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'/* Squad builder cards (pages 70, 71, 72). */',
+'.vw-sgrid, .vw-kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }',
+'.vw-scard, .vw-kcard { display: block; border: 1px solid var(--ut-component-border-color, #d6d6d6); border-radius: 8px;',
+'  padding: 12px 14px; background: var(--ut-component-background-color, #fff); color: inherit; }',
+'.vw-scard { text-decoration: none; }',
+'.vw-scard:hover, .vw-scard:focus { border-color: var(--ut-palette-primary, #0572ce); text-decoration: none; }',
+'.vw-scard h3, .vw-kcard h3 { margin: 0; font-size: 1.15rem; }',
+'.vw-kcard header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 8px; }',
+'.vw-kcard .vw-edit { margin-left: auto; }',
+'.vw-sub { opacity: .75; font-size: .9em; }',
+'.vw-hint { opacity: .75; }',
+'.vw-warn { color: var(--ut-palette-warning, #b35c00); font-weight: 600; }',
+'.vw-notes { white-space: pre-wrap; }',
+'.vw-stats { border-collapse: collapse; width: 100%; margin: 4px 0 8px; text-align: center; font-variant-numeric: tabular-nums; }',
+'.vw-stats th { font-size: .75em; font-weight: 600; opacity: .7; padding: 2px; }',
+'.vw-stats td { font-size: 1.1em; font-weight: 600; padding: 2px; border-top: 1px solid var(--ut-component-border-color, #e0e0e0); }',
+'.vw-stats td.vw-bonus { color: var(--ut-palette-success, #2e7d32); }',
+'.vw-gear { list-style: none; margin: 0; padding: 0; }',
+'.vw-gear li { padding: 4px 0; border-top: 1px dashed var(--ut-component-border-color, #e6e6e6); line-height: 1.6; }',
+'.vw-slot { display: inline-block; min-width: 76px; font-size: .75em; text-transform: uppercase; letter-spacing: .04em; opacity: .65; }',
+'.vw-rules { font-size: .9em; opacity: .85; margin-left: 80px; }',
+'.vw-errors { margin: 0 0 10px; padding: 8px 8px 8px 28px; border-radius: 6px;',
+'  background: var(--ut-palette-danger-shade, #fdecea); color: var(--ut-palette-danger, #b3261e); }',
+'.vw-share { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0 10px; }',
+'.vw-share input { flex: 1 1 260px; min-width: 0; font-family: monospace; }',
+'#vw-preview .vw-kcard { border: 0; padding: 0; }',
+'',
+'/* Game board (page 81) and Spawn (page 85). Uses Universal Theme variables so it follows the theme. */',
+'.vw-gbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 8px 12px; margin-bottom: 8px;',
+'  border: 1px solid var(--ut-component-border-color, #d6d6d6); border-radius: 8px; background: var(--ut-component-background-color, #fff); }',
+'.vw-round { font-weight: 700; font-size: 1.25rem; color: #ff6a13; }',
+'.vw-h { font-size: 1.1rem; margin: 18px 0 8px; }',
+'.vw-h .vw-sub { font-weight: 400; font-size: .8rem; margin-left: 6px; }',
+'.vw-ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }',
+'.vw-gm { border: 1px solid var(--ut-component-border-color, #d6d6d6); border-left: 4px solid #6b8fb5; border-radius: 8px;',
+'  padding: 10px 12px; background: var(--ut-component-background-color, #fff); }',
+'.vw-gm.vw-st-downed { border-left-color: #d9822b; }',
+'.vw-gm.vw-st-casualty { opacity: .6; border-left-color: #777; }',
+'.vw-gm header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 4px; }',
+'.vw-gm h3 { margin: 0; font-size: 1.1rem; }',
+'.vw-qty { display: inline-block; padding: 0 8px; border-radius: 10px; background: #ff6a13; color: #000; font-size: .85em; }',
+'.vw-flag { margin-left: auto; padding: 2px 8px; border-radius: 10px; background: #d9822b; color: #000;',
+'  font-size: .75rem; font-weight: 700; text-transform: uppercase; }',
+'.vw-gbar .vw-flag { margin-left: 0; }',
+'.vw-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 6px 0; }',
+'.vw-ctr { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }',
+'.vw-lbl { font-size: .75em; text-transform: uppercase; letter-spacing: .04em; opacity: .7; }',
+'.vw-num { display: inline-block; min-width: 2.6em; text-align: center; font-size: 1.15rem; font-variant-numeric: tabular-nums; }',
+'.vw-b { min-width: 42px; min-height: 42px; padding: 4px 10px; border: 1px solid var(--ut-component-border-color, #bbb);',
+'  border-radius: 6px; background: transparent; color: inherit; font-size: 1.05rem; line-height: 1; cursor: pointer;',
+'  touch-action: manipulation; }',
+'.vw-b:hover, .vw-b:focus-visible { border-color: #ff6a13; outline: none; }',
+'.vw-b:disabled { opacity: .5; }',
+'.vw-act { min-width: 128px; font-weight: 700; font-size: .95rem; }',
+'span.vw-act { display: inline-block; padding: 8px 10px; border-radius: 6px; }',
+'.vw-act-ready { background: #1f6f43; border-color: #1f6f43; color: #fff; }',
+'.vw-act-spent { background: #8a6d1a; border-color: #8a6d1a; color: #fff; }',
+'.vw-act-done { background: #3a3f47; border-color: #3a3f47; color: #c9ced6; }',
+'.vw-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }',
+'.vw-tools .vw-b { min-height: 34px; font-size: .85rem; }',
+'.vw-panel { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--ut-component-border-color, #ccc); }',
+'.vw-panel.is-open { display: block; }',
+'.vw-crow > span:last-child { display: inline-flex; align-items: center; gap: 6px; }',
+'.vw-crow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; }',
+'.vw-panel .vw-kcard { border: 0; padding: 0; }',
+'.vw-fallen, .vw-log { margin-top: 18px; }',
+'.vw-fallen summary, .vw-log summary { cursor: pointer; font-weight: 600; }',
+'.vw-log ol { list-style: none; margin: 6px 0; padding: 0; max-height: 320px; overflow: auto; }',
+'.vw-log li { padding: 3px 0; border-top: 1px solid var(--ut-component-border-color, #e6e6e6); }',
+'.vw-spawn-sum { font-size: 1.1rem; }',
+'.vw-ucard h3 .vw-qty { font-size: .8em; }',
+'/* Let the board''s action buttons wrap on phones instead of running off screen. */',
+'.page-81 .t-Region-buttons { flex-wrap: wrap; gap: 6px; height: auto; }',
+'.page-81 .t-Region-buttons-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: 1 1 0; min-width: 0; max-width: 100%; }',
+'.page-81 .t-Region-buttons-right .t-Button { margin: 0; }'))
+,p_step_template=>4075783602716660119
+,p_page_template_options=>'#DEFAULT#'
+,p_protection_level=>'C'
+,p_help_text=>'Games you are playing. Start a game, or join a friend''s game with its share code.'
+,p_page_component_map=>'17'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000080004)
+,p_plug_name=>'Join a Game'
+,p_static_id=>'join-game'
+,p_region_template_options=>'#DEFAULT#'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>4075786578761660127
+,p_plug_display_sequence=>20
+,p_plug_item_display_point=>'ABOVE'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'expand_shortcuts', 'N',
+  'output_as', 'HTML')).to_clob
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000080001)
+,p_plug_name=>'Your Games'
+,p_static_id=>'your-games'
+,p_region_template_options=>'#DEFAULT#'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>4075786578761660127
+,p_plug_display_sequence=>10
+,p_plug_item_display_point=>'ABOVE'
+,p_plug_source=>'vw_game_api.print_my_games;'
+,p_plug_source_type=>'NATIVE_PLSQL'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000080006)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(71000000080004)
+,p_button_name=>'JOIN'
+,p_static_id=>'join'
+,p_show_as_disabled=>false
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'Open game'
+,p_button_position=>'NEXT'
+,p_icon_css_classes=>'fa-sign-in'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000080002)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(71000000080001)
+,p_button_name=>'NEW_GAME'
+,p_static_id=>'new-game'
+,p_show_as_disabled=>false
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'New game'
+,p_button_position=>'NEXT'
+,p_button_redirect_url=>'f?p=&APP_ID.:82:&APP_SESSION.::&DEBUG.:82::'
+,p_button_execute_validations=>'N'
+,p_icon_css_classes=>'fa-plus'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000080003)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(71000000080001)
+,p_button_name=>'PLAYTEST_LOG'
+,p_static_id=>'playtest-log'
+,p_show_as_disabled=>false
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'Playtest log'
+,p_button_position=>'PREVIOUS'
+,p_button_redirect_url=>'f?p=&APP_ID.:87:&APP_SESSION.::&DEBUG.:::'
+,p_button_execute_validations=>'N'
+,p_icon_css_classes=>'fa-list-alt'
+);
+wwv_flow_imp_page.create_page_branch(
+ p_id=>wwv_flow_imp.id(71000000080008)
+,p_branch_action=>'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.:81:P81_CODE:&P80_CODE.'
+,p_branch_point=>'AFTER_PROCESSING'
+,p_branch_type=>'REDIRECT_URL'
+,p_branch_when_button_id=>wwv_flow_imp.id(71000000080006)
+,p_branch_sequence=>10
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000080005)
+,p_name=>'P80_CODE'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(71000000080004)
+,p_prompt=>'Share code'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>40
+,p_cMaxlength=>8
+,p_tag_attributes=>'autocapitalize="characters" autocomplete="off"'
+,p_field_template=>1612549609962752680
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'disabled', 'N',
+  'submit_when_enter_pressed', 'N',
+  'subtype', 'TEXT',
+  'trim_spaces', 'BOTH')).to_clob
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000080007)
+,p_process_sequence=>10
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Check code'
+,p_static_id=>'check-code'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+':P80_CODE := upper(trim(:P80_CODE));',
+'if vw_game_api.game_id_for(:P80_CODE) is null then',
+'  raise_application_error(-20300, ''No game has the code '' || nvl(:P80_CODE, ''(blank)'') || ''.'');',
+'end if;'))
+,p_process_clob_language=>'PLSQL'
+,p_process_error_message=>'#SQLERRM_TEXT#'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when=>'JOIN'
+,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_internal_uid=>71000000080007
+);
+wwv_flow_imp.component_end;
+end;
+/
