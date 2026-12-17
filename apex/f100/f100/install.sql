@@ -21,6 +21,9 @@ prompt --install
 @@application/shared_components/files/icons_app_icon_512_png.sql
 @@application/shared_components/files/voidwatch_apex_style_css.sql
 @@application/shared_components/files/voidwatch_apex_style_min_css.sql
+@@application/shared_components/files/voidwatch_banner_webp.sql
+@@application/shared_components/files/voidwatch_title_banner_v2_png.sql
+@@application/shared_components/files/voidwatch_wordmark_webp.sql
 @@application/shared_components/security/authorizations/administration_rights.sql
 @@application/shared_components/security/authorizations/contribution_rights.sql
 @@application/shared_components/security/authorizations/reader_rights.sql

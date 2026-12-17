@@ -111,3 +111,13 @@ The generator stops on any trait token it can't match to a term, so typos are ca
 - **Typed trait values.** A trait row stores a number, another term, an attribute, or a nested trait (`parent_id`). The `(X)` is never stored in text. The views rebuild the printed label (`SWEEP 3"`, `ANTI-INFANTRY`, `AURA (ACCURATE 1)`).
 - **"No rows" means "no restriction".** An item with no `VW_ITEM_ALLOWED_CLASS` rows is open to every class. The same applies to required armor.
 - **Audit.** Every table has `CREATED_BY/AT`, `UPDATED_BY/AT` and `ROW_VERSION`. Catalog and rules tables also log column-level changes to `VW_CHANGE_LOG`, which will feed the errata page. Game tables are not logged; `ROW_VERSION` catches two players editing the same model at once.
+
+## Short link (GitHub Pages)
+
+`https://optimusprimarch.github.io/project-blaster/` forwards to the app. Anything after it is passed on as an
+APEX page alias plus query string, e.g. `.../project-blaster/squad?code=ABCD2345` opens that shared squad.
+
+- Files: `site/` (index.html, 404.html, redirect.js). The app URL is in all three: update them if it ever changes.
+- Published by `.github/workflows/pages.yml` on pushes to `main` that touch `site/`, or run it by hand (Actions tab).
+- One-time setup: repository **Settings > Pages > Build and deployment > Source: GitHub Actions**.
+- QR code for the short link: `docs/img/tacnet-qr.png`. The old `docs/img/app-qr.png` (long URL) still works.

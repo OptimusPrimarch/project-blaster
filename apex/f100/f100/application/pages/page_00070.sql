@@ -49,7 +49,7 @@ wwv_flow_imp_page.create_page(
 ,p_page_template_options=>'#DEFAULT#'
 ,p_protection_level=>'C'
 ,p_help_text=>'Your squads. Open one to add knights, or start a new one.'
-,p_page_component_map=>'17'
+,p_page_component_map=>'10'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000070001)
