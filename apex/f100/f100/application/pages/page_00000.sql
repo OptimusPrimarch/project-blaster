@@ -21,6 +21,16 @@ wwv_flow_imp_page.create_page(
 ,p_page_component_map=>'14'
 );
 wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000000002)
+,p_plug_name=>'Rules Term Data'
+,p_static_id=>'rules-term-data'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>3374665444246510938
+,p_plug_display_sequence=>9010
+,p_plug_source=>'vw_fmt.print_terms_js;'
+,p_plug_source_type=>'NATIVE_PLSQL'
+);
+wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000000001)
 ,p_plug_name=>'Rules Term Popups'
 ,p_static_id=>'rules-term-popups'
@@ -28,7 +38,6 @@ wwv_flow_imp_page.create_page_plug(
 ,p_escape_on_http_output=>'Y'
 ,p_plug_template=>3374665444246510938
 ,p_plug_display_sequence=>9000
-,p_plug_display_point=>'BODY'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '<style>',
 '/* Voidwatch: rules-term chips and their popup */',
@@ -133,18 +142,6 @@ wwv_flow_imp_page.create_page_plug(
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'expand_shortcuts', 'N',
   'output_as', 'HTML')).to_clob
-);
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(71000000000002)
-,p_plug_name=>'Rules Term Data'
-,p_static_id=>'rules-term-data'
-,p_region_template_options=>'#DEFAULT#'
-,p_plug_template=>3374665444246510938
-,p_plug_display_sequence=>9010
-,p_plug_display_point=>'BODY'
-,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'vw_fmt.print_terms_js;'))
-,p_plug_source_type=>'NATIVE_PLSQL'
 );
 wwv_flow_imp.component_end;
 end;

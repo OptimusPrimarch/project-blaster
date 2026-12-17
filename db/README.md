@@ -75,6 +75,16 @@ python3 -I tools/apex_app.py export     # pull the app back after edits in the A
 - The export's session checksum salt is a secret. The tool keeps it in `apex/.local/` (ignored by git) and puts it back on import.
 - Import uses a staging table `DEV_APP_FILE` in the schema.
 
+### Sign-in
+
+- Players sign in with Google (scheme "Google Sign-In", web credential `google-oauth`).
+  `vw_auth.post_login` (05_auth.sql) records them in `vw_player` and gives new accounts the Player role.
+- Admin backup login with the workspace account:
+  `/ords/r/voidwatch_game/voidwatch-codex/login?request=APEX_AUTHENTICATION%3Doracle-apex-accounts`
+- `tools/apex_app.py import` skips workspace components (the Google credential), because
+  re-installing one wipes its stored client secret. Use `--with-workspace` only on a fresh workspace,
+  then re-enter the secret in Workspace Utilities > Web Credentials.
+
 ## Regenerate the catalog load
 
 Only needed to reload from the spreadsheet (for example, into a fresh database):

@@ -54,7 +54,42 @@ wwv_flow_imp_page.create_worksheet(
 ,p_lazy_loading=>false
 ,p_show_detail_link=>'N'
 ,p_download_formats=>'CSV:HTML:XLSX:PDF'
+,p_enable_mail_download=>'Y'
 ,p_internal_uid=>71000000010002
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000010008)
+,p_db_column_name=>'ALIASES'
+,p_display_order=>5
+,p_column_identifier=>'E'
+,p_column_label=>'Also Called'
+,p_column_type=>'STRING'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000010005)
+,p_db_column_name=>'CODE'
+,p_display_order=>2
+,p_column_identifier=>'B'
+,p_column_label=>'Term'
+,p_column_html_expression=>'<span class="vw-term" tabindex="0" data-code="#CODE#">#CODE#</span>'
+,p_column_type=>'STRING'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000010007)
+,p_db_column_name=>'DEFINITION'
+,p_display_order=>4
+,p_column_identifier=>'D'
+,p_column_label=>'Definition'
+,p_column_type=>'STRING'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
  p_id=>wwv_flow_imp.id(71000000010004)
@@ -66,17 +101,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_display_text_as=>'HIDDEN_ESCAPE_SC'
 ,p_heading_alignment=>'LEFT'
 ,p_use_as_row_header=>'N'
-);
-wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000010005)
-,p_db_column_name=>'CODE'
-,p_display_order=>2
-,p_column_identifier=>'B'
-,p_column_label=>'Term'
-,p_column_type=>'STRING'
-,p_column_html_expression=>'<span class="vw-term" tabindex="0" data-code="#CODE#">#CODE#</span>'
-,p_heading_alignment=>'LEFT'
-,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
  p_id=>wwv_flow_imp.id(71000000010006)
@@ -87,26 +112,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_column_type=>'STRING'
 ,p_heading_alignment=>'LEFT'
 ,p_use_as_row_header=>'N'
-);
-wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000010007)
-,p_db_column_name=>'DEFINITION'
-,p_display_order=>4
-,p_column_identifier=>'D'
-,p_column_label=>'Definition'
-,p_column_type=>'STRING'
-,p_heading_alignment=>'LEFT'
-,p_use_as_row_header=>'N'
-);
-wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000010008)
-,p_db_column_name=>'ALIASES'
-,p_display_order=>5
-,p_column_identifier=>'E'
-,p_column_label=>'Also Called'
-,p_column_type=>'STRING'
-,p_heading_alignment=>'LEFT'
-,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(71000000010003)

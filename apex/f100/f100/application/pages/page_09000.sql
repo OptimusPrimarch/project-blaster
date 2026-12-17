@@ -31,7 +31,6 @@ wwv_flow_imp_page.create_page_plug(
 ,p_escape_on_http_output=>'Y'
 ,p_plug_template=>4075786578761660127
 ,p_plug_display_sequence=>10
-,p_plug_display_point=>'BODY'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '<p><strong>Voidwatch</strong> is a free companion app for a tabletop wargame, run by one person for a small group of players. It is not a business.</p>',
 '<h3>What we store</h3>',

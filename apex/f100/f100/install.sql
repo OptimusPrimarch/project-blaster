@@ -3,6 +3,7 @@ prompt --install
 @@application/delete_application.sql
 @@application/create_application.sql
 @@workspace/credentials/app_100_push_notifications_credentials.sql
+@@workspace/credentials/google_oauth.sql
 @@application/plugin_settings.sql
 @@application/shared_components/navigation/lists/access_control.sql
 @@application/shared_components/navigation/lists/activity_reports.sql
@@ -54,6 +55,7 @@ prompt --install
 @@application/shared_components/logic/build_options.sql
 @@application/shared_components/globalization/messages.sql
 @@application/shared_components/globalization/dyntranslations.sql
+@@application/shared_components/security/authentications/google_sign_in.sql
 @@application/shared_components/security/authentications/oracle_apex_accounts.sql
 @@application/user_interfaces/combined_files.sql
 @@application/pages/page_00000.sql

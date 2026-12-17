@@ -5,6 +5,8 @@ Usage:
   VW_SQL_URL=https://<host>/ords/voidwatch_game/_/sql
   python3 -I tools/apex_app.py export [APP_ID] [DIR]     # default 100, apex/f100
   python3 -I tools/apex_app.py import [APP_ID] [DIR]     # replaces the app in the workspace
+      add --with-workspace to also install workspace components (credentials): only on a
+      new workspace, because it resets stored credential secrets.
 
 The split SQL export has one file per page and per shared component, under
 apex/f<id>/f<id>/. The repo copy is the backup and the place to review diffs.
@@ -23,6 +25,7 @@ import urllib.request
 
 URL = os.environ.get('VW_SQL_URL') or sys.exit('Set VW_SQL_URL to the REST-Enabled SQL endpoint.')
 WORKSPACE = 'VOIDWATCH_GAME'
+WITH_WORKSPACE = False
 STAGE = 'DEV_APP_FILE'
 SALT_RE = re.compile(r"^,p_checksum_salt=>'([0-9A-F]+)'$", re.M)
 SALT_PLACEHOLDER = '-- p_checksum_salt: kept out of git, see tools/apex_app.py'
@@ -98,6 +101,9 @@ commit""", 'application/sql')
             files.append((os.path.relpath(full, src_dir).replace(os.sep, '/'), full))
     for name, full in files:
         raw = open(full, 'rb').read()
+        if name.endswith('/install.sql') and not WITH_WORKSPACE:
+            # Re-installing a workspace credential would wipe its stored secret.
+            raw = b'\n'.join(l for l in raw.split(b'\n') if not l.startswith(b'@@workspace/'))
         if SALT_PLACEHOLDER.encode() in raw and os.path.exists(salt_file(app_id)):
             salt = open(salt_file(app_id)).read().strip()
             raw = raw.replace(SALT_PLACEHOLDER.encode(), f",p_checksum_salt=>'{salt}'".encode())
@@ -136,6 +142,8 @@ end;
 if __name__ == '__main__':
     if len(sys.argv) < 2 or sys.argv[1] not in ('export', 'import'):
         sys.exit(__doc__)
+    WITH_WORKSPACE = '--with-workspace' in sys.argv
+    sys.argv = [a for a in sys.argv if a != '--with-workspace']
     app = int(sys.argv[2]) if len(sys.argv) > 2 else 100
     d = sys.argv[3] if len(sys.argv) > 3 else f'apex/f{app}'
     (export if sys.argv[1] == 'export' else import_)(app, d)

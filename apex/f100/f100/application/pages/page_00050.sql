@@ -49,7 +49,41 @@ wwv_flow_imp_page.create_worksheet(
 ,p_lazy_loading=>false
 ,p_show_detail_link=>'N'
 ,p_download_formats=>'CSV:HTML:XLSX:PDF'
+,p_enable_mail_download=>'Y'
 ,p_internal_uid=>71000000050002
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000050009)
+,p_db_column_name=>'ACCESS_LIST'
+,p_display_order=>6
+,p_column_identifier=>'F'
+,p_column_label=>'Who Can Channel'
+,p_column_type=>'STRING'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000050008)
+,p_db_column_name=>'DESCRIPTION'
+,p_display_order=>5
+,p_column_identifier=>'E'
+,p_column_label=>'Effect'
+,p_column_type=>'STRING'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(71000000050005)
+,p_db_column_name=>'NAME'
+,p_display_order=>2
+,p_column_identifier=>'B'
+,p_column_label=>'Power'
+,p_column_type=>'STRING'
+,p_heading_alignment=>'LEFT'
+,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
  p_id=>wwv_flow_imp.id(71000000050004)
@@ -61,16 +95,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_display_text_as=>'HIDDEN_ESCAPE_SC'
 ,p_heading_alignment=>'LEFT'
 ,p_use_as_row_header=>'N'
-);
-wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000050005)
-,p_db_column_name=>'NAME'
-,p_display_order=>2
-,p_column_identifier=>'B'
-,p_column_label=>'Power'
-,p_column_type=>'STRING'
-,p_heading_alignment=>'LEFT'
-,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
  p_id=>wwv_flow_imp.id(71000000050006)
@@ -80,8 +105,8 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_column_label=>'Strain'
 ,p_column_type=>'NUMBER'
 ,p_column_alignment=>'CENTER'
-,p_heading_alignment=>'CENTER'
 ,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
  p_id=>wwv_flow_imp.id(71000000050007)
@@ -92,26 +117,7 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_column_type=>'STRING'
 ,p_heading_alignment=>'LEFT'
 ,p_use_as_row_header=>'N'
-);
-wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000050008)
-,p_db_column_name=>'DESCRIPTION'
-,p_display_order=>5
-,p_column_identifier=>'E'
-,p_column_label=>'Effect'
-,p_column_type=>'STRING'
-,p_heading_alignment=>'LEFT'
-,p_use_as_row_header=>'N'
-);
-wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(71000000050009)
-,p_db_column_name=>'ACCESS_LIST'
-,p_display_order=>6
-,p_column_identifier=>'F'
-,p_column_label=>'Who Can Channel'
-,p_column_type=>'STRING'
-,p_heading_alignment=>'LEFT'
-,p_use_as_row_header=>'N'
+,p_available_clientside=>'N'
 );
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(71000000050003)
