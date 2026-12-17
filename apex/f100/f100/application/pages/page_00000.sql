@@ -22,6 +22,39 @@ wwv_flow_imp_page.create_page(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000000002)
+,p_plug_name=>'Mobile Menu Fix'
+,p_static_id=>'mobile-menu-fix'
+,p_region_template_options=>'#DEFAULT#'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>3374665444246510938
+,p_plug_display_sequence=>8990
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'<script>',
+'/* Voidwatch: keep the side menu open on phones.',
+'   Universal Theme collapses the left navigation on every window resize when the',
+'   screen is small. Phones resize the page whenever the address bar or toolbar',
+'   slides in or out (often right as the menu opens), so the menu snapped shut.',
+'   This listener is registered before APEX loads, so it runs first: it swallows',
+'   resize events that keep the width while the menu is open. Width changes',
+'   (rotating the phone) still reach the theme. */',
+'(function () {',
+'  var lastWidth = window.innerWidth;',
+'  window.addEventListener(''resize'', function (e) {',
+'    var w = window.innerWidth;',
+'    var sameWidth = Math.abs(w - lastWidth) < 2;',
+'    lastWidth = w;',
+'    if (sameWidth) {',
+'      if (document.body.classList.contains(''js-navExpanded'')) { e.stopImmediatePropagation(); }',
+'    }',
+'  });',
+'})();',
+'</script>'))
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'expand_shortcuts', 'N',
+  'output_as', 'HTML')).to_clob
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000000003)
 ,p_plug_name=>'Rules Term Data'
 ,p_static_id=>'rules-term-data'
 ,p_region_template_options=>'#DEFAULT#'

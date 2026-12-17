@@ -201,6 +201,9 @@ def global_page():
     js = open(os.path.join('apex', 'src', 'vw-terms.js'), encoding='utf-8').read()
     assert '&' not in css + js, 'no & in page source (APEX substitution)'
     p.static_region('Rules Term Popups', f'<style>\n{css}</style>\n<script>\n{js}</script>', 9000)
+    mobile = open(os.path.join('apex', 'src', 'vw-mobile.js'), encoding='utf-8').read()
+    assert '&' not in mobile, 'no & in page source (APEX substitution)'
+    p.static_region('Mobile Menu Fix', f'<script>\n{mobile}</script>', 8990)
     p.plsql_region('Rules Term Data', 'vw_fmt.print_terms_js;', 9010)
     return p
 
