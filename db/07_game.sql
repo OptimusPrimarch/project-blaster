@@ -21,6 +21,8 @@ begin
   add_col('VW_GAME_MODEL', 'MODELS_MAX', 'number(3) default 1 not null');
   add_col('VW_GAME_MODEL', 'AP', 'number(1)');
   add_col('VW_GAME_MODEL', 'SQUAD_NAME', 'varchar2(100)');
+  -- Round in which the model last gained OVERWATCH tokens: unused ones expire at its next activation (rulebook 3.3).
+  add_col('VW_GAME_MODEL', 'OW_ROUND', 'number(3)');
 end;
 /
 
@@ -85,7 +87,7 @@ create or replace package vw_game_api as
 
   -- Tokens the OVERWATCH action gives this model: KNIGHT_OVERWATCH_TOKENS (2) or UNIT_OVERWATCH_TOKENS (1),
   -- or what the knight's Order says ("gains 3 tokens when it takes the OVERWATCH action": Order of the Vigilant).
-  -- 0 for a Horde unit without WATCHER (rulebook 13.1).
+  -- 0 for a HORDE model without WATCHER (rulebook 13.1).
   function overwatch_gain (p_model_id in number) return number;
 
   -- One tap on the board. p_action: WOUND, MODELS, OW (p_value +1/-1), OWACT (take the OVERWATCH action),
@@ -175,7 +177,7 @@ create or replace package body vw_game_api as
              'models' value (select json_arrayagg(json_object(
                  'id' value m.game_model_id, 'knight' value m.knight_id, 'unit' value m.unit_id,
                  'controller' value m.controller, 'label' value m.label, 'wounds' value m.wounds,
-                 'wounds_max' value m.wounds_max, 'activation' value m.activation, 'ow' value m.overwatch_tokens,
+                 'wounds_max' value m.wounds_max, 'activation' value m.activation, 'ow' value m.overwatch_tokens, 'owr' value m.ow_round,
                  'state' value m.state, 'weapon' value m.current_weapon_item_id, 'swaps' value m.swaps_used,
                  'seq' value m.seq, 'models' value m.models, 'models_max' value m.models_max, 'ap' value m.ap,
                  'squad' value m.squad_name,
@@ -542,7 +544,7 @@ create or replace package body vw_game_api as
   begin
     select knight_id, unit_id into l_knight, l_unit from vw_game_model where game_model_id = p_model_id;
     if l_knight is null then
-      -- Rulebook 13.1: Horde units cannot take OVERWATCH unless they have WATCHER (old name WATCHFUL).
+      -- Rulebook 13.1: HORDE models cannot take OVERWATCH unless they have WATCHER (old name WATCHFUL).
       select count(*) into l_n
         from (select keyword_term_id from vw_unit_keyword where unit_id = l_unit
               union
@@ -569,8 +571,21 @@ create or replace package body vw_game_api as
     m       vw_game_model%rowtype;
     l_delta number := sign(nvl(p_value, 1));
     l_n     number;
+    l_round number;
+    -- Rulebook 3.3: unused OVERWATCH tokens are removed at the start of the model's next activation.
+    -- The board has no "activation starts" tap, so this runs when the model takes OVERWATCH again
+    -- (that happens during its activation) or when its activation is marked done.
+    procedure expire_overwatch is
+    begin
+      if m.overwatch_tokens > 0 and nvl(m.ow_round, 0) < l_round then
+        log_event(m.game_id, 'OVERWATCH', m.label || ': ' || m.overwatch_tokens || ' unused Overwatch '
+                    || case when m.overwatch_tokens = 1 then 'token' else 'tokens' end || ' removed.', p_model_id);
+        m.overwatch_tokens := 0;
+      end if;
+    end expire_overwatch;
   begin
     select * into m from vw_game_model where game_model_id = p_model_id for update;
+    select round_no into l_round from vw_game where game_id = m.game_id;
     assert_player(m.game_id);
     snapshot(m.game_id, case p_action
       when 'WOUND'  then case when l_delta < 0 then 'Wound on ' else 'Healed ' end
@@ -659,17 +674,21 @@ create or replace package body vw_game_api as
 
     elsif p_action = 'ACT' then
       m.activation := case m.activation when 'READY' then 'SPENT' when 'SPENT' then 'DONE' else 'READY' end;
+      if m.activation = 'DONE' then expire_overwatch; end if;
 
     elsif p_action = 'OW' then
       m.overwatch_tokens := greatest(0, m.overwatch_tokens + l_delta);
+      if l_delta > 0 then m.ow_round := l_round; end if;
 
     elsif p_action = 'OWACT' then
       -- The OVERWATCH action: a Knight places 2 tokens (3 with Order of the Vigilant), any other model 1.
       l_n := overwatch_gain(p_model_id);
       if l_n = 0 then
-        fail(m.label || ' is a Horde unit without WATCHER, so it cannot take Overwatch.');
+        fail(m.label || ' is a HORDE model without WATCHER, so it cannot take Overwatch.');
       end if;
+      expire_overwatch;
       m.overwatch_tokens := m.overwatch_tokens + l_n;
+      m.ow_round := l_round;
       log_event(m.game_id, 'OVERWATCH', m.label || ' takes Overwatch: +' || l_n || case when l_n = 1 then ' token' else ' tokens' end
                   || ' (' || m.overwatch_tokens || ' held).', p_model_id);
 
@@ -701,7 +720,7 @@ create or replace package body vw_game_api as
 
     update vw_game_model
        set wounds = m.wounds, state = m.state, activation = m.activation, models = m.models,
-           overwatch_tokens = m.overwatch_tokens
+           overwatch_tokens = m.overwatch_tokens, ow_round = m.ow_round
      where game_model_id = p_model_id;
     touch(m.game_id);
     snapshot_done(m.game_id);
@@ -734,20 +753,20 @@ create or replace package body vw_game_api as
                 id number path '$.id', knight number path '$.knight', unit number path '$.unit',
                 controller varchar2(255) path '$.controller', label varchar2(100) path '$.label',
                 wounds number path '$.wounds', wounds_max number path '$.wounds_max',
-                activation varchar2(5) path '$.activation', ow number path '$.ow', state varchar2(10) path '$.state',
+                activation varchar2(5) path '$.activation', ow number path '$.ow', owr number path '$.owr', state varchar2(10) path '$.state',
                 weapon number path '$.weapon', swaps number path '$.swaps', seq number path '$.seq',
                 models number path '$.models', models_max number path '$.models_max', ap number path '$.ap',
                 squad varchar2(100) path '$.squad'))) loop
       update vw_game_model
-         set wounds = r.wounds, activation = r.activation, overwatch_tokens = r.ow, state = r.state,
+         set wounds = r.wounds, activation = r.activation, overwatch_tokens = r.ow, ow_round = r.owr, state = r.state,
              models = r.models, current_weapon_item_id = r.weapon, swaps_used = r.swaps
        where game_model_id = r.id;
       if sql%rowcount = 0 then
         insert into vw_game_model (game_model_id, game_id, knight_id, unit_id, controller, label, wounds, wounds_max,
-                                   activation, overwatch_tokens, state, current_weapon_item_id, swaps_used, seq,
+                                   activation, overwatch_tokens, ow_round, state, current_weapon_item_id, swaps_used, seq,
                                    models, models_max, ap, squad_name)
         values (r.id, u.game_id, r.knight, r.unit, r.controller, r.label, r.wounds, r.wounds_max,
-                r.activation, r.ow, r.state, r.weapon, r.swaps, r.seq, r.models, r.models_max, r.ap, r.squad);
+                r.activation, r.ow, r.owr, r.state, r.weapon, r.swaps, r.seq, r.models, r.models_max, r.ap, r.squad);
       end if;
     end loop;
 
@@ -840,7 +859,7 @@ create or replace package body vw_game_api as
         || '<span class="vw-ctr"><span class="vw-lbl">' || vw_fmt.chip('OVERWATCH') || '</span>'
         || case when p_edit then btn('OW', -1, '&minus;', 'Spend an Overwatch token', p_class => 'vw-neg') end
         || '<b class="vw-num">' || m.overwatch_tokens || '</b>'
-        || case when p_edit then btn('OW', 1, '+', 'Gain one Overwatch token (a free token for an uneven model count)') end
+        || case when p_edit then btn('OW', 1, '+', 'Gain one Overwatch token (for example a free token in PvP)') end
         || '</span>'
         || case when p_edit and l_owg > 0 then btn('OWACT', null, 'Overwatch +' || l_owg,
                   'Take the OVERWATCH action: place ' || l_owg || ' token(s)', p_class => 'vw-owact') end
@@ -912,9 +931,12 @@ create or replace package body vw_game_api as
       || case when g.status = 'ENDED' then '<span class="vw-flag">Ended: ' || initcap(g.result) || '</span>' end
       || '</div>';
     if l_k_all > 0 and l_h_all > 0 and l_k_all <> l_h_all then
-      l := l || ('<p class="vw-hint">Uneven activations (' || l_k_all || ' knights vs ' || l_h_all || ' horde groups): the '
-        || case when l_k_all < l_h_all then 'knights get ' else 'horde gets ' end || abs(l_k_all - l_h_all)
-        || ' free ' || vw_fmt.chip('OVERWATCH') || ' token(s) this round, assigned at the end of their activations.</p>');
+      -- Rulebook 0 (PvE): no free tokens; the side with more activations finishes them one after another.
+      l := l || ('<p class="vw-hint">Uneven activations (' || l_k_all || ' knights vs ' || l_h_all || ' horde groups): when the '
+        || case when l_k_all < l_h_all then 'knights have all activated, the horde takes its '
+                else 'horde has finished, the knights take their ' end
+        || case when abs(l_k_all - l_h_all) = 1 then 'last activation.'
+                else abs(l_k_all - l_h_all) || ' remaining activations one after another.' end || '</p>');
     end if;
 
     l := l || ('<h2 class="vw-h">Knights</h2><div class="vw-ggrid">');

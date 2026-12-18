@@ -86,20 +86,41 @@ Each item is a place where two texts disagree, or where a rule is missing. Nothi
 - **STRAIN is easier than the table said.** The old odds counted a die equal to the TN as 1 success, not 2. With criticals, STRAIN 3 succeeds 58% of the time (was shown as 48%), and STRAIN 4 succeeds 29% (was 13%). If the old numbers were the design target, raise STRAIN by 1 on some powers.
 - **Item and unit rules text** (`vw_item.rules_text` etc.) was not part of this pass. It probably has the same drift (Stealth, Burn markers). That would be a second pass with the same tool.
 
-## Answers (2026-12-18)
+## Answers (2026-12-18), applied in `db/43_rulebook_decisions.sql`
 
-**Accepted as recommended:** D1–D10, D12, D13; G1, G2 (A: unused OVERWATCH tokens are removed at the start of the model's next activation), G4–G7, G9, G10, G15, G17, G18, G20. Heads-up on STRAIN odds: intended.
+Sources: `decisions/book-*.md`, `decisions/terms-*.md`, `decisions/pre.sql`.
 
-**Open, with follow-up questions in chat:**
-
-| ID | Answer so far | Still to settle |
-|---|---|---|
-| D11 | A struck model can always react, even when not READY and without an OVERWATCH token. | What it costs and its limits. |
-| G3 | The uneven-count rule is fine for PvP, but not practical for PvE. | What PvE does instead. The rules engine may later support several play modes. |
-| G8 | A medic-only version must be better than First Aid. HEALING (X) on the Medical Gauntlet (Medic only) already exists. | How HEALING works on a DOWNED model. |
-| G11 | Yes: define a dodge win more clearly. | Approve the draft wording. |
-| G12 | Player chooses. | Confirm after reminder: a READY model can react without OVERWATCH. |
-| G13 | Model volumes block LoS. Volume always beats sculpt. | Do models give cover? Do friendly models block your own shots? |
-| G14 | | Pick a volume table. |
-| G16 | | Per critical die or once per attack. |
-| G19 | Stubs for now; a keyword rework later. | Separate workstream. |
+| ID | Decision |
+|---|---|
+| D1 | Melee range is 1", or X" with REACH (X). Defined in §6.3 and used everywhere. First Aid is within 1". |
+| D2 | §0 decides who goes first. §0.2 no longer says "Player A activates first". |
+| D3 | A winning DODGE moves first, then the attack resolves against the new position. Move up to 1" per success. |
+| D4 | Only STEALTH models can have SHROUD. |
+| D5 | SHROUD gives +1 ARM against BLAST and stacks with cover. |
+| D6 | Condition tokens stack; the conditions table's Removed by column sets their duration. |
+| D7 | Scatter: 1" per failed die (2" for SCATTER TWICE), all in one random direction. No failures = direct hit. |
+| D8 | SMOKE is now SMOKE (X); X is the persistence TN. Old name kept as an alias. Smoke Grenades and Spore Cloud have no X yet. |
+| D9 | The power names its attribute. CHANNEL (X) says which powers a model can use. Sustaining needs no roll. |
+| D10 | COMMAND has the Command and Movement tags. No armor penalty. New §12.1 example. |
+| D11 | Any model, HORDE models included, can react to a STRIKE with a STRIKE or a DODGE for free (no token, no AP, no penalty). Arc rules still apply. |
+| D12 | "The Horde" = the enemy side; "HORDE model" = the keyword. The OVERWATCH and reaction limits are for HORDE models. "Never DOWNED" is kept for every enemy model, as the app does. |
+| D13 | AURA (X): friendly models within 8" gain trait X, unless the aura lists another range. |
+| G1 | A test passes with 1 success unless the rule asks for more. |
+| G2 | Unused OVERWATCH tokens are removed at the start of the model's next activation. The game board does it too. |
+| G3 | PvE: no free tokens; the side with activations left takes them one after another. The PvP rule keeps free tokens. The board hint follows PvE. |
+| G4, G5 | ADVANTAGE and DISADVANTAGE cancel one for one. Removal order: failed dice, singles, criticals (reversed for DISADVANTAGE). |
+| G6 | Contesting a power is free; if the target wins, the power fails. |
+| G7 | BRUTAL (X): if at least 1 hit gets through ARM, add X wounds. Applied after ARM in §6.1. |
+| G8 | First Aid needs no test. HEALING (X) on a DOWNED model: 1 wound per success, minimum 1. (Medical Gauntlet: Medic only.) |
+| G9 | 1d5 = 1d10 halved, rounded up. The only exception to rounding down. |
+| G10 | No ranged attack at a target within 1" of a model friendly to the attacker. |
+| G11 | Contest wording approved: "wins the contest", tie-breakers, "a DODGE succeeds". |
+| G12 | A model with an OVERWATCH token must spend it before its READY token. |
+| G13 | Models block LoS by volume, friendly and enemy alike, but never give cover. Volume beats sculpt. |
+| G14 | Own volume heights for GW base sizes (§4.0): 25mm 30mm, 28.5mm 40mm, 32mm 45mm, 40mm 50mm, 50mm 60mm; larger and oval: agree before the game. Starting values, marked as a playtest note. |
+| G15 | Threat value = Threat Cost; ties: the players choose. |
+| G16 | HEADSHOT: each critical scores 4 hits instead of 2. Every critical counts. |
+| G17 | CONSUME triggers on CASUALTY. |
+| G18 | WILL +(X): "(usually INTERACT actions)" removed. |
+| G19 | Keyword definitions: left blank for a later keyword rework. |
+| G20 | `{{sec:slug}}` prints a section's current number as a link. All 50 references in the rulebook now use it. |
