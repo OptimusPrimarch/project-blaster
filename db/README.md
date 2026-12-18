@@ -24,6 +24,7 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `42_rulebook_edit_pass.sql` | **Generated** by `tools/gen_book_patch.py` from `docs/rulebook-pass/`: the wording pass to `docs/rules-writing-standard.md`. Changes a section or term only if its text still matches the snapshot, so app edits are kept. | Yes |
 | `43_rulebook_decisions.sql` | **Generated** the same way from `docs/rulebook-pass/decisions/`: the rules decisions D1–D13 and G1–G20 (renames SMOKE to SMOKE (X) first). | Yes |
 | `44_smoke_persistence.sql` | Smoke thins out: the SMOKE (X) persistence TN drops by 1 each round; Smoke Grenades and Spore Cloud are SMOKE 7. Exact-sentence replaces, safe to re-run. | Yes |
+| `45_shroud_melee_range.sql` | SHROUD is regained only out of every enemy's melee range, not just out of base contact. Exact-sentence replaces, safe to re-run. | Yes |
 
 ## Run it in APEX (first time)
 
