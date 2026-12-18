@@ -1,0 +1,126 @@
+- **ADVANCE** [ACTION/NONE]: Action (1 AP). Move up to SPEED in inches. Difficult terrain and climbing cost double. The model can't move through other models or impassable terrain unless it is a FLYER.
+- **BRACE** [ACTION/NONE]: Action (1 AP). Until it moves, this model may attack with HEAVY weapons even without STRONG.
+- **CHANNEL** [ACTION/NONE]: Action (1 AP). Manifest a power this model can channel: roll against the attribute named by its CHANNEL (X) trait. The power takes effect if the successes reach its STRAIN.
+- **DODGE** [ACTION/NONE]: Action (1 AP), also a reaction. Make a BODY test and move up to 1" per success. As a reaction, if the dodger scores more successes, it moves before the attack resolves and may escape it; otherwise the attack resolves first and the model moves afterwards if it survives.
+- **INTERACT** [ACTION/NONE]: Action (1 AP). Covers First Aid, hacking, operating objectives and picking things up. The model must be within 1" of its target, not within 1" of an enemy (unless that enemy is the target), and able to take movement actions.
+- **OVERWATCH** [ACTION/NONE]: Action (1 AP). Place OVERWATCH tokens by this model: two for a Knight, one for any other model. Each token can be spent to make one reaction (SHOOT, STRIKE or DODGE) outside the normal activation order. A model may hold several tokens.
+- **REPOSITION** [ACTION/NONE]: Action (1 AP). Change stance to standing or PRONE, then move up to half SPEED.
+- **SHOOT** [ACTION/NONE]: Action (1 AP). A ranged attack against a visible target in range and in the front arc. It can also be made as a reaction.
+- **STRIKE** [ACTION/NONE]: Action (1 AP). A melee attack against an enemy within 1". It can also be made as a reaction.
+- **ADVANTAGE (X)** [CONCEPT/NUMBER]: Roll X extra dice along with the standard 4, then remove X dice, choosing the worst unsuccessful results. Count successes from the rest.
+- **AP** [CONCEPT/NONE]: Action points. A model spends AP on actions during its activation; unused AP is lost when it ends. Most models have 2 AP; Knights and elite enemies have 3. A model that reacts before activating loses 1 AP from that activation.
+- **DISADVANTAGE (X)** [CONCEPT/NUMBER]: Roll X extra dice along with the standard 4, then remove X dice, choosing the best successful results. Count successes from the rest.
+- **STRAIN (X)** [CONCEPT/NUMBER]: This power needs X or more successes on its Channel roll to take effect. A typical channeler averages about 3 successes, so STRAIN 1-2 is easy, 3 is a fair gamble, and 4-5 is hard. A Channel roll with 0 successes is a Perilous Act: the power fails, and the channeler takes 1 wound (bypassing ARM) and gains a STUNNED token.
+- **SUSTAIN** [CONCEPT/NONE]: This power can be maintained after it is manifested: spend 1 AP each activation to keep it active (no roll needed). It ends at once if the AP is not spent or the channeler is DOWNED.
+- **TN** [CONCEPT/NONE]: Target number. Roll 4d10: each die under the TN is one success, and a die equal to the TN is a critical hit worth two. Checks, tests and saves all mean the same thing: a roll against a TN.
+- **BLIND** [CONDITION/NONE] aka BLINDED: Cannot make ranged attacks.
+- **BURNED** [CONDITION/NONE]: On activation, make a BODY test. Fail: 1 wound per BURNED token (bypasses ARM). Pass: no wounds. Remove one token after the test either way.
+- **DOWNED** [CONDITION/NONE]: Cannot activate, react, or be affected by conditions. May be targeted: any damage makes it a casualty.
+- **HACKED** [CONDITION/NONE]: Must pass a MIND test or become BLIND and PINNED. Only affects models with the HACKABLE keyword.
+- **HUNKERED** [CONDITION/NONE]: Dug in behind its armor (HUNKER, taken in place of REPOSITION). It moves at half SPEED and its height does not change, but it treats its ARM as 1 higher.
+- **INSPIRED** [CONDITION/NONE]: ADVANTAGE 1 on WILL tests and WILL contests made to resist effects (fear, suppression, psychic powers). Does not apply to Channel rolls.
+- **JAMMED** [CONDITION/NONE]: Must pass a MIND test or become BLIND and STUNNED. Only affects models with the HACKABLE keyword.
+- **PINNED** [CONDITION/NONE] aka PIN: Cannot take Movement actions (including INTERACT). May still take Attack and Channel actions.
+- **PRONE** [CONDITION/NONE]: Lying flat. For line of sight, this model's volume is only as tall as its base, so low terrain can hide it. It can't Advance or Dodge: it moves with REPOSITION, which can also stand it up.
+- **SHROUD** [CONDITION/NONE]: Concealed: this model can't be chosen as the target of a ranged attack, and can't be reacted to unless its own action breaks SHROUD. It gains +1 ARM against BLAST. Firing a non-SILENT weapon breaks SHROUD, and TARGETED removes it. Only models with STEALTH can gain SHROUD: they deploy with it and regain it by ending an action in cover, not in base contact with an enemy. A camo marker may stand in for the model while it is hidden.
+- **STUNNED** [CONDITION/NONE]: Can take Movement actions. Cannot take Attack or Channel actions next activation.
+- **TARGETED** [CONDITION/NONE]: All incoming attacks gain ADVANTAGE 1. This model loses SHROUD and cannot gain it.
+- **ALL** [KEYWORD/NONE]: Every model counts as having this keyword (used by ANTI-ALL).
+- **APEX** [KEYWORD/NONE]: None
+- **ARMOR** [KEYWORD/NONE]: None
+- **ARTILLERY** [KEYWORD/NONE]: None
+- **BEAST** [KEYWORD/NONE]: None
+- **BREACHER** [KEYWORD/NONE]: Wears Breacher armor.
+- **COMMAND** [KEYWORD/NONE]: None
+- **DEVOURER** [KEYWORD/NONE]: None
+- **DIGGER** [KEYWORD/NONE]: None
+- **FLOATER** [KEYWORD/NONE]: None
+- **GRUNT** [KEYWORD/NONE]: None
+- **GUARDIAN** [KEYWORD/NONE]: None
+- **HACKABLE** [KEYWORD/NONE]: Can be HACKED or JAMMED. High-end equipment may grant this keyword as a tradeoff.
+- **HORDE** [KEYWORD/NONE]: None
+- **HYBRID** [KEYWORD/NONE]: None
+- **INFANTRY** [KEYWORD/NONE]: None
+- **INORGANIC** [KEYWORD/NONE]: A machine or construct (used by HEALING (X)).
+- **KNIGHT** [KEYWORD/NONE]: A Voidwatch knight (a player model).
+- **LEAPER** [KEYWORD/NONE]: None
+- **MINELAYER** [KEYWORD/NONE]: None
+- **MONSTER** [KEYWORD/NONE]: None
+- **ORGANIC** [KEYWORD/NONE]: A living target (used by HEALING (X)).
+- **PSIONIC** [KEYWORD/NONE]: None
+- **RECON** [KEYWORD/NONE]: Wears Recon armor.
+- **REINFORCED** [KEYWORD/NONE]: Wears Reinforced armor.
+- **SWARM** [KEYWORD/NONE]: None
+- **TACTICAL** [KEYWORD/NONE]: Wears Tactical armor.
+- **TITAN** [KEYWORD/NONE]: None
+- **VOIDWATCH** [KEYWORD/NONE]: The player faction.
+- **WARRIOR** [KEYWORD/NONE]: None
+- **CUSTOM AMMO** [MUNITION_TYPE/NONE]: Once per round, this model's ranged attacks gain one of the following: ACCURATE 2, BURN 2, or PEN 1
+- **GRENADE** [MUNITION_TYPE/NONE]: Munition type. A weapon with MUNITIONS (GRENADE) may fire any GRENADE profile.
+- **MINE** [MUNITION_TYPE/NONE]: A mine stays on the table where it is placed or lands. It detonates when an enemy model moves, or is moved, within its template: a small teardrop, TEMPLATE (S), with the narrow end at the mine, pointing the way the placing player chooses. Resolve the mine's profile against every model under the template, then remove the mine. A weapon with MUNITIONS (MINE) may fire any MINE profile, and VENOM MINE profiles are mines too.
+- **MISSILE** [MUNITION_TYPE/NONE]: Munition type. A weapon with MUNITIONS (MISSILE) may fire any MISSILE profile.
+- **VENOM MINE** [MUNITION_TYPE/NONE]: Munition type (Swarm). Every VENOM MINE profile is also a MINE. A weapon with MUNITIONS (VENOM MINE) may fire any VENOM MINE profile.
+- **ABLATIVE (X)** [TRAIT/NUMBER]: Once per round, the wielder can reduce incoming damage by X before reducing for ARM.
+- **ACCURATE (X)** [TRAIT/NUMBER]: Attacks with this weapon gain ADVANTAGE X.
+- **AGGRESSIVE** [TRAIT/NONE]: When this model activates, it may immediately move up to 1/2 its SPEED
+- **AMBUSH** [TRAIT/NONE]: While this model has STEALTH, its attacks gain ADVANTAGE 2.
+- **ANTI-(X)** [TRAIT/TERM_REF] aka ANTI-INF, ANTI-X: When attacking targets with the X keyword, roll with 6 dice instead of 4.
+- **AURA (X)** [TRAIT/TRAIT_REF]: Allies add X to all appropriate actions taken while within 8" of this model. Only one aura may be active at a time.
+- **BLAST (X)** [TRAIT/NUMBER] aka ENGULF (X): Affected models immediately suffer X hits.
+- **BODY +(X)** [TRAIT/NUMBER]: Treat this model's BODY as X higher for BODY checks (also called tests or saves), such as throwing a LOBBED profile or resisting BURNED.
+- **BRUTAL (X)** [TRAIT/NUMBER]: Add X to the total damage dealt if ARM is 0 after applying successful hits.
+- **BURN (X)** [TRAIT/NUMBER] aka BURNING (X): If at least one success is rolled, target gains X Burn markers.
+- **BURROW** [TRAIT/NONE]: This model can't reposition. Instead, it can burrow. When it burrows, remove it from the board. It cannot emerge in the same round it burrows in. When it emerges, place a point of impact token and scatter it using the model's BODY as the TN. Place the model at the new point, pushing other models the minimum distance possible to fit, when needed.
+- **CHANNEL (X)** [TRAIT/ATTRIBUTE_REF]: This model can manifest powers. Use its X attribute as the TN for channel and sustain actions.
+- **CLEAVE (X)** [TRAIT/DISTANCE]: Melee attacks made with this weapon may also affect visible enemies within X" of the original target.
+- **COMBO** [TRAIT/NONE]: Up to two weapons with COMBO count as a single weapon for loadout requirements, and COMBO weapons ignore CUMBERSOME. A model may attack with each of its COMBO weapons in the same activation, but never both in the same action: the second of those attacks is made with DISADVANTAGE 1.
+- **CONSUME** [TRAIT/NONE]: When this model slays an enemy, it regains 1d5 lost wounds.
+- **CUMBERSOME** [TRAIT/NONE]: Occupies one hand at all times, but still requires two hands to attack with.
+- **DAMPENER** [TRAIT/NONE]: This model ignores Perilous Acts: a Channel roll with 0 successes simply fails. Once per round, when an enemy within 12" channels a power, this model may contest it with a WILL test; if it wins, the power fails.
+- **DEADLY** [TRAIT/NONE]: This model attacks with both melee weapon profiles when it does a STRIKE.
+- **DEPLOYABLE** [TRAIT/NONE]: As an INTERACT action, this weapon is deployed to the battlefield in base contact with the original wielder.
+- **DETECT (X)** [TRAIT/DISTANCE]: As a 1AP action, all enemies within X" gain TARGETED.
+- **DODGE (X)** [TRAIT/NUMBER]: Dodge actions gain X ADVANTAGE dice.
+- **FLYER** [TRAIT/NONE] aka FLY: This model ignores all other models and terrain while it moves.
+- **FRENZY** [TRAIT/NONE]: This model's attacks have ADVANTAGE 1 while it's at less than its maximum wounds.
+- **GUIDED** [TRAIT/NONE]: Attacks with this weapon against a TARGETED model ignore all DISADVANTAGE and need no line of sight.
+- **HEADSHOT** [TRAIT/NONE]: When this weapon critically hits, it gains 4 extra hits instead of 1.
+- **HEALING (X)** [TRAIT/TERM_REF]: The wielder can make INTERACT tests using MIND to remove wounds off of X type of targets. 1 wound is restored per success.
+- **HEAVY** [TRAIT/NONE]: Unless the bearer has STRONG, it must take the BRACE action before attacking with this weapon.
+- **HUNKER** [TRAIT/NONE]: This model can't reposition. Instead, it can hunker. It moves at half speed. Its height does not change while hunkered, but it treats its ARM as 1 higher.
+- **IMBUED** [TRAIT/NONE]: As a 1AP action, the wielder may imbue this weapon with channeled weapon, giving it one of these: BRUTAL 1, BURN 1, or PEN +1
+- **IMMUNITY (X)** [TRAIT/TERM_REF] aka IMMUNE (X): This model ignores X effects and discards X markers upon receipt (if applicable).
+- **INDIRECT** [TRAIT/NONE]: No LoS is needed to the target, but attacks without it are made at DISADVANTAGE 2
+- **INDOMITABLE** [TRAIT/NONE]: This model cannot be moved unwillingly.
+- **INSPIRING (X)** [TRAIT/DISTANCE]: Allied models within X" of this one are INSPIRED.
+- **INTERACT ADVANTAGE (X)** [TRAIT/NUMBER]: This model performs INTERACT actions with ADVANTAGE X.
+- **INTERACT DISADVANTAGE (X)** [TRAIT/NUMBER]: This model performs INTERACT actions with DISADVANTAGE X.
+- **LOBBED** [TRAIT/NONE]: This profile is thrown. Use the thrower's BODY as the TN instead of SIG, or instead of the X in SCATTER (X). Fired from a MUNITIONS (X) weapon, it is launched instead: it loses LOBBED and gains SCATTER 6.
+- **MIND +(X)** [TRAIT/NUMBER]: Treat this model's MIND as X higher for tests made using this item (usually INTERACT actions).
+- **MUNITIONS (X)** [TRAIT/TERM_REF]: This weapon chooses a profile from the X list each time it fires. A LOBBED profile fired this way is launched, not thrown: it loses LOBBED and gains SCATTER 6.
+- **PARRY** [TRAIT/NONE]: Melee attacks against the bearer of this weapon have DISADVANTAGE 1.
+- **PEN (X)** [TRAIT/NUMBER]: Reduce the target's ARM by X before applying any hits.
+- **PINNING (X)** [TRAIT/NUMBER] aka STAGGER: If at least one hit is scored, the target gains X PINNED tokens, even if no wounds are dealt.
+- **RANGE (X)** [TRAIT/DISTANCE]: Only models within the listed range are eligible targets for this weapon.
+- **REACH (X)** [TRAIT/DISTANCE]: Enemies up to X" away count as in base contact with this model for melee attacks.
+- **REGENERATE** [TRAIT/NONE]: At the end of each round, this model regains 1d5-1 lost wounds.
+- **SCATTER (X)** [TRAIT/NUMBER]: Place a Point of Impact marker where the model is targeting. Roll 4 dice against TN X. For each failure, the Point of Impact scatters 1" with the direction determined at random (use a d10 as the pointer or a scatter template if you have one).
+- **SCATTER TWICE (X)** [TRAIT/NUMBER]: Place a Point of Impact marker where the model is targeting. Roll 4 dice against TN X. For each failure, the Point of Impact scatters 2" with the direction determined at random (use a d10 as the pointer or a scatter template if you have one).
+- **SHADOW** [TRAIT/NONE]: When this model loses STEALTH, it may immediately move up to 3" to the nearest piece of cover.
+- **SHIELD** [TRAIT/NONE]: This model's ARM is considered 1 higher when defending against attacks to its front facing.
+- **SILENT** [TRAIT/NONE]: Firing this weapon does not break SHROUD, and its attacks cannot trigger reactions (including OVERWATCH).
+- **SKYSTRIKE** [TRAIT/NONE]: As a 1 AP action, this model may be removed from the table and deployed in any legal location within twice its SPEED. Except for this model, resolve the following effect at its new location: BLAST 3, STUN, TEMPLATE (B)
+- **SMOKE** [TRAIT/NONE]: No line of sight can be drawn into, out of, or through smoke. Strikes made from within the smoke are made with DISADVANTAGE 2.
+- **STEALTH** [TRAIT/NONE]: This model deploys with stealth, and can regain stealth once its lost.
+- **STRONG** [TRAIT/NONE]: This model ignores the HEAVY weapon trait.
+- **STUN (X)** [TRAIT/NUMBER]: If at least one success is rolled, target gains X Stun markers.
+- **SWEEP (X)** [TRAIT/DISTANCE]: Ranged attacks made with this weapon may also affect visible enemies within X" of the declared target.
+- **TEMPLATE (B)** [TRAIT/NONE]: This weapon uses a Blast Template to determine its targets.
+- **TEMPLATE (L)** [TRAIT/NONE]: This weapon uses a Large Teardrop Template to determine its targets.
+- **TEMPLATE (S)** [TRAIT/NONE]: This weapon uses a Small Teardrop Template to determine its targets.
+- **TRUESIGHT** [TRAIT/NONE]: This model ignores STEALTH and SMOKE when determining eligible targets for its attacks.
+- **VANISH** [TRAIT/NONE]: Once per activation this model may ignore other models and terrain pieces while moving.
+- **VOLATILE** [TRAIT/NONE]: Immediately after attacking with this weapon, roll a MND test; each failure deals 1 wound to the wielder, which cannot be avoided in any way.
+- **WALLCRAWLER** [TRAIT/NONE]: This model may move along vertical surfaces as if they were normal ground. If it would end its activation on a wall, it simply drops straight down.
+- **WATCHER** [TRAIT/NONE] aka WATCHFUL: This model may OVERWATCH. Knights with this trait gain ADVANTAGE 2 on their overwatch attacks.
+- **WILL +(X)** [TRAIT/NUMBER]: Treat this model's WILL as X higher for tests made using this item (usually INTERACT actions).

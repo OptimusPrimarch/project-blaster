@@ -151,7 +151,7 @@ wwv_flow_imp_page.create_page_plug(
 '<tbody id="vw-dice-rows"></tbody>',
 '</table>',
 '<p class="vw-hint">Standard roll: 4d10. A die under the TN is 1 success; a die equal to the TN is a critical, 2 successes.',
-'Advantage rolls extra dice and drops the worst; disadvantage drops the best. Each success left after ARM is 1 wound.</p>',
+'Advantage rolls extra dice and drops the worst; disadvantage drops the best. Each success left after ARM is 1 wound (melee and ranged alike).</p>',
 '</div>'))
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'expand_shortcuts', 'N',
