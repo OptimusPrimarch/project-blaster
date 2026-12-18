@@ -85,3 +85,21 @@ Each item is a place where two texts disagree, or where a rule is missing. Nothi
 
 - **STRAIN is easier than the table said.** The old odds counted a die equal to the TN as 1 success, not 2. With criticals, STRAIN 3 succeeds 58% of the time (was shown as 48%), and STRAIN 4 succeeds 29% (was 13%). If the old numbers were the design target, raise STRAIN by 1 on some powers.
 - **Item and unit rules text** (`vw_item.rules_text` etc.) was not part of this pass. It probably has the same drift (Stealth, Burn markers). That would be a second pass with the same tool.
+
+## Answers (2026-12-18)
+
+**Accepted as recommended:** D1–D10, D12, D13; G1, G2 (A: unused OVERWATCH tokens are removed at the start of the model's next activation), G4–G7, G9, G10, G15, G17, G18, G20. Heads-up on STRAIN odds: intended.
+
+**Open, with follow-up questions in chat:**
+
+| ID | Answer so far | Still to settle |
+|---|---|---|
+| D11 | A struck model can always react, even when not READY and without an OVERWATCH token. | What it costs and its limits. |
+| G3 | The uneven-count rule is fine for PvP, but not practical for PvE. | What PvE does instead. The rules engine may later support several play modes. |
+| G8 | A medic-only version must be better than First Aid. HEALING (X) on the Medical Gauntlet (Medic only) already exists. | How HEALING works on a DOWNED model. |
+| G11 | Yes: define a dodge win more clearly. | Approve the draft wording. |
+| G12 | Player chooses. | Confirm after reminder: a READY model can react without OVERWATCH. |
+| G13 | Model volumes block LoS. Volume always beats sculpt. | Do models give cover? Do friendly models block your own shots? |
+| G14 | | Pick a volume table. |
+| G16 | | Per critical die or once per attack. |
+| G19 | Stubs for now; a keyword rework later. | Separate workstream. |
