@@ -110,6 +110,7 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 | 2026-12-17 | WATCHER / WATCHFUL | WATCHER is the trait's name; WATCHFUL stays as an alias (popup and search still find it). Rulebook §13.1 now says WATCHER. The game board enforces it: a Horde unit without WATCHER gets no Overwatch button and the action is refused. |
 | 2026-12-17 | Rules writing standard | `docs/rules-writing-standard.md`, adapted from ASD-STE100: one word one meaning, dictionary terms in UPPERCASE, short sentences, fixed terms (test, hit, friendly, SHROUD, SUSTAIN). First full pass in `docs/rulebook-pass/` (wording only, applied 2026-12-17; rules questions D1-D13 and G1-G20 are open). |
 | 2026-12-18 | Rules decisions D1–D13, G1–G20 | Melee range 1"; free reaction to any STRIKE; SHROUD for STEALTH models only; stacking condition tokens; scatter by failed dice; SMOKE (X); OVERWATCH tokens expire at the model's next activation (the board enforces it); PvE has no free tokens for uneven activations; own volume heights. Details: `docs/rulebook-pass/README.md`; applied in `db/43_rulebook_decisions.sql`. |
+| 2026-12-18 | Smoke persistence | SMOKE (X): X is the starting persistence TN and drops by 1 each round the smoke stays. Smoke Grenades and Spore Cloud are SMOKE 7. Applied in `db/44_smoke_persistence.sql`. |
 
 ## Brainstorm queue (open)
 1. Combi-weapons / weapon composition (A13)

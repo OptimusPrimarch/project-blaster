@@ -99,7 +99,7 @@ Sources: `decisions/book-*.md`, `decisions/terms-*.md`, `decisions/pre.sql`.
 | D5 | SHROUD gives +1 ARM against BLAST and stacks with cover. |
 | D6 | Condition tokens stack; the conditions table's Removed by column sets their duration. |
 | D7 | Scatter: 1" per failed die (2" for SCATTER TWICE), all in one random direction. No failures = direct hit. |
-| D8 | SMOKE is now SMOKE (X); X is the persistence TN. Old name kept as an alias. Smoke Grenades and Spore Cloud have no X yet. |
+| D8 | SMOKE is now SMOKE (X); X is the persistence TN. Old name kept as an alias. X is the starting TN and drops by 1 each round the smoke stays; Smoke Grenades and Spore Cloud are SMOKE 7 (`db/44_smoke_persistence.sql`). |
 | D9 | The power names its attribute. CHANNEL (X) says which powers a model can use. Sustaining needs no roll. |
 | D10 | COMMAND has the Command and Movement tags. No armor penalty. New §12.1 example. |
 | D11 | Any model, HORDE models included, can react to a STRIKE with a STRIKE or a DODGE for free (no token, no AP, no penalty). Arc rules still apply. |
