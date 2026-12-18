@@ -177,6 +177,16 @@ exception when others then
   rollback;
   htp.prn('{"error":' || apex_json.stringify(regexp_replace(sqlerrm, '^ORA-[0-9]+: ')) || '}');
 end;""", point='ON_DEMAND', error_text=False)
+    # Game-level taps (who goes first, smoke): vwGame sends x01 = smoke id, x02 = action, x03 = value.
+    p.process('GACT', 15, """
+begin
+  vw_game_api.game_act(:P81_GAME_ID, apex_application.g_x02,
+                       to_number(apex_application.g_x03), to_number(apex_application.g_x01));
+  vw_game_api.print_board_json(:P81_GAME_ID, null);
+exception when others then
+  rollback;
+  htp.prn('{"error":' || apex_json.stringify(regexp_replace(sqlerrm, '^ORA-[0-9]+: ')) || '}');
+end;""", point='ON_DEMAND', error_text=False)
     p.process('BOARD', 20, 'vw_game_api.print_board_json(:P81_GAME_ID, to_number(apex_application.g_x01));',
               point='ON_DEMAND', error_text=False)
     out.append(p)
