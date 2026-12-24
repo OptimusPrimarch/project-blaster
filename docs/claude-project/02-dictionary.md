@@ -51,7 +51,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Every rules ter
 | PINNED | Cannot take Movement actions (including INTERACT). May still take Attack and Channel actions. | PIN (legacy) |
 | PRONE | Lying flat. For LoS, this model's volume is only as tall as its base, so low terrain can hide it. It cannot ADVANCE or DODGE. It moves with REPOSITION, which can also make it stand up. |  |
 | SHROUD | Concealed: this model cannot be the target of a ranged attack, and enemies cannot react to it unless its own action breaks SHROUD. It gains +1 ARM against BLAST. Firing a non-SILENT weapon breaks SHROUD, and TARGETED removes it. Only models with STEALTH can gain SHROUD: they deploy with it, and regain it by ending an action in cover and not in an enemy's melee range. A camo marker may stand in for the model while it is hidden. |  |
-| STUNNED | Can take Movement actions. Cannot take Attack or Channel actions next activation. |  |
+| STUNNED | Can take Movement actions. Cannot take Attack or Channel actions during its activation. |  |
 | TARGETED | All incoming attacks gain ADVANTAGE 1. This model loses SHROUD and cannot gain it. |  |
 
 ## Keywords
