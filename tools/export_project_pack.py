@@ -113,7 +113,7 @@ def dictionary():
     out = [header('Voidwatch dictionary', 'Every rules term (UPPERCASE in the rulebook) with its definition. '
                   'Aliases are other spellings that mean the same term; LEGACY aliases are old names.')]
     for ttype in sorted({t['term_type'] for t in terms}):
-        out.append(f'## {ttype.title()}s\n')
+        out.append(f"## {ttype.replace('_', ' ').title()}s\n")
         out.append(table(['Term', 'Definition', 'Also written'],
                          [(t['code'], t['definition'], t['aliases']) for t in terms if t['term_type'] == ttype]))
         out.append('')

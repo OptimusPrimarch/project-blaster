@@ -23,10 +23,19 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Every rules ter
 |---|---|---|
 | ADVANTAGE (X) | Roll X extra dice along with the standard 4, then remove X dice: failed dice first, then single successes, then criticals. Count successes from the rest. ADVANTAGE and DISADVANTAGE on the same roll cancel one for one. |  |
 | AP | Action points. A model spends AP on actions during its activation; unused AP is lost when it ends. Most models have 2 AP; Knights and elite enemies have 3. A model that reacts before activating loses 1 AP from that activation. |  |
+| ARM | Combat stat: damage reduction. Subtract the target's ARM from the hits before you apply wounds. Grunts have ARM 0-1, elites 2, armored troops 3. (Section 1.1, 6) |  |
+| BODY | Attribute (BOD): physical toughness. The TN for tests to resist BURNED damage and harsh environments, and for feats of strength. Also the scatter TN for LOBBED weapons. (Section 1.2) | BOD (abbrev) |
+| CASUALTY | A model removed from play. A DOWNED model becomes a CASUALTY when it takes any damage, or at the end of the round if it is still DOWNED. An enemy model at 0 wounds becomes a CASUALTY at once: enemy models are never DOWNED. (Section 6.5, 13.1) |  |
 | DISADVANTAGE (X) | Roll X extra dice along with the standard 4, then remove X dice: criticals first, then single successes, then failed dice. Count successes from the rest. ADVANTAGE and DISADVANTAGE on the same roll cancel one for one. |  |
+| MIND | Attribute (MND): mental and electronic skill. The TN for tests to resist hacking, jamming and sensor disruption (TARGETED, HACKED, JAMMED), and for awareness tests. The channeling TN for hacking, tech abilities and studied arcane powers. (Section 1.2) | MND (abbrev) |
+| READY | Token: the model has not activated this round. Every model gets one at the start of each round. Remove it when the model activates or reacts. (Section 0) |  |
+| SIGNATURE | Combat stat (SIG): the TN for attacks against this model. It is the only stat where lower is better: a model with SIG 3 is far harder to hit than a model with SIG 7. (Section 1.1) | SIG (abbrev) |
+| SPEED | Combat stat (SPD): the maximum distance in inches that the model can move in one Movement action. (Section 1.1) | SPD (abbrev) |
+| SPENT | Token: the model reacted before it activated, without an OVERWATCH token. It loses 1 AP in its activation this round. (Section 7.2) |  |
 | STRAIN (X) | This power needs X or more successes on its Channel roll to take effect. A typical channeler averages about 3 successes, so STRAIN 1-2 is easy, 3 is a fair gamble, and 4-5 is hard. A Channel roll with 0 successes is a Perilous Act: the power fails, and the channeler takes 1 wound (bypassing ARM) and gains a STUNNED token. |  |
 | SUSTAIN | This power can be maintained after it is manifested: spend 1 AP each activation to keep it active (no roll needed). It ends at once if the AP is not spent or the channeler is DOWNED. |  |
 | TN | Target number. Roll 4d10: each die under the TN is 1 success, and a die equal to the TN is a critical worth 2. Check and save mean the same as test: a roll against a TN. A test passes with 1 success unless the rule asks for more. |  |
+| WILL | Attribute (WIL): mental strength. The TN for tests to resist fear, suppression and morale effects. The channeling TN for psychic powers, divine litanies and force-of-will abilities. (Section 1.2) | WIL (abbrev) |
 
 ## Conditions
 
@@ -50,37 +59,37 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Every rules ter
 | Term | Definition | Also written |
 |---|---|---|
 | ALL | Every model counts as having this keyword (used by ANTI-ALL). |  |
-| APEX |  |  |
-| ARMOR |  |  |
-| ARTILLERY |  |  |
-| BEAST |  |  |
+| APEX | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
+| ARMOR | Unit keyword: heavily armored models. No rules of its own. Weapons with ANTI-ARMOR roll 6 dice instead of 4 against it (ANTI-(X)). |  |
+| ARTILLERY | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
+| BEAST | Unit keyword: animal-like creatures. No rules of its own. Weapons with ANTI-BEAST roll 6 dice instead of 4 against it (ANTI-(X)). |  |
 | BREACHER | Wears Breacher armor. |  |
-| COMMAND |  |  |
-| DEVOURER |  |  |
-| DIGGER |  |  |
-| FLOATER |  |  |
-| GRUNT |  |  |
-| GUARDIAN |  |  |
+| COMMAND | Two uses, to be split later. (1) The COMMAND action (1 AP; Command and Movement tags): change which aura is active, or issue orders (Section 3.2, 12). (2) A unit keyword for leader units; as a keyword it has no rules of its own yet. |  |
+| DEVOURER | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
+| DIGGER | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
+| FLOATER | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
+| GRUNT | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
+| GUARDIAN | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
 | HACKABLE | Can be HACKED or JAMMED. High-end equipment may grant this keyword as a tradeoff. |  |
-| HORDE |  |  |
-| HYBRID |  |  |
-| INFANTRY |  |  |
+| HORDE | Enemy keyword for rank-and-file units. A HORDE model cannot take the OVERWATCH action unless it has WATCHER. It reacts only against a STRIKE (free) or by spending an OVERWATCH token. Like every enemy model, it is never DOWNED: at 0 wounds it is a CASUALTY. (Section 13.1) |  |
+| HYBRID | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
+| INFANTRY | Unit keyword: models on foot. No rules of its own. Weapons with ANTI-INFANTRY roll 6 dice instead of 4 against it (ANTI-(X)). |  |
 | INORGANIC | A machine or construct (used by HEALING (X)). |  |
 | KNIGHT | A Voidwatch knight (a player model). |  |
-| LEAPER |  |  |
-| MINELAYER |  |  |
-| MONSTER |  |  |
+| LEAPER | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
+| MINELAYER | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
+| MONSTER | Unit keyword: large creatures. No rules of its own. Weapons with ANTI-MONSTER roll 6 dice instead of 4 against it (ANTI-(X)). |  |
 | ORGANIC | A living target (used by HEALING (X)). |  |
-| PSIONIC |  |  |
+| PSIONIC | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
 | RECON | Wears Recon armor. |  |
 | REINFORCED | Wears Reinforced armor. |  |
-| SWARM |  |  |
+| SWARM | Faction keyword of the Unrelenting Swarm. SWARM units with the same profile activate together as one group, and resolve their actions at the same time. (Section 13.2) |  |
 | TACTICAL | Wears Tactical armor. |  |
-| TITAN |  |  |
+| TITAN | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
 | VOIDWATCH | The player faction. |  |
-| WARRIOR |  |  |
+| WARRIOR | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
 
-## Munition_Types
+## Munition Types
 
 | Term | Definition | Also written |
 |---|---|---|

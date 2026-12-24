@@ -140,7 +140,7 @@ Each model has a profile. The profile lists the model's stats.
 |---|---|
 | SPEED (SPD) | The maximum distance in inches that the model can move in one Movement action. |
 | SIGNATURE (SIG) | The target number (TN) for attacks against this model. A lower SIG makes the model harder to hit: a model with SIG 3 is far harder to hit than a model with SIG 7. |
-| ARMOR (ARM) | Damage reduction. Subtract ARM from the hits before you apply wounds. Grunts have ARM 0–1, elites have 2, and armored troops have 3. |
+| ARM (armor) | Damage reduction. Subtract ARM from the hits before you apply wounds. Grunts have ARM 0–1, elites have 2, and armored troops have 3. |
 | WOUNDS (W) | The number of wounds the model can take. At 0 wounds, the model is DOWNED (Section 6.5). Most infantry have 1–2, elites have 3–5, and heavily armored elites can have more. |
 | ACTION POINTS (AP) | The AP that the model can spend on actions in each activation (Section 3.1). Most models have 2. Knights and elite enemies have 3. |
 
