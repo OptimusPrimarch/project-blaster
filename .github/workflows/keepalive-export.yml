@@ -36,7 +36,18 @@ jobs:
       VW_SQL_USER: ${{ secrets.VW_SQL_USER }}
       VW_SQL_PASSWORD: ${{ secrets.VW_SQL_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+
+      - name: Check the secrets are set
+        run: |
+          missing=""
+          [ -n "$VW_SQL_URL" ] || missing="$missing VW_SQL_URL"
+          [ -n "$VW_SQL_USER" ] || missing="$missing VW_SQL_USER"
+          [ -n "$VW_SQL_PASSWORD" ] || missing="$missing VW_SQL_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Repository secrets not set:$missing. Add them in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
 
       - name: Wake the database (run a query)
         run: python3 -I tools/run_sql.py -e "select count(*) terms from vw_term"
@@ -61,7 +72,9 @@ jobs:
         run: |
           {
             echo "### The keep-alive job failed"
-            echo "Most likely the database is stopped (7 days without activity) or a secret is wrong."
+            echo "If the step 'Check the secrets are set' failed: add the three secrets listed at the top of"
+            echo "this workflow in Settings > Secrets and variables > Actions, then use Run workflow."
+            echo "Otherwise the database is most likely stopped (7 days without activity) or a secret is wrong."
             echo "1. OCI console > Autonomous Database > voidwatchgame > More actions > Start."
             echo "2. Wait about 5 minutes, then Actions > this workflow > Run workflow."
           } >> "$GITHUB_STEP_SUMMARY"

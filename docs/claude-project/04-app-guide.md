@@ -1,0 +1,43 @@
+# Voidwatch TacNET: app guide
+
+How the companion app works, for explaining it at the table. App: https://optimusprimarch.github.io/project-blaster/ (sign in with Google; a new account can play at once).
+
+## Menu
+
+| Page | What it is for |
+|---|---|
+| Home | Start here: links to everything below. |
+| Rulebook | The rules, one chapter at a time, with search. Tap an UPPERCASE term to see its definition. Tables become cards on phones. Admins see **Edit** beside each heading; a changed section shows an **Updated** badge for 30 days. |
+| Rules Dictionary | Every term and its definition. |
+| Armory, Classes and Armor, Powers, Threats | The catalog: weapons and items, knight classes and armor, Channel powers, enemy units. |
+| My Squads | Build squads. Each knight has a class, armor, weapons, equipment, an ability and an Order. The builder blocks illegal picks. A squad has a share code. |
+| Print | Tarot-style cards, lists and a rules sheet for a squad, a game, a spawn or an enemy faction. |
+| Games | Your games in progress. Start one, or join a friend's game with its share code or link. |
+| Spawn | Random enemy groups for a Threat Cost budget (knights × 4). From a game, it fills only the room left and adds the groups to the board. |
+| Dice Calculator | Exact odds for 4d10 against a TN, with ADVANTAGE or DISADVANTAGE, against ARM. |
+| Playtest Log | Every ended game: rounds, knights lost, Threat Cost spawned, enemies slain, result, notes. |
+
+## Running a game on the board
+
+1. **Games → New game**: give it a title and pick the enemy faction. Share the code or the link so other players can join.
+2. **Add squad**: each player brings a squad. **Spawn**: generate the Horde and add it.
+3. The **turn tracker** (orange box at the top) runs the round:
+   - **Smoke persistence** (start of a round): for each smoke template, tap **Roll d10**, or roll at the table and tap **Stays** or **Gone**. Smoke that stays has its TN drop by 1.
+   - **Goes first**: Knights by default. Tap **Swap** before the first activation. After that the sides alternate.
+   - **Next**: whose activation it is. For the Horde it names the group with the highest Threat Cost (on a tie, it lists each tied group) with an **Activate** button.
+   - When one side has no activations left, the other side takes its remaining activations one after another.
+4. On a model card:
+   - **Activate** starts its activation: 3 AP for a knight, 2 for most enemies, 1 less if it reacted first. If another model is still activating, that model is finished first.
+   - The activating model lists its **activation tests**: BURNED (BODY test), TARGETED, HACKED, JAMMED (MIND tests), each with its TN. Tap **Roll 4d10**, or roll at the table and tap **Passed** or **Failed**. A failed test applies its effect. The card also shows the rules of the model's other conditions.
+   - **Done** ends the activation. PINNED, STUNNED and BLIND each lose 1 token.
+   - **React**: spends an OVERWATCH token if the model has one; otherwise READY becomes SPENT. A HORDE model needs a token. A reaction against a STRIKE is free and needs no tap.
+   - **Overwatch +N** takes the OVERWATCH action: 2 tokens for a knight, 3 with Order of the Vigilant, 1 for other models, none for a HORDE model without WATCHER. Unused tokens are removed when the model next activates.
+   - **Wounds − / +**. A knight at 0 wounds is DOWNED. Damage while DOWNED makes it a casualty. Healing a DOWNED knight is First Aid: it comes back with 1 wound. Enemy groups lose a model each time the front model runs out of wounds; **Kill** removes the front model at once.
+   - **Conditions**: add or remove condition tokens (they stack). **Profile**: the model's full card.
+   - **↺** sets a model back to Ready, to fix a mistake.
+5. **Undo** appears for 8 seconds after each tap (only for the player who tapped, and only if nobody has changed the board since).
+6. When every model is done, the tracker shows the **end-of-round checklist** and **Start round N+1**. DOWNED knights who were not stabilized become casualties when the next round starts.
+7. **Place smoke** (in the tracker) adds a smoke template with SMOKE X (default 7).
+8. **End game** (host only): record the result and playtest notes. They go to the Playtest Log.
+
+Every phone in the game sees changes within 4 seconds. Any player in the game can change any model.
