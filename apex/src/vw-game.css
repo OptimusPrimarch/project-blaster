@@ -54,6 +54,11 @@ span.vw-act { display: inline-block; padding: 8px 10px; border-radius: 6px; }
 #vw-undo .vw-undo-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #vw-undo .vw-b { border-color: #ff6a13; color: #ff6a13; font-weight: 700; }
 #vw-undo .vw-undo-time { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #ff6a13; }
+/* Shown while this phone is signed out or offline. */
+#vw-offline { position: fixed; left: 0; right: 0; top: 0; z-index: 1000; display: none; align-items: center; justify-content: center;
+  flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; background: #b3261e; color: #fff; font-weight: 600; }
+#vw-offline.is-open { display: flex; }
+#vw-offline .vw-b { border-color: #fff; color: #fff; }
 @keyframes vw-undo-count { from { width: 100%; } to { width: 0; } }
 /* Activation flow: the model activating now, its tests, and the turn and round tracker. */
 .vw-act-active { background: #ff6a13; border-color: #ff6a13; color: #000; }

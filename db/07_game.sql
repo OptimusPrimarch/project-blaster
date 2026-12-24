@@ -2,7 +2,8 @@
 -- Run after 06_squad.sql. Safe to re-run: the column adds skip what is already there.
 --
 -- A game is joined with its share code. Each row of VW_GAME_MODEL is one knight, or one
--- enemy group (models = how many of that profile are still standing). Every change bumps
+-- enemy group (models = how many of that profile are still standing). CONTROLLER = 'HORDE' marks an enemy; do not
+-- use KNIGHT_ID or UNIT_ID for the side, because they become null when the knight or unit is deleted. Every change bumps
 -- VW_GAME.ROW_VERSION (audit trigger), which the board polls to know when to redraw.
 set define off
 
@@ -154,7 +155,9 @@ create or replace package vw_game_api as
   procedure join_game (p_game_id in number);
   procedure add_squad (p_game_id in number, p_squad_id in number);
   procedure add_spawn (p_game_id in number, p_result in varchar2);
-  procedure new_round (p_game_id in number);
+  -- p_from_round: the round the player saw when they asked. If the game has moved on, nothing changes (two players
+  -- confirming at once must not skip a round). Null skips the check.
+  procedure new_round (p_game_id in number, p_from_round in number default null);
   procedure end_game (p_game_id in number, p_result in varchar2, p_notes in varchar2);
   procedure delete_game (p_game_id in number);
 
@@ -236,6 +239,15 @@ create or replace package body vw_game_api as
     insert into vw_game_event (game_id, round_no, game_model_id, event_type, detail)
     values (p_game_id, l_round, p_model_id, p_type, substr(p_detail, 1, 4000));
   end log_event;
+
+  -- Call first in every change, before reading the board: changes to one game run one after another. Without it,
+  -- two taps at once could take their undo snapshots from the same board, and an undo would erase the other tap.
+  procedure lock_game (p_game_id number) is
+    l_id number;
+  begin
+    select game_id into l_id from vw_game where game_id = p_game_id for update;
+  exception when no_data_found then null;  -- the caller reports a missing game
+  end lock_game;
 
   -- Any change: bump the game's row_version (audit trigger) so every open board redraws.
   procedure touch (p_game_id number) is
@@ -462,7 +474,7 @@ create or replace package body vw_game_api as
     l number;
   begin
     select count(*) into l from vw_game_model
-     where game_id = p_game_id and knight_id is not null and state <> 'CASUALTY';
+     where game_id = p_game_id and controller <> 'HORDE' and state <> 'CASUALTY';
     return l;
   end knights_in_play;
 
@@ -479,7 +491,7 @@ create or replace package body vw_game_api as
     l varchar2(4000);
   begin
     select listagg(distinct unit_id, ',') into l from vw_game_model
-     where game_id = p_game_id and unit_id is not null and state <> 'CASUALTY';
+     where game_id = p_game_id and controller = 'HORDE' and unit_id is not null and state <> 'CASUALTY';
     return l;
   end units_in_play;
 
@@ -551,10 +563,11 @@ create or replace package body vw_game_api as
     l_seq   number;
     l_n     number := 0;
   begin
+    lock_game(p_game_id);
     join_game(p_game_id);
     select * into l_squad from vw_squad where squad_id = p_squad_id;
     if l_squad.owner <> me then fail('You can only bring your own squads. Copy a shared squad to your squads first.'); end if;
-    select nvl(max(seq), 0) into l_seq from vw_game_model where game_id = p_game_id and knight_id is not null;
+    select nvl(max(seq), 0) into l_seq from vw_game_model where game_id = p_game_id and controller <> 'HORDE';
     for k in (select * from vw_knight_v where squad_id = p_squad_id order by seq, knight_id) loop
       l_seq := l_seq + 10;
       l_n := l_n + 1;
@@ -572,9 +585,10 @@ create or replace package body vw_game_api as
     l_detail varchar2(4000);
     l_seq    number;
   begin
+    lock_game(p_game_id);
     assert_player(p_game_id);
     if p_result is null then fail('Generate a spawn first.'); end if;
-    select nvl(max(seq), 0) into l_seq from vw_game_model where game_id = p_game_id and unit_id is not null;
+    select nvl(max(seq), 0) into l_seq from vw_game_model where game_id = p_game_id and controller = 'HORDE';
     for r in (select u.unit_id, u.name, u.wnd, u.ap, u.threat_cost, to_number(regexp_substr(s.column_value, '[^:]+$')) qty
                 from table(apex_string.split(p_result, ',')) s
                 join vw_unit u on u.unit_id = to_number(regexp_substr(s.column_value, '^[^:]+'))
@@ -589,11 +603,15 @@ create or replace package body vw_game_api as
     log_event(p_game_id, 'SPAWN', 'Spawned ' || l_spent || ' Threat Cost: ' || l_detail || '.');
   end add_spawn;
 
-  procedure new_round (p_game_id in number) is
+  procedure new_round (p_game_id in number, p_from_round in number default null) is
     l_round number;
   begin
+    lock_game(p_game_id);
     assert_player(p_game_id);
     select round_no into l_round from vw_game where game_id = p_game_id;
+    if p_from_round <> l_round then
+      fail('Another player already started round ' || l_round || '.');
+    end if;
     snapshot(p_game_id, 'Started round ' || (l_round + 1));
     -- Rulebook 6.5: Downed models that were not stabilized become Casualties at the end of the round.
     for m in (select game_model_id, label from vw_game_model where game_id = p_game_id and state = 'DOWNED') loop
@@ -638,10 +656,11 @@ create or replace package body vw_game_api as
   function overwatch_gain (p_model_id in number) return number is
     l_knight number;
     l_unit   number;
+    l_side   vw_game_model.controller%type;
     l_n      number;
   begin
-    select knight_id, unit_id into l_knight, l_unit from vw_game_model where game_model_id = p_model_id;
-    if l_knight is null then
+    select knight_id, unit_id, controller into l_knight, l_unit, l_side from vw_game_model where game_model_id = p_model_id;
+    if l_side = 'HORDE' then
       -- Rulebook 13.1: HORDE models cannot take OVERWATCH unless they have WATCHER (old name WATCHFUL).
       if is_horde_unit(l_unit) then
         select count(*) into l_n from vw_unit_trait ut join vw_term w on w.term_id = ut.term_id
@@ -725,6 +744,14 @@ create or replace package body vw_game_api as
     if m.knight_id is not null then
       select max(case p_attr when 'BODY' then bod when 'MIND' then mnd when 'WILL' then wil end)
         into l from vw_knight_v where knight_id = m.knight_id;
+      -- BODY +(X) counts for every BODY test. MIND +(X) and WILL +(X) count only for tests made with their item.
+      if p_attr = 'BODY' then
+        select l + nvl(sum(it.num_value), 0) into l
+          from vw_knight_item ki
+          join vw_item_trait it on it.item_id = ki.item_id and it.parent_id is null
+          join vw_term t on t.term_id = it.term_id and t.code = 'BODY +(X)'
+         where ki.knight_id = m.knight_id;
+      end if;
     else
       select max(case p_attr when 'BODY' then bod when 'MIND' then mnd when 'WILL' then wil end)
         into l from vw_unit where unit_id = m.unit_id;
@@ -759,6 +786,8 @@ create or replace package body vw_game_api as
       end if;
     end expire_overwatch;
   begin
+    select game_id into l_n from vw_game_model where game_model_id = p_model_id;
+    lock_game(l_n);
     select * into m from vw_game_model where game_model_id = p_model_id for update;
     select round_no into l_round from vw_game where game_id = m.game_id;
     assert_player(m.game_id);
@@ -778,7 +807,7 @@ create or replace package body vw_game_api as
       when 'REMOVE' then 'Removed '
       else p_action || ' ' end || m.label);
 
-    if p_action = 'WOUND' and m.knight_id is not null then
+    if p_action = 'WOUND' and m.controller <> 'HORDE' then
       -- Knights: 0 wounds = DOWNED; damage while Downed = CASUALTY; healing a Downed knight is First Aid.
       if l_delta < 0 then
         if m.state = 'ACTIVE' then
@@ -828,7 +857,7 @@ create or replace package body vw_game_api as
         end if;
       end if;
 
-    elsif p_action = 'MODELS' and m.unit_id is not null then
+    elsif p_action = 'MODELS' and m.controller = 'HORDE' then
       if l_delta < 0 and m.state <> 'CASUALTY' then
         m.models := m.models - 1;
         if m.models = 0 then m.state := 'CASUALTY'; m.wounds := 0; end if;
@@ -839,7 +868,7 @@ create or replace package body vw_game_api as
         m.models := m.models + 1;
       end if;
 
-    elsif p_action = 'KILL' and m.unit_id is not null then
+    elsif p_action = 'KILL' and m.controller = 'HORDE' then
       -- One tap kills the front model, however many wounds it had left; the next one steps up.
       if m.state <> 'CASUALTY' then
         m.models := m.models - 1;
@@ -864,7 +893,7 @@ create or replace package body vw_game_api as
       m.act_ap := greatest(l_ap - case when m.activation = 'SPENT' then 1 else 0 end, 0);
       m.activation := 'ACTIVE';
       m.prompts_done := null;
-      update vw_game set last_side = case when m.knight_id is not null then 'KNIGHTS' else 'HORDE' end
+      update vw_game set last_side = case when m.controller <> 'HORDE' then 'KNIGHTS' else 'HORDE' end
        where game_id = m.game_id;
       log_event(m.game_id, 'ACTIVATE', m.label || ' activates (' || m.act_ap || ' AP).', p_model_id);
 
@@ -892,7 +921,7 @@ create or replace package body vw_game_api as
         -- Done without an Activate tap: the activation happened at the table.
         finish_others(m.game_id, p_model_id);
         expire_overwatch;
-        update vw_game set last_side = case when m.knight_id is not null then 'KNIGHTS' else 'HORDE' end
+        update vw_game set last_side = case when m.controller <> 'HORDE' then 'KNIGHTS' else 'HORDE' end
          where game_id = m.game_id;
       end if;
       m.activation := 'DONE';
@@ -928,6 +957,9 @@ create or replace package body vw_game_api as
       end;
       if p_value = 2 then
         l_tn := attr_value(m, l_test);
+        if l_tn is null then
+          fail(m.label || ' has no ' || l_test || ' value here (deleted from its squad?). Roll at the table, then tap Passed or Failed.');
+        end if;
         roll_test(4, l_tn, l_n, l_rolls);
         l_pass := l_n >= 1;
         l_msg := m.label || ': ' || l_test || ' test for ' || l_code || ', rolled ' || l_rolls || ' vs TN ' || l_tn || ': '
@@ -940,7 +972,7 @@ create or replace package body vw_game_api as
       if not l_pass and l_fail = 'WOUNDS' then
         -- 1 wound per token, ignores ARM.
         l_msg := l_msg || ': ' || l_tok || case when l_tok = 1 then ' wound' else ' wounds' end || ' (ignores ARM)';
-        if m.knight_id is not null then
+        if m.controller <> 'HORDE' then
           m.wounds := greatest(m.wounds - l_tok, 0);
           if m.wounds = 0 then
             m.state := 'DOWNED';
@@ -1240,7 +1272,7 @@ create or replace package body vw_game_api as
                where gc.game_model_id = m.game_model_id order by cd.sort_order) loop
       l_chips := l_chips || vw_fmt.chip(c.code, c.code || case when c.tokens > 1 then ' x' || c.tokens end) || ' ';
     end loop;
-    if m.knight_id is not null then
+    if m.controller <> 'HORDE' then
       l_tag := vw_fmt.esc(m.squad_name) || ' &middot; ' || vw_fmt.esc(display_name(m.controller));
     else
       l_tag := 'Threat Cost ' || l_cost || case when m.models_max > 1 then ' &middot; group of ' || m.models_max end;
@@ -1258,7 +1290,7 @@ create or replace package body vw_game_api as
       || case when m.models_max > 1 and m.state <> 'CASUALTY' then ' <span class="vw-qty">&times;' || m.models || '</span>' end
       || '</h3><span class="vw-sub">' || l_tag || '</span>'
       || case m.state when 'DOWNED' then '<span class="vw-flag">Downed</span>'
-                      when 'CASUALTY' then '<span class="vw-flag">' || case when m.knight_id is not null then 'Casualty' else 'Slain' end || '</span>' end
+                      when 'CASUALTY' then '<span class="vw-flag">' || case when m.controller <> 'HORDE' then 'Casualty' else 'Slain' end || '</span>' end
       || '</header>';
 
     -- Wounds (and models, for groups)
@@ -1266,7 +1298,7 @@ create or replace package body vw_game_api as
       || case when p_edit then btn('WOUND', -1, '&minus;', 'Take a wound', p_class => 'vw-neg') end
       || '<b class="vw-num">' || m.wounds || '/' || m.wounds_max || '</b>'
       || case when p_edit then btn('WOUND', 1, '+', 'Heal a wound') end || '</span>'
-      || case when p_edit and m.unit_id is not null and m.state <> 'CASUALTY'
+      || case when p_edit and m.controller = 'HORDE' and m.state <> 'CASUALTY'
               then btn('KILL', null, 'Kill', 'Kill one ' || vw_fmt.esc(m.label) || ' (any wounds left)', p_class => 'vw-kill') end);
     if m.models_max > 1 then
       l := l || ('<span class="vw-ctr"><span class="vw-lbl">Models</span>'
@@ -1420,14 +1452,14 @@ create or replace package body vw_game_api as
         -- Highest Threat Cost first; on a tie the players choose.
         select max(u.threat_cost) into l_top
           from vw_game_model gm join vw_unit u on u.unit_id = gm.unit_id
-         where gm.game_id = g.game_id and gm.knight_id is null and gm.state = 'ACTIVE' and gm.activation in ('READY', 'SPENT');
+         where gm.game_id = g.game_id and gm.controller = 'HORDE' and gm.state = 'ACTIVE' and gm.activation in ('READY', 'SPENT');
         select count(*) into l_n
           from vw_game_model gm join vw_unit u on u.unit_id = gm.unit_id
-         where gm.game_id = g.game_id and gm.knight_id is null and gm.state = 'ACTIVE' and gm.activation in ('READY', 'SPENT')
+         where gm.game_id = g.game_id and gm.controller = 'HORDE' and gm.state = 'ACTIVE' and gm.activation in ('READY', 'SPENT')
            and u.threat_cost = l_top;
         l := l || (case when l_n > 1 then ': tie at Threat Cost ' || l_top || ', the players choose.' else ':' end || '</span>');
         for h in (select gm.game_model_id, gm.label from vw_game_model gm join vw_unit u on u.unit_id = gm.unit_id
-                   where gm.game_id = g.game_id and gm.knight_id is null and gm.state = 'ACTIVE'
+                   where gm.game_id = g.game_id and gm.controller = 'HORDE' and gm.state = 'ACTIVE'
                      and gm.activation in ('READY', 'SPENT') and u.threat_cost = l_top
                    order by gm.seq, gm.game_model_id) loop
           l := l || ('<b>' || vw_fmt.esc(h.label) || '</b>'
@@ -1480,12 +1512,12 @@ create or replace package body vw_game_api as
     -- Left to activate: READY or SPENT, and not Downed (a Downed model cannot activate).
     select count(case when activation in ('READY', 'SPENT') then 1 end), count(*)
       into l_k_left, l_k_all
-      from vw_game_model where game_id = p_game_id and knight_id is not null and state = 'ACTIVE';
+      from vw_game_model where game_id = p_game_id and controller <> 'HORDE' and state = 'ACTIVE';
     select count(case when activation in ('READY', 'SPENT') then 1 end), count(*)
       into l_h_left, l_h_all
-      from vw_game_model where game_id = p_game_id and knight_id is null and state = 'ACTIVE';
+      from vw_game_model where game_id = p_game_id and controller = 'HORDE' and state = 'ACTIVE';
 
-    l := '<div class="vw-gbar"><span class="vw-round">Round ' || g.round_no || '</span>'
+    l := '<div class="vw-gbar"><span class="vw-round" data-round="' || g.round_no || '">Round ' || g.round_no || '</span>'
       || '<span>Knights to activate <b>' || l_k_left || '</b>/' || l_k_all || '</span>'
       || '<span>Horde groups to activate <b>' || l_h_left || '</b>/' || l_h_all || '</span>'
       || '<span>' || vw_fmt.esc(l_fac) || ' on the table <b>' || threat_in_play(p_game_id) || '</b>/'
@@ -1497,19 +1529,19 @@ create or replace package body vw_game_api as
     end if;
 
     l := l || ('<h2 class="vw-h">Knights</h2><div class="vw-ggrid">');
-    for m in (select * from vw_game_model where game_id = p_game_id and knight_id is not null and state <> 'CASUALTY'
+    for m in (select * from vw_game_model where game_id = p_game_id and controller <> 'HORDE' and state <> 'CASUALTY'
                order by seq, game_model_id) loop
       l := l || model_card(m, l_edit);
     end loop;
     l := l || ('</div>');
-    select count(*) into l_cost from vw_game_model where game_id = p_game_id and knight_id is not null;
+    select count(*) into l_cost from vw_game_model where game_id = p_game_id and controller <> 'HORDE';
     if l_cost = 0 then
       l := l || ('<p class="vw-hint">No knights yet. Use <b>Add squad</b> to bring one of your squads.</p>');
     end if;
 
     l := l || ('<h2 class="vw-h">Horde <span class="vw-sub">activates from highest Threat Cost to lowest</span></h2><div class="vw-ggrid">');
     for m in (select gm.* from vw_game_model gm
-               where gm.game_id = p_game_id and gm.knight_id is null and gm.state <> 'CASUALTY'
+               where gm.game_id = p_game_id and gm.controller = 'HORDE' and gm.state <> 'CASUALTY'
                order by (select u.threat_cost from vw_unit u where u.unit_id = gm.unit_id) desc nulls last, gm.seq, gm.game_model_id) loop
       l := l || model_card(m, l_edit);
     end loop;
@@ -1520,7 +1552,7 @@ create or replace package body vw_game_api as
       l := l || ('<details class="vw-fallen"><summary>Casualties and slain (' || l_fallen || ')</summary><div class="vw-ggrid">');
       for m in (select gm.* from vw_game_model gm
                  where gm.game_id = p_game_id and gm.state = 'CASUALTY'
-                 order by case when gm.knight_id is not null then 0 else 1 end, gm.seq) loop
+                 order by case when gm.controller <> 'HORDE' then 0 else 1 end, gm.seq) loop
         l := l || model_card(m, l_edit);
       end loop;
       l := l || ('</div></details>');
@@ -1582,7 +1614,7 @@ create or replace package body vw_game_api as
     l_n number := 0;
   begin
     htp.p('<div class="vw-sgrid">');
-    for g in (select g.*, (select count(*) from vw_game_model m where m.game_id = g.game_id and m.knight_id is not null) knights,
+    for g in (select g.*, (select count(*) from vw_game_model m where m.game_id = g.game_id and m.controller <> 'HORDE') knights,
                      (select count(*) from vw_game_player p where p.game_id = g.game_id) players
                 from vw_game g
                where g.status <> 'ENDED'

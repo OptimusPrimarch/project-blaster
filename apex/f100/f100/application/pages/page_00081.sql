@@ -24,12 +24,17 @@ wwv_flow_imp_page.create_page(
 '   for a few seconds; it calls the UNDO process. New round runs the same way (ROUND process). Every 4 seconds the page asks the',
 '   BOARD process whether the game changed (another player tapped); if so it redraws.',
 '   Open panels (Conditions, Profile) are remembered per model so a redraw does not close them.',
+'   If a request fails, the bar at the top says why: signed out, or no connection. A tap the app refuses',
+'   (a rule, or a round already started) shows the app''s own message, and the board is fetched again.',
 '   No ampersand characters in this file: APEX would treat them as substitution strings. */',
 'var vwGame = (function () {',
 '  var open = {};',
 '  var busy = false;',
 '  var undoTimer = null;',
 '  var UNDO_SECONDS = 8;',
+'  var POLL_TIMEOUT = 15000;',
+'  var taps = 0;        /* taps sent so far: a poll answer older than the latest tap is thrown away */',
+'  var misses = 0;      /* polls in a row that did not reach the server */',
 '',
 '  function board() { return document.getElementById(''vw-board''); }',
 '',
@@ -59,7 +64,7 @@ wwv_flow_imp_page.create_page(
 '    if (data.gone) { location.reload(); return; }',
 '    if (data.error) {',
 '      apex.message.clearErrors();',
-'      apex.message.showErrors([{ type: ''error'', location: ''page'', message: data.error, unsafe: false }]);',
+'      apex.message.showErrors([{ type: ''error'', location: ''page'', message: data.error, unsafe: true }]);',
 '    }',
 '    if (b) {',
 '      if (typeof data.html === ''string'') {',
@@ -90,11 +95,7 @@ wwv_flow_imp_page.create_page(
 '      bar.querySelector(''button'').addEventListener(''click'', function () {',
 '        var id = bar.getAttribute(''data-id'');',
 '        hideUndo();',
-'        busy = true;',
-'        apex.server.process(''UNDO'', { x01: id }, { dataType: ''json'' })',
-'          .done(apply)',
-'          .fail(function () { apex.message.alert(''Could not reach the server. Check your connection and try again.''); })',
-'          .always(function () { busy = false; });',
+'        call(''UNDO'', { x01: id }, true);',
 '      });',
 '    }',
 '    bar.setAttribute(''data-id'', undo.id);',
@@ -108,33 +109,87 @@ wwv_flow_imp_page.create_page(
 '    undoTimer = setTimeout(hideUndo, UNDO_SECONDS * 1000);',
 '  }',
 '',
+'  /* A bar at the top of the screen while this phone is not in step with the game. */',
+'  function showStatus(text, signIn) {',
+'    var bar = document.getElementById(''vw-offline'');',
+'    if (!bar) {',
+'      bar = document.createElement(''div'');',
+'      bar.id = ''vw-offline'';',
+'      bar.setAttribute(''role'', ''alert'');',
+'      bar.innerHTML = ''<span></span><button type="button" class="vw-b">Sign in again</button>'';',
+'      document.body.appendChild(bar);',
+'      bar.querySelector(''button'').addEventListener(''click'', function () { location.reload(); });',
+'    }',
+'    if (bar.querySelector(''span'').textContent !== text) { bar.querySelector(''span'').textContent = text; }',
+'    bar.querySelector(''button'').style.display = signIn ? '''' : ''none'';',
+'    bar.classList.add(''is-open'');',
+'  }',
+'',
+'  function hideStatus() {',
+'    var bar = document.getElementById(''vw-offline'');',
+'    if (bar) { bar.classList.remove(''is-open''); }',
+'  }',
+'',
+'  /* APEX answers an expired session with its sign-in page and an error header. */',
+'  function signedOut(xhr) {',
+'    var code = xhr.getResponseHeader ? xhr.getResponseHeader(''APEX-Error-Code'') || '''' : '''';',
+'    var text = xhr.getResponseHeader ? xhr.getResponseHeader(''APEX-Error'') || '''' : '''';',
+'    return code.indexOf(''APEX.SESSION'') === 0 ? true : /session/i.test(text);',
+'  }',
+'',
+'  /* Every call to the server. APEX sends a reply with an "error" to this error handler, not to done().',
+'     Giving our own handler also stops APEX from showing its technical message. */',
+'  function call(process, data, isTap) {',
+'    var mine;',
+'    if (isTap) { taps += 1; }',
+'    mine = taps;',
+'    busy = true;',
+'    return apex.server.process(process, data, {',
+'      dataType: ''json'',',
+'      timeout: isTap ? 0 : POLL_TIMEOUT,',
+'      error: function (xhr, status, message) {',
+'        if (signedOut(xhr)) {',
+'          showStatus(''You are signed out, so this board no longer updates.'', true);',
+'        } else if (status === ''APEX'') {',
+'          misses = 0;',
+'          hideStatus();',
+'          apply({ error: message });',
+'          if (isTap) { setTimeout(poll, 0); }',
+'        } else if (isTap) {',
+'          showStatus(''No connection. Your last tap may not be saved: check the board when it is back.'', false);',
+'        } else {',
+'          misses += 1;',
+'          /* One missed poll is normal on a phone; two in a row means the board is out of date. */',
+'          if (misses > 1) { showStatus(''No connection. This board may be out of date.'', false); }',
+'        }',
+'      }',
+'    }).done(function (reply) {',
+'      misses = 0;',
+'      hideStatus();',
+'      if (mine === taps) { apply(reply); }',
+'    }).always(function () {',
+'      if (mine === taps) { busy = false; }',
+'    });',
+'  }',
+'',
 '  function newRound() {',
+'    var shown = board() ? board().querySelector(''[data-round]'') : null;',
+'    var from = shown ? shown.getAttribute(''data-round'') : '''';',
 '    apex.message.confirm(''Start the next round? Every model becomes Ready. Downed knights who were not ''',
 '      + ''stabilized become casualties (rulebook 6.5).'', function (ok) {',
 '      if (!ok) { return; }',
-'      busy = true;',
-'      apex.server.process(''ROUND'', {}, { dataType: ''json'' })',
-'        .done(apply)',
-'        .fail(function () { apex.message.alert(''Could not reach the server. Check your connection and try again.''); })',
-'        .always(function () { busy = false; });',
+'      call(''ROUND'', { x01: from }, true);',
 '    });',
 '  }',
 '',
 '  function poll() {',
 '    if (busy || document.hidden || !board()) { return; }',
-'    busy = true;',
-'    apex.server.process(''BOARD'', { x01: version() }, { dataType: ''json'' })',
-'      .done(apply)',
-'      .always(function () { busy = false; });',
+'    call(''BOARD'', { x01: version() }, false);',
 '  }',
 '',
 '  function send(btn, process, data) {',
-'    busy = true;',
 '    btn.disabled = true;',
-'    apex.server.process(process, data, { dataType: ''json'' })',
-'      .done(apply)',
-'      .fail(function () { apex.message.alert(''Could not reach the server. Check your connection and try again.''); })',
-'      .always(function () { busy = false; btn.disabled = false; });',
+'    call(process, data, true).always(function () { btn.disabled = false; });',
 '  }',
 '',
 '  /* A model tap. The model is the button''s own data-id (turn tracker), else its card''s. */',
@@ -298,6 +353,11 @@ wwv_flow_imp_page.create_page(
 '#vw-undo .vw-undo-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
 '#vw-undo .vw-b { border-color: #ff6a13; color: #ff6a13; font-weight: 700; }',
 '#vw-undo .vw-undo-time { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #ff6a13; }',
+'/* Shown while this phone is signed out or offline. */',
+'#vw-offline { position: fixed; left: 0; right: 0; top: 0; z-index: 1000; display: none; align-items: center; justify-content: center;',
+'  flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; background: #b3261e; color: #fff; font-weight: 600; }',
+'#vw-offline.is-open { display: flex; }',
+'#vw-offline .vw-b { border-color: #fff; color: #fff; }',
 '@keyframes vw-undo-count { from { width: 100%; } to { width: 0; } }',
 '/* Activation flow: the model activating now, its tests, and the turn and round tracker. */',
 '.vw-act-active { background: #ff6a13; border-color: #ff6a13; color: #000; }',
@@ -325,25 +385,9 @@ wwv_flow_imp_page.create_page(
 '  border-radius: 6px; background: transparent; color: inherit; font-size: 1rem; }'))
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
+,p_protection_level=>'N'
 ,p_help_text=>'The shared board. Everyone in the game sees the same models; tap to change wounds, activation, Overwatch tokens and conditions. The board updates by itself every few seconds.'
 ,p_page_component_map=>'17'
-);
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(71000000081002)
-,p_plug_name=>'&P81_TITLE.'
-,p_static_id=>'board'
-,p_region_template_options=>'#DEFAULT#'
-,p_escape_on_http_output=>'Y'
-,p_plug_template=>4075786578761660127
-,p_plug_display_sequence=>10
-,p_plug_item_display_point=>'ABOVE'
-,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'if :P81_GAME_ID is null then',
-'  htp.p(''<p>No game matches that code. It may have been deleted.</p>'');',
-'else',
-'  vw_game_api.print_board(:P81_GAME_ID);',
-'end if;'))
-,p_plug_source_type=>'NATIVE_PLSQL'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000081001)
@@ -353,6 +397,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_escape_on_http_output=>'Y'
 ,p_plug_template=>3374665444246510938
 ,p_plug_display_sequence=>5
+,p_plug_display_point=>'BODY'
 ,p_plug_item_display_point=>'ABOVE'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'if :P81_GAME_ID is not null then',
@@ -362,6 +407,108 @@ wwv_flow_imp_page.create_page_plug(
 '     || ''<button type="button" class="t-Button t-Button--small" onclick="vwCopyText(''''vw-game-link'''', this)">Copy link</button></div>'');',
 'end if;'))
 ,p_plug_source_type=>'NATIVE_PLSQL'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000081002)
+,p_plug_name=>'&P81_TITLE.'
+,p_static_id=>'board'
+,p_region_template_options=>'#DEFAULT#'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>4075786578761660127
+,p_plug_display_sequence=>10
+,p_plug_display_point=>'BODY'
+,p_plug_item_display_point=>'ABOVE'
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'if :P81_GAME_ID is null then',
+'  htp.p(''<p>No game matches that code. It may have been deleted.</p>'');',
+'else',
+'  vw_game_api.print_board(:P81_GAME_ID);',
+'end if;'))
+,p_plug_source_type=>'NATIVE_PLSQL'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000081003)
+,p_name=>'P81_CODE'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'N')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000081004)
+,p_name=>'P81_GAME_ID'
+,p_item_sequence=>20
+,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'S'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000081005)
+,p_name=>'P81_TITLE'
+,p_item_sequence=>30
+,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'S'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000081006)
+,p_name=>'P81_CAN_PLAY'
+,p_item_sequence=>40
+,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'S'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000081007)
+,p_name=>'P81_CAN_JOIN'
+,p_item_sequence=>50
+,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'S'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000081008)
+,p_name=>'P81_IS_HOST'
+,p_item_sequence=>60
+,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'S'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000081009)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
+,p_button_name=>'JOIN'
+,p_static_id=>'join'
+,p_show_as_disabled=>false
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'Join game'
+,p_button_position=>'NEXT'
+,p_icon_css_classes=>'fa-sign-in'
+,p_button_condition=>'P81_CAN_JOIN'
+,p_button_condition2=>'Y'
+,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(71000000081010)
@@ -375,12 +522,86 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_template_id=>4075790603270660137
 ,p_button_image_alt=>'Add squad'
 ,p_button_position=>'NEXT'
-,p_button_redirect_url=>'f?p=&APP_ID.:83:&APP_SESSION.::&DEBUG.:83:P83_GAME_ID:&P81_GAME_ID.'
+,p_icon_css_classes=>'fa-flag'
 ,p_button_execute_validations=>'N'
+,p_button_redirect_url=>'f?p=&APP_ID.:83:&APP_SESSION.::&DEBUG.:83:P83_GAME_ID:&P81_GAME_ID.'
 ,p_button_condition=>'P81_CAN_PLAY'
 ,p_button_condition2=>'Y'
 ,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
-,p_icon_css_classes=>'fa-flag'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000081011)
+,p_button_sequence=>30
+,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
+,p_button_name=>'SPAWN'
+,p_static_id=>'spawn'
+,p_show_as_disabled=>false
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'Spawn'
+,p_button_position=>'NEXT'
+,p_icon_css_classes=>'fa-random'
+,p_button_execute_validations=>'N'
+,p_button_redirect_url=>'f?p=&APP_ID.:85:&APP_SESSION.::&DEBUG.:85:P85_GAME_ID:&P81_GAME_ID.'
+,p_button_condition=>'P81_CAN_PLAY'
+,p_button_condition2=>'Y'
+,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000081012)
+,p_button_sequence=>40
+,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
+,p_button_name=>'NEW_ROUND'
+,p_static_id=>'new-round'
+,p_show_as_disabled=>false
+,p_button_action=>'REDIRECT_URL'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'New round'
+,p_button_position=>'NEXT'
+,p_icon_css_classes=>'fa-refresh'
+,p_button_execute_validations=>'N'
+,p_button_redirect_url=>'javascript:vwGame.newRound();'
+,p_button_condition=>'P81_CAN_PLAY'
+,p_button_condition2=>'Y'
+,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000081013)
+,p_button_sequence=>45
+,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
+,p_button_name=>'PRINT'
+,p_static_id=>'print'
+,p_show_as_disabled=>false
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'Print'
+,p_button_position=>'NEXT'
+,p_icon_css_classes=>'fa-print'
+,p_button_execute_validations=>'N'
+,p_button_redirect_url=>'f?p=&APP_ID.:75:&APP_SESSION.::&DEBUG.:75:P75_GAME:&P81_CODE.'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000081014)
+,p_button_sequence=>50
+,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
+,p_button_name=>'END_GAME'
+,p_static_id=>'end-game'
+,p_show_as_disabled=>false
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'End game'
+,p_button_position=>'NEXT'
+,p_icon_css_classes=>'fa-flag-checkered'
+,p_button_execute_validations=>'N'
+,p_button_redirect_url=>'f?p=&APP_ID.:84:&APP_SESSION.::&DEBUG.:84:P84_GAME_ID:&P81_GAME_ID.'
+,p_button_condition=>'P81_IS_HOST'
+,p_button_condition2=>'Y'
+,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(71000000081015)
@@ -401,43 +622,6 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
 );
 wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000081014)
-,p_button_sequence=>50
-,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
-,p_button_name=>'END_GAME'
-,p_static_id=>'end-game'
-,p_show_as_disabled=>false
-,p_button_action=>'REDIRECT_PAGE'
-,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
-,p_button_template_id=>4075790603270660137
-,p_button_image_alt=>'End game'
-,p_button_position=>'NEXT'
-,p_button_redirect_url=>'f?p=&APP_ID.:84:&APP_SESSION.::&DEBUG.:84:P84_GAME_ID:&P81_GAME_ID.'
-,p_button_execute_validations=>'N'
-,p_button_condition=>'P81_IS_HOST'
-,p_button_condition2=>'Y'
-,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
-,p_icon_css_classes=>'fa-flag-checkered'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000081009)
-,p_button_sequence=>10
-,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
-,p_button_name=>'JOIN'
-,p_static_id=>'join'
-,p_show_as_disabled=>false
-,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
-,p_button_template_id=>4075790603270660137
-,p_button_is_hot=>'Y'
-,p_button_image_alt=>'Join game'
-,p_button_position=>'NEXT'
-,p_button_condition=>'P81_CAN_JOIN'
-,p_button_condition2=>'Y'
-,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
-,p_icon_css_classes=>'fa-sign-in'
-);
-wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(71000000081016)
 ,p_button_sequence=>5
 ,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
@@ -449,230 +633,8 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_template_id=>4075790603270660137
 ,p_button_image_alt=>'Games'
 ,p_button_position=>'PREVIOUS'
+,p_button_execute_validations=>'N'
 ,p_button_redirect_url=>'f?p=&APP_ID.:80:&APP_SESSION.::&DEBUG.:::'
-,p_button_execute_validations=>'N'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000081012)
-,p_button_sequence=>40
-,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
-,p_button_name=>'NEW_ROUND'
-,p_static_id=>'new-round'
-,p_show_as_disabled=>false
-,p_button_action=>'REDIRECT_URL'
-,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
-,p_button_template_id=>4075790603270660137
-,p_button_is_hot=>'Y'
-,p_button_image_alt=>'New round'
-,p_button_position=>'NEXT'
-,p_button_redirect_url=>'javascript:vwGame.newRound();'
-,p_button_execute_validations=>'N'
-,p_button_condition=>'P81_CAN_PLAY'
-,p_button_condition2=>'Y'
-,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
-,p_icon_css_classes=>'fa-refresh'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000081013)
-,p_button_sequence=>45
-,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
-,p_button_name=>'PRINT'
-,p_static_id=>'print'
-,p_show_as_disabled=>false
-,p_button_action=>'REDIRECT_PAGE'
-,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
-,p_button_template_id=>4075790603270660137
-,p_button_image_alt=>'Print'
-,p_button_position=>'NEXT'
-,p_button_redirect_url=>'f?p=&APP_ID.:75:&APP_SESSION.::&DEBUG.:75:P75_GAME:&P81_CODE.'
-,p_button_execute_validations=>'N'
-,p_icon_css_classes=>'fa-print'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000081011)
-,p_button_sequence=>30
-,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
-,p_button_name=>'SPAWN'
-,p_static_id=>'spawn'
-,p_show_as_disabled=>false
-,p_button_action=>'REDIRECT_PAGE'
-,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
-,p_button_template_id=>4075790603270660137
-,p_button_image_alt=>'Spawn'
-,p_button_position=>'NEXT'
-,p_button_redirect_url=>'f?p=&APP_ID.:85:&APP_SESSION.::&DEBUG.:85:P85_GAME_ID:&P81_GAME_ID.'
-,p_button_execute_validations=>'N'
-,p_button_condition=>'P81_CAN_PLAY'
-,p_button_condition2=>'Y'
-,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
-,p_icon_css_classes=>'fa-random'
-);
-wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(71000000081020)
-,p_branch_action=>'f?p=&APP_ID.:80:&APP_SESSION.::&DEBUG.:::&success_msg=#SUCCESS_MSG#'
-,p_branch_point=>'AFTER_PROCESSING'
-,p_branch_type=>'REDIRECT_URL'
-,p_branch_when_button_id=>wwv_flow_imp.id(71000000081015)
-,p_branch_sequence=>10
-);
-wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(71000000081021)
-,p_branch_action=>'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.::P81_CODE:&P81_CODE.&success_msg=#SUCCESS_MSG#'
-,p_branch_point=>'AFTER_PROCESSING'
-,p_branch_type=>'REDIRECT_URL'
-,p_branch_sequence=>20
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000081007)
-,p_name=>'P81_CAN_JOIN'
-,p_item_sequence=>50
-,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
-,p_source_type=>'ALWAYS_NULL'
-,p_display_as=>'NATIVE_HIDDEN'
-,p_lov_display_extra=>'NO'
-,p_protection_level=>'S'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000081006)
-,p_name=>'P81_CAN_PLAY'
-,p_item_sequence=>40
-,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
-,p_source_type=>'ALWAYS_NULL'
-,p_display_as=>'NATIVE_HIDDEN'
-,p_lov_display_extra=>'NO'
-,p_protection_level=>'S'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000081003)
-,p_name=>'P81_CODE'
-,p_item_sequence=>10
-,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
-,p_source_type=>'ALWAYS_NULL'
-,p_display_as=>'NATIVE_HIDDEN'
-,p_lov_display_extra=>'NO'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'N')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000081004)
-,p_name=>'P81_GAME_ID'
-,p_item_sequence=>20
-,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
-,p_source_type=>'ALWAYS_NULL'
-,p_display_as=>'NATIVE_HIDDEN'
-,p_lov_display_extra=>'NO'
-,p_protection_level=>'S'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000081008)
-,p_name=>'P81_IS_HOST'
-,p_item_sequence=>60
-,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
-,p_source_type=>'ALWAYS_NULL'
-,p_display_as=>'NATIVE_HIDDEN'
-,p_lov_display_extra=>'NO'
-,p_protection_level=>'S'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000081005)
-,p_name=>'P81_TITLE'
-,p_item_sequence=>30
-,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
-,p_source_type=>'ALWAYS_NULL'
-,p_display_as=>'NATIVE_HIDDEN'
-,p_lov_display_extra=>'NO'
-,p_protection_level=>'S'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081022)
-,p_process_sequence=>10
-,p_process_point=>'ON_DEMAND'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'ACT'
-,p_static_id=>'act'
-,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'begin',
-'  vw_game_api.act(to_number(apex_application.g_x01), apex_application.g_x02,',
-'                  to_number(apex_application.g_x03), to_number(apex_application.g_x04));',
-'  vw_game_api.print_board_json(:P81_GAME_ID, null);',
-'exception when others then',
-'  rollback;',
-'  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
-'end;'))
-,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000081022
-);
-wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081026)
-,p_process_sequence=>20
-,p_process_point=>'ON_DEMAND'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'BOARD'
-,p_static_id=>'board'
-,p_process_sql_clob=>'vw_game_api.print_board_json(:P81_GAME_ID, to_number(apex_application.g_x01));'
-,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000081026
-);
-wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081019)
-,p_process_sequence=>30
-,p_process_point=>'AFTER_SUBMIT'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'Delete game'
-,p_static_id=>'delete-game'
-,p_process_sql_clob=>'vw_game_api.delete_game(:P81_GAME_ID);'
-,p_process_clob_language=>'PLSQL'
-,p_process_error_message=>'#SQLERRM_TEXT#'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>'DELETE_GAME'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
-,p_process_success_message=>'Game deleted.'
-,p_internal_uid=>71000000081019
-);
-wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081025)
-,p_process_sequence=>15
-,p_process_point=>'ON_DEMAND'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'GACT'
-,p_static_id=>'gact'
-,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'begin',
-'  vw_game_api.game_act(:P81_GAME_ID, apex_application.g_x02,',
-'                       to_number(apex_application.g_x03), to_number(apex_application.g_x01));',
-'  vw_game_api.print_board_json(:P81_GAME_ID, null);',
-'exception when others then',
-'  rollback;',
-'  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
-'end;'))
-,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000081025
-);
-wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081018)
-,p_process_sequence=>10
-,p_process_point=>'AFTER_SUBMIT'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'Join game'
-,p_static_id=>'join-game'
-,p_process_sql_clob=>'vw_game_api.join_game(:P81_GAME_ID);'
-,p_process_clob_language=>'PLSQL'
-,p_process_error_message=>'#SQLERRM_TEXT#'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>'JOIN'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
-,p_process_success_message=>'You joined the game.'
-,p_internal_uid=>71000000081018
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(71000000081017)
@@ -698,7 +660,76 @@ wwv_flow_imp_page.create_page_process(
 '  end if;',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_internal_uid=>71000000081017
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000081018)
+,p_process_sequence=>10
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Join game'
+,p_static_id=>'join-game'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'vw_game_api.join_game(:P81_GAME_ID);'))
+,p_process_clob_language=>'PLSQL'
+,p_process_error_message=>'#SQLERRM_TEXT#'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when=>'JOIN'
+,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_success_message=>'You joined the game.'
+,p_internal_uid=>71000000081018
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000081019)
+,p_process_sequence=>30
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Delete game'
+,p_static_id=>'delete-game'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'vw_game_api.delete_game(:P81_GAME_ID);'))
+,p_process_clob_language=>'PLSQL'
+,p_process_error_message=>'#SQLERRM_TEXT#'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when=>'DELETE_GAME'
+,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_success_message=>'Game deleted.'
+,p_internal_uid=>71000000081019
+);
+wwv_flow_imp_page.create_page_branch(
+ p_id=>wwv_flow_imp.id(71000000081020)
+,p_branch_action=>'f?p=&APP_ID.:80:&APP_SESSION.::&DEBUG.:::&success_msg=#SUCCESS_MSG#'
+,p_branch_point=>'AFTER_PROCESSING'
+,p_branch_type=>'REDIRECT_URL'
+,p_branch_when_button_id=>wwv_flow_imp.id(71000000081015)
+,p_branch_sequence=>10
+);
+wwv_flow_imp_page.create_page_branch(
+ p_id=>wwv_flow_imp.id(71000000081021)
+,p_branch_action=>'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.::P81_CODE:&P81_CODE.&success_msg=#SUCCESS_MSG#'
+,p_branch_point=>'AFTER_PROCESSING'
+,p_branch_type=>'REDIRECT_URL'
+,p_branch_sequence=>20
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000081022)
+,p_process_sequence=>10
+,p_process_point=>'ON_DEMAND'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'ACT'
+,p_static_id=>'act'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'begin',
+'  vw_game_api.act(to_number(apex_application.g_x01), apex_application.g_x02,',
+'                  to_number(apex_application.g_x03), to_number(apex_application.g_x04));',
+'  vw_game_api.print_board_json(:P81_GAME_ID, null);',
+'exception when others then',
+'  rollback;',
+'  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_internal_uid=>71000000081022
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(71000000081023)
@@ -709,7 +740,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_static_id=>'round'
 ,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'begin',
-'  vw_game_api.new_round(:P81_GAME_ID);',
+'  vw_game_api.new_round(:P81_GAME_ID, to_number(apex_application.g_x01));',
 '  vw_game_api.print_board_json(:P81_GAME_ID, null);',
 'exception when others then',
 '  rollback;',
@@ -735,6 +766,37 @@ wwv_flow_imp_page.create_page_process(
 'end;'))
 ,p_process_clob_language=>'PLSQL'
 ,p_internal_uid=>71000000081024
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000081025)
+,p_process_sequence=>15
+,p_process_point=>'ON_DEMAND'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'GACT'
+,p_static_id=>'gact'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'begin',
+'  vw_game_api.game_act(:P81_GAME_ID, apex_application.g_x02,',
+'                       to_number(apex_application.g_x03), to_number(apex_application.g_x01));',
+'  vw_game_api.print_board_json(:P81_GAME_ID, null);',
+'exception when others then',
+'  rollback;',
+'  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_internal_uid=>71000000081025
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000081026)
+,p_process_sequence=>20
+,p_process_point=>'ON_DEMAND'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'BOARD'
+,p_static_id=>'board'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'vw_game_api.print_board_json(:P81_GAME_ID, to_number(apex_application.g_x01));'))
+,p_process_clob_language=>'PLSQL'
+,p_internal_uid=>71000000081026
 );
 wwv_flow_imp.component_end;
 end;
