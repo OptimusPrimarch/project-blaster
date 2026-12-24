@@ -27,6 +27,7 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `45_shroud_melee_range.sql` | SHROUD is regained only out of every enemy's melee range, not just out of base contact. Exact-sentence replaces, safe to re-run. | Yes |
 | `46_playtest_prep.sql` | Dictionary gaps before the 2026-12-26 playtest: entries for ARM, SPEED, SIGNATURE, BODY, MIND, WILL, CASUALTY, READY, SPENT (+ SPD, SIG, BOD, MND, WIL), definitions for the 20 empty enemy keywords, and "ARM (armor)" in Section 1.1. No rule changes. Safe to re-run. | Yes |
 | `47_appendix_a.sql` | Appendix A text matches the catalog (decisions Q1, Q3): armor sets attributes, class adds 1, wounds = class + armor, 2 to 12 Knights. Exact-sentence replaces, safe to re-run. The armor table itself is drawn by `08_book.sql`. | Yes |
+| `48_stunned_wording.sql` | STUNNED applies during the model's activation, not "next activation" (dictionary and Section 10 table). Exact-sentence replace, safe to re-run. | Yes |
 
 ## Run it in APEX (first time)
 
