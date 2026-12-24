@@ -224,7 +224,7 @@ end if;""", when_requests='CREATE')
     p.select(f, 'P83_SQUAD_ID', 'Squad', MY_SQUADS_LOV, required=True, null_text='- Pick a squad -')
     p.cancel_button(b)
     p.button(b, 'ADD', 'Add to game', 20, hot=True)
-    p.process('Add squad', 10, 'vw_game_api.add_squad(:P83_GAME_ID, :P83_SQUAD_ID);', when_requests='ADD')
+    p.process('Add squad', 10, 'vw_game_api.add_squad(:P83_GAME_ID, :P83_SQUAD_ID);', when_requests='ADD', success='Squad added to the game.')
     p.close_dialog(20, 'ADD')
     out.append(p)
 
@@ -249,7 +249,8 @@ select d, r from (
 if vw_game_api.is_host(:P84_GAME_ID) = 'N' then
   raise_application_error(-20300, 'Only the host can end the game.');
 end if;""", point='BEFORE_HEADER')
-    p.process('End game', 10, 'vw_game_api.end_game(:P84_GAME_ID, :P84_RESULT, :P84_NOTES);', when_requests='SAVE')
+    p.process('End game', 10, 'vw_game_api.end_game(:P84_GAME_ID, :P84_RESULT, :P84_NOTES);', when_requests='SAVE',
+              success='Game ended. It is now in the Playtest Log.')
     p.close_dialog(20, 'SAVE')
     out.append(p)
 
@@ -359,7 +360,7 @@ select share_code into :P85_GAME_CODE from vw_game where game_id = :P85_GAME_ID;
     p = FormPage(87, 'Playtest Log', 'PLAYTESTS', title='Playtest Log',
                  help_text='Every ended game: who played, what was spawned, what fell, and the notes.')
     p.page()
-    p.ir('Playtest Log', """
+    p.smart_report('Playtest Log', """
 select g.game_id, g.title, to_char(g.started_at, 'YYYY-MM-DD') played,
        nvl((select pl.display_name from vw_player pl where pl.username = g.host), regexp_replace(g.host, '@.*$')) host,
        f.name faction, g.round_no rounds,
@@ -374,11 +375,14 @@ select g.game_id, g.title, to_char(g.started_at, 'YYYY-MM-DD') played,
   from vw_game g
   left join vw_faction f on f.faction_id = g.faction_id
  where g.status = 'ENDED'""",
-         [('GAME_ID', 'Id', 'hidden_num'), ('TITLE', 'Game', 'text'), ('PLAYED', 'Played', 'text'),
+         [('GAME_ID', 'Id', 'hidden'), ('TITLE', 'Game', 'text'), ('PLAYED', 'Played', 'text'),
           ('HOST', 'Host', 'text'), ('FACTION', 'Enemy', 'text'), ('ROUNDS', 'Rounds', 'num'),
           ('KNIGHTS', 'Knights', 'num'), ('KNIGHTS_LOST', 'Knights Lost', 'num'),
           ('THREAT_SPAWNED', 'Threat Spawned', 'num'), ('ENEMIES_SLAIN', 'Enemies Slain', 'num'),
-          ('RESULT', 'Result', 'text'), ('NOTES', 'Notes', 'text'), ('GAME_LINK', 'Board', 'html')],
+          ('RESULT', 'Result', 'text'), ('NOTES', 'Notes', 'long'), ('GAME_LINK', 'Board', 'html')],
+         search=['TITLE', 'HOST', 'NOTES'],
+         filters=[('RESULT', 'Result', 'text'), ('FACTION', 'Enemy', 'text'), ('HOST', 'Host', 'text')],
+         placeholder='Search games and notes', no_data='No games found.',
          sort=[('PLAYED', 'DESC')])
     out.append(p)
     return out

@@ -94,7 +94,8 @@ select name, contents, contents_blob
     print(f'exported app {app_id}: {len(written)} files -> {out_dir}')
 
 
-def import_(app_id, src_dir):
+def import_(app_id, src_dir, copy_alias=None):
+    """copy_alias: install as a separate test copy (new component ids, own alias) next to the original."""
     post(f"""declare
   e_exists exception; pragma exception_init(e_exists, -955);
 begin
@@ -127,6 +128,10 @@ commit""", 'application/sql')
               'binds': [{'index': 1, 'data_type': 'VARCHAR2', 'value': name},
                         {'index': 2, 'data_type': 'CLOB', 'value': text},
                         {'index': 3, 'data_type': 'CLOB', 'value': b64}]}, 'application/json')
+    copy_setup = '' if not copy_alias else (
+        f"  apex_application_install.generate_offset;\n"
+        f"  apex_application_install.set_application_alias('{copy_alias}');\n"
+        f"  apex_application_install.set_application_name('TEST COPY - Voidwatch TacNET');\n")
     post(f"""set serveroutput on
 declare
   l_files apex_t_export_files := apex_t_export_files();
@@ -142,7 +147,7 @@ begin
   apex_util.set_workspace('{WORKSPACE}');
   apex_application_install.set_workspace('{WORKSPACE}');
   apex_application_install.set_application_id({app_id});
-  apex_application_install.install(p_source => l_files, p_overwrite_existing => true);
+{copy_setup}  apex_application_install.install(p_source => l_files, p_overwrite_existing => true);
   commit;
 end;
 /""", 'application/sql')

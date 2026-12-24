@@ -139,6 +139,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'ADD'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_success_message=>'Squad added to the game.'
 ,p_internal_uid=>71000000083008
 );
 wwv_flow_imp_page.create_page_process(

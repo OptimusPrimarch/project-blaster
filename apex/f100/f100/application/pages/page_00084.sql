@@ -188,6 +188,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'SAVE'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_success_message=>'Game ended. It is now in the Playtest Log.'
 ,p_internal_uid=>71000000084010
 );
 wwv_flow_imp.component_end;

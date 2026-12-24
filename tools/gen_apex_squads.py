@@ -353,8 +353,8 @@ declare
 begin
   vw_squad_api.save_knight(l_id, :P72_SQUAD_ID, :P72_CALLSIGN, {ARGS});
   :P72_KNIGHT_ID := l_id;
-end;""", when_requests='SAVE')
-    p.process('Delete knight', 20, 'vw_squad_api.delete_knight(:P72_KNIGHT_ID);', when_requests='DELETE')
+end;""", when_requests='SAVE', success='Knight saved.')
+    p.process('Delete knight', 20, 'vw_squad_api.delete_knight(:P72_KNIGHT_ID);', when_requests='DELETE', success='Knight deleted.')
     p.close_dialog(30, 'SAVE,DELETE')
     p.process('PREVIEW', 10, f"""
 apex_util.prn(
@@ -386,7 +386,7 @@ if :P74_SQUAD_ID is null then
   :P74_SQUAD_ID := vw_squad_api.create_squad(:P74_NAME, :P74_NOTES);
 else
   vw_squad_api.update_squad(:P74_SQUAD_ID, :P74_NAME, :P74_NOTES);
-end if;""", when_requests='SAVE')
+end if;""", when_requests='SAVE', success='Squad saved.')
     p.close_dialog(20, 'SAVE')
     out.append(p)
     return out

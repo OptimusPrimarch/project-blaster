@@ -80,8 +80,8 @@ begin
   end if;
   vw_book_api.save_section(l_id, :P91_PARENT_ID, to_number(:P91_SEQ), :P91_NUM, :P91_TITLE, :P91_BODY, :P91_STATUS);
   :P91_SECTION_ID := l_id;
-end;""", when_requests='SAVE')
-    p.process('Delete', 20, 'vw_book_api.delete_section(:P91_SECTION_ID);', when_requests='DELETE')
+end;""", when_requests='SAVE', success='Section saved.')
+    p.process('Delete', 20, 'vw_book_api.delete_section(:P91_SECTION_ID);', when_requests='DELETE', success='Section deleted.')
     p.close_dialog(30, 'SAVE,DELETE')
     out.append(p)
 

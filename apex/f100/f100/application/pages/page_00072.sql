@@ -495,6 +495,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'DELETE'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_success_message=>'Knight deleted.'
 ,p_internal_uid=>71000000072022
 );
 wwv_flow_imp_page.create_page_process(
@@ -565,6 +566,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'SAVE'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_success_message=>'Knight saved.'
 ,p_internal_uid=>71000000072021
 );
 wwv_flow_imp.component_end;
