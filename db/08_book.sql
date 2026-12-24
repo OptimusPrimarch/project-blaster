@@ -222,10 +222,11 @@ create or replace package body vw_book_api as
   function armor_table return clob is
     l clob;
   begin
-    l := '<div class="vw-book-table"><table><thead><tr><th>Pattern</th><th>SPD</th><th>SIG</th><th>ARM</th>'
-      || '<th>Wounds +</th><th>Traits</th></tr></thead><tbody>';
-    for a in (select name, spd, sig, arm, wounds_mod, traits_html from vw_armor_v order by arm, name) loop
-      l := l || ('<tr><td><b>' || vw_fmt.esc(a.name) || '</b></td><td>' || a.spd || '"</td><td>' || a.sig || '</td><td>'
+    l := '<div class="vw-book-table"><table><thead><tr><th>Armor</th><th>SPD</th><th>BOD</th><th>MND</th><th>WIL</th><th>SIG</th><th>ARM</th>'
+      || '<th>Wounds (added to class)</th><th>Traits</th></tr></thead><tbody>';
+    for a in (select name, spd, bod, mnd, wil, sig, arm, wounds_mod, traits_html from vw_armor_v order by arm, name) loop
+      l := l || ('<tr><td><b>' || vw_fmt.esc(a.name) || '</b></td><td>' || a.spd || '"</td><td>' || a.bod || '</td><td>'
+             || a.mnd || '</td><td>' || a.wil || '</td><td>' || a.sig || '</td><td>'
              || a.arm || '</td><td>' || a.wounds_mod || '</td><td>' || a.traits_html || '</td></tr>');
     end loop;
     return l || ('</tbody></table></div>');
