@@ -44,6 +44,8 @@ span.vw-act { display: inline-block; padding: 8px 10px; border-radius: 6px; }
 .vw-ucard h3 .vw-qty { font-size: .8em; }
 .vw-kill { border-color: #b3261e; color: #ff8a80; font-weight: 700; font-size: .9rem; }
 .vw-kill:hover, .vw-kill:focus-visible { background: #b3261e; color: #fff; border-color: #b3261e; }
+.vw-owact { border-color: #4f8fd6; color: #8ec1ff; font-weight: 700; font-size: .9rem; }
+.vw-owact:hover, .vw-owact:focus-visible { background: #2d6cb5; color: #fff; border-color: #2d6cb5; }
 /* Undo bar (appears for a few seconds after each tap on the board). */
 #vw-undo { position: fixed; left: 50%; bottom: 16px; z-index: 900; display: none; align-items: center; gap: 12px;
   max-width: calc(100% - 24px); padding: 8px 8px 8px 16px; transform: translateX(-50%); overflow: hidden;
@@ -53,3 +55,27 @@ span.vw-act { display: inline-block; padding: 8px 10px; border-radius: 6px; }
 #vw-undo .vw-b { border-color: #ff6a13; color: #ff6a13; font-weight: 700; }
 #vw-undo .vw-undo-time { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #ff6a13; }
 @keyframes vw-undo-count { from { width: 100%; } to { width: 0; } }
+/* Activation flow: the model activating now, its tests, and the turn and round tracker. */
+.vw-act-active { background: #ff6a13; border-color: #ff6a13; color: #000; }
+.vw-gm.is-active { border-color: #ff6a13; border-left-color: #ff6a13; box-shadow: 0 0 0 2px rgba(255,106,19,.35); }
+.vw-go { border-color: #ff6a13; color: #ff6a13; font-weight: 700; font-size: .95rem; }
+.vw-go:hover, .vw-go:focus-visible { background: #ff6a13; color: #000; }
+.vw-reset { min-width: 34px; font-size: 1rem; opacity: .75; }
+.vw-prompts { margin: 6px 0; padding: 0; list-style: none; }
+.vw-prompts li { padding: 6px 0; border-top: 1px solid var(--ut-component-border-color, #e6e6e6); font-size: .9rem; line-height: 1.4; }
+.vw-prompts li:first-child { border-top: 0; }
+.vw-prompt { border-left: 3px solid #ff6a13; padding-left: 8px !important; }
+.vw-prompt.is-done { border-left-color: #1f6f43; opacity: .7; }
+.vw-pbtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.vw-pbtns .vw-b, .vw-trow .vw-b { min-height: 36px; font-size: .9rem; }
+.vw-roll { border-color: #4f8fd6; color: #8ec1ff; font-weight: 700; }
+.vw-turn { padding: 8px 12px; margin-bottom: 8px; border: 1px solid #ff6a13; border-radius: 8px;
+  background: var(--ut-component-background-color, #fff); }
+.vw-th { margin: 0 0 4px; font-size: 1rem; }
+.vw-trow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 4px 0; }
+.vw-smk { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 10px; border-radius: 14px;
+  background: rgba(127,127,127,.18); }
+.vw-x { min-width: 30px; min-height: 30px; padding: 2px 6px; }
+.vw-smk-add { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.vw-smk-add input { width: 4em; min-height: 36px; padding: 4px 6px; border: 1px solid var(--ut-component-border-color, #bbb);
+  border-radius: 6px; background: transparent; color: inherit; font-size: 1rem; }

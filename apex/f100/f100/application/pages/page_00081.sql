@@ -19,7 +19,8 @@ wwv_flow_imp_page.create_page(
 ,p_autocomplete_on_off=>'OFF'
 ,p_javascript_code=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '/* Game board (page 81).',
-'   Taps call the page''s ACT process, which returns the new board. After each tap an Undo bar shows',
+'   Taps on a model (data-act) call the page''s ACT process, which returns the new board. Taps on the game',
+'   itself (data-gact: who goes first, smoke) call the GACT process. After each tap an Undo bar shows',
 '   for a few seconds; it calls the UNDO process. New round runs the same way (ROUND process). Every 4 seconds the page asks the',
 '   BOARD process whether the game changed (another player tapped); if so it redraws.',
 '   Open panels (Conditions, Profile) are remembered per model so a redraw does not close them.',
@@ -127,19 +128,33 @@ wwv_flow_imp_page.create_page(
 '      .always(function () { busy = false; });',
 '  }',
 '',
-'  function act(btn) {',
-'    var card = btn.closest(''.vw-gm'');',
+'  function send(btn, process, data) {',
 '    busy = true;',
 '    btn.disabled = true;',
-'    apex.server.process(''ACT'', {',
-'      x01: card.getAttribute(''data-id''),',
-'      x02: btn.getAttribute(''data-act''),',
-'      x03: btn.getAttribute(''data-val'') || '''',',
-'      x04: btn.getAttribute(''data-cond'') || ''''',
-'    }, { dataType: ''json'' })',
+'    apex.server.process(process, data, { dataType: ''json'' })',
 '      .done(apply)',
 '      .fail(function () { apex.message.alert(''Could not reach the server. Check your connection and try again.''); })',
 '      .always(function () { busy = false; btn.disabled = false; });',
+'  }',
+'',
+'  /* A model tap. The model is the button''s own data-id (turn tracker), else its card''s. */',
+'  function act(btn) {',
+'    var card = btn.closest(''.vw-gm'');',
+'    send(btn, ''ACT'', {',
+'      x01: btn.getAttribute(''data-id'') || (card ? card.getAttribute(''data-id'') : ''''),',
+'      x02: btn.getAttribute(''data-act''),',
+'      x03: btn.getAttribute(''data-val'') || '''',',
+'      x04: btn.getAttribute(''data-cond'') || ''''',
+'    });',
+'  }',
+'',
+'  /* A game tap. Placing smoke sends the SMOKE X typed next to the button. */',
+'  function gact(btn) {',
+'    var what = btn.getAttribute(''data-gact'');',
+'    var x = document.getElementById(''vw-smoke-x'');',
+'    var val = '''';',
+'    if (what === ''SMOKE_ADD'') { val = x ? x.value : ''7''; }',
+'    send(btn, ''GACT'', { x01: btn.getAttribute(''data-id'') || '''', x02: what, x03: val });',
 '  }',
 '',
 '  function onClick(e) {',
@@ -153,6 +168,8 @@ wwv_flow_imp_page.create_page(
 '      restore();',
 '      return;',
 '    }',
+'    if (btn.getAttribute(''data-js'') === ''round'') { newRound(); return; }',
+'    if (btn.getAttribute(''data-gact'')) { gact(btn); return; }',
 '    what = btn.getAttribute(''data-act'');',
 '    if (!what) { return; }',
 '    if (what === ''REMOVE'') {',
@@ -271,6 +288,8 @@ wwv_flow_imp_page.create_page(
 '.vw-ucard h3 .vw-qty { font-size: .8em; }',
 '.vw-kill { border-color: #b3261e; color: #ff8a80; font-weight: 700; font-size: .9rem; }',
 '.vw-kill:hover, .vw-kill:focus-visible { background: #b3261e; color: #fff; border-color: #b3261e; }',
+'.vw-owact { border-color: #4f8fd6; color: #8ec1ff; font-weight: 700; font-size: .9rem; }',
+'.vw-owact:hover, .vw-owact:focus-visible { background: #2d6cb5; color: #fff; border-color: #2d6cb5; }',
 '/* Undo bar (appears for a few seconds after each tap on the board). */',
 '#vw-undo { position: fixed; left: 50%; bottom: 16px; z-index: 900; display: none; align-items: center; gap: 12px;',
 '  max-width: calc(100% - 24px); padding: 8px 8px 8px 16px; transform: translateX(-50%); overflow: hidden;',
@@ -279,7 +298,31 @@ wwv_flow_imp_page.create_page(
 '#vw-undo .vw-undo-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
 '#vw-undo .vw-b { border-color: #ff6a13; color: #ff6a13; font-weight: 700; }',
 '#vw-undo .vw-undo-time { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #ff6a13; }',
-'@keyframes vw-undo-count { from { width: 100%; } to { width: 0; } }'))
+'@keyframes vw-undo-count { from { width: 100%; } to { width: 0; } }',
+'/* Activation flow: the model activating now, its tests, and the turn and round tracker. */',
+'.vw-act-active { background: #ff6a13; border-color: #ff6a13; color: #000; }',
+'.vw-gm.is-active { border-color: #ff6a13; border-left-color: #ff6a13; box-shadow: 0 0 0 2px rgba(255,106,19,.35); }',
+'.vw-go { border-color: #ff6a13; color: #ff6a13; font-weight: 700; font-size: .95rem; }',
+'.vw-go:hover, .vw-go:focus-visible { background: #ff6a13; color: #000; }',
+'.vw-reset { min-width: 34px; font-size: 1rem; opacity: .75; }',
+'.vw-prompts { margin: 6px 0; padding: 0; list-style: none; }',
+'.vw-prompts li { padding: 6px 0; border-top: 1px solid var(--ut-component-border-color, #e6e6e6); font-size: .9rem; line-height: 1.4; }',
+'.vw-prompts li:first-child { border-top: 0; }',
+'.vw-prompt { border-left: 3px solid #ff6a13; padding-left: 8px !important; }',
+'.vw-prompt.is-done { border-left-color: #1f6f43; opacity: .7; }',
+'.vw-pbtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }',
+'.vw-pbtns .vw-b, .vw-trow .vw-b { min-height: 36px; font-size: .9rem; }',
+'.vw-roll { border-color: #4f8fd6; color: #8ec1ff; font-weight: 700; }',
+'.vw-turn { padding: 8px 12px; margin-bottom: 8px; border: 1px solid #ff6a13; border-radius: 8px;',
+'  background: var(--ut-component-background-color, #fff); }',
+'.vw-th { margin: 0 0 4px; font-size: 1rem; }',
+'.vw-trow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 4px 0; }',
+'.vw-smk { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 10px; border-radius: 14px;',
+'  background: rgba(127,127,127,.18); }',
+'.vw-x { min-width: 30px; min-height: 30px; padding: 2px 6px; }',
+'.vw-smk-add { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }',
+'.vw-smk-add input { width: 4em; min-height: 36px; padding: 4px 6px; border: 1px solid var(--ut-component-border-color, #bbb);',
+'  border-radius: 6px; background: transparent; color: inherit; font-size: 1rem; }'))
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
 ,p_help_text=>'The shared board. Everyone in the game sees the same models; tap to change wounds, activation, Overwatch tokens and conditions. The board updates by itself every few seconds.'
@@ -570,7 +613,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_internal_uid=>71000000081022
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081025)
+ p_id=>wwv_flow_imp.id(71000000081026)
 ,p_process_sequence=>20
 ,p_process_point=>'ON_DEMAND'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -578,7 +621,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_static_id=>'board'
 ,p_process_sql_clob=>'vw_game_api.print_board_json(:P81_GAME_ID, to_number(apex_application.g_x01));'
 ,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000081025
+,p_internal_uid=>71000000081026
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(71000000081019)
@@ -595,6 +638,25 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
 ,p_process_success_message=>'Game deleted.'
 ,p_internal_uid=>71000000081019
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000081025)
+,p_process_sequence=>15
+,p_process_point=>'ON_DEMAND'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'GACT'
+,p_static_id=>'gact'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'begin',
+'  vw_game_api.game_act(:P81_GAME_ID, apex_application.g_x02,',
+'                       to_number(apex_application.g_x03), to_number(apex_application.g_x01));',
+'  vw_game_api.print_board_json(:P81_GAME_ID, null);',
+'exception when others then',
+'  rollback;',
+'  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_internal_uid=>71000000081025
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(71000000081018)

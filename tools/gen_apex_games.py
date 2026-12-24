@@ -63,7 +63,7 @@ DICE_HTML = f"""
 <tbody id="vw-dice-rows"></tbody>
 </table>
 <p class="vw-hint">Standard roll: 4d10. A die under the TN is 1 success; a die equal to the TN is a critical, 2 successes.
-Advantage rolls extra dice and drops the worst; disadvantage drops the best. Each success left after ARM is 1 wound.</p>
+Advantage rolls extra dice and drops the worst; disadvantage drops the best. Each success left after ARM is 1 wound (melee and ranged alike).</p>
 </div>"""
 
 
@@ -172,6 +172,16 @@ end;""", point='ON_DEMAND', error_text=False)
     p.process('UNDO', 40, """
 begin
   vw_game_api.undo(to_number(apex_application.g_x01));
+  vw_game_api.print_board_json(:P81_GAME_ID, null);
+exception when others then
+  rollback;
+  htp.prn('{"error":' || apex_json.stringify(regexp_replace(sqlerrm, '^ORA-[0-9]+: ')) || '}');
+end;""", point='ON_DEMAND', error_text=False)
+    # Game-level taps (who goes first, smoke): vwGame sends x01 = smoke id, x02 = action, x03 = value.
+    p.process('GACT', 15, """
+begin
+  vw_game_api.game_act(:P81_GAME_ID, apex_application.g_x02,
+                       to_number(apex_application.g_x03), to_number(apex_application.g_x01));
   vw_game_api.print_board_json(:P81_GAME_ID, null);
 exception when others then
   rollback;

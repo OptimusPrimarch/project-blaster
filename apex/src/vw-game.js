@@ -1,5 +1,6 @@
 /* Game board (page 81).
-   Taps call the page's ACT process, which returns the new board. After each tap an Undo bar shows
+   Taps on a model (data-act) call the page's ACT process, which returns the new board. Taps on the game
+   itself (data-gact: who goes first, smoke) call the GACT process. After each tap an Undo bar shows
    for a few seconds; it calls the UNDO process. New round runs the same way (ROUND process). Every 4 seconds the page asks the
    BOARD process whether the game changed (another player tapped); if so it redraws.
    Open panels (Conditions, Profile) are remembered per model so a redraw does not close them.
@@ -107,19 +108,33 @@ var vwGame = (function () {
       .always(function () { busy = false; });
   }
 
-  function act(btn) {
-    var card = btn.closest('.vw-gm');
+  function send(btn, process, data) {
     busy = true;
     btn.disabled = true;
-    apex.server.process('ACT', {
-      x01: card.getAttribute('data-id'),
-      x02: btn.getAttribute('data-act'),
-      x03: btn.getAttribute('data-val') || '',
-      x04: btn.getAttribute('data-cond') || ''
-    }, { dataType: 'json' })
+    apex.server.process(process, data, { dataType: 'json' })
       .done(apply)
       .fail(function () { apex.message.alert('Could not reach the server. Check your connection and try again.'); })
       .always(function () { busy = false; btn.disabled = false; });
+  }
+
+  /* A model tap. The model is the button's own data-id (turn tracker), else its card's. */
+  function act(btn) {
+    var card = btn.closest('.vw-gm');
+    send(btn, 'ACT', {
+      x01: btn.getAttribute('data-id') || (card ? card.getAttribute('data-id') : ''),
+      x02: btn.getAttribute('data-act'),
+      x03: btn.getAttribute('data-val') || '',
+      x04: btn.getAttribute('data-cond') || ''
+    });
+  }
+
+  /* A game tap. Placing smoke sends the SMOKE X typed next to the button. */
+  function gact(btn) {
+    var what = btn.getAttribute('data-gact');
+    var x = document.getElementById('vw-smoke-x');
+    var val = '';
+    if (what === 'SMOKE_ADD') { val = x ? x.value : '7'; }
+    send(btn, 'GACT', { x01: btn.getAttribute('data-id') || '', x02: what, x03: val });
   }
 
   function onClick(e) {
@@ -133,6 +148,8 @@ var vwGame = (function () {
       restore();
       return;
     }
+    if (btn.getAttribute('data-js') === 'round') { newRound(); return; }
+    if (btn.getAttribute('data-gact')) { gact(btn); return; }
     what = btn.getAttribute('data-act');
     if (!what) { return; }
     if (what === 'REMOVE') {

@@ -1,11 +1,12 @@
 -- Rulebook in the app: sections, reader, search and editing (run after 07_game.sql).
 -- The text was imported once from the Word file (db/40_rulebook.sql); after that it is edited in the app.
 --
--- BODY_MD is Markdown. Three tokens, each on its own line, are drawn live from the rules data
+-- BODY_MD is Markdown. Table tokens (each on its own line) are drawn live from the rules data
 -- so the book never disagrees with the dictionary:
 --   {{conditions}}        the conditions table (vw_condition)
 --   {{terms:A|B|C}}       a keyword table: each name and its current definition (vw_term)
 --   {{armor}}             the armor patterns (vw_armor_v)
+--   {{sec:slug}}          inline: "Section 6.3", the section's current number, linked
 -- In the text, any UPPERCASE word that is a rules term (ADVANTAGE, TARGETED, SMOKE...) gets a popup.
 set define off
 
@@ -230,15 +231,55 @@ create or replace package body vw_book_api as
     return l || ('</tbody></table></div>');
   end armor_table;
 
+  -- {{sec:slug}} in running text: the section's current number, so references never go stale.
+  function sec_label (p_slug in varchar2) return varchar2 is
+    l_num   vw_book_section.num%type;
+    l_title vw_book_section.title%type;
+  begin
+    select num, title into l_num, l_title from vw_book_section where slug = p_slug;
+    return case when l_num is not null then 'Section ' || l_num else l_title end;
+  exception when no_data_found then
+    return null;
+  end sec_label;
+
+  function sec_refs_plain (p_text in varchar2) return varchar2 is
+    l_out  varchar2(32767) := p_text;
+    l_slug varchar2(100);
+  begin
+    loop
+      l_slug := regexp_substr(l_out, '\{\{sec:([a-z0-9-]+)\}\}', 1, 1, null, 1);
+      exit when l_slug is null;
+      l_out := replace(l_out, '{{sec:' || l_slug || '}}', nvl(sec_label(l_slug), '?'));
+    end loop;
+    return l_out;
+  end sec_refs_plain;
+
   function render (p_md in clob) return clob is
     l_html clob;
     l_tok  varchar2(4000);
     l_at   pls_integer;
     l_end  pls_integer;
     l_live clob;
+    l_lbl  varchar2(300);
   begin
     if p_md is null then return null; end if;
     l_html := apex_markdown.to_html(p_md);
+    -- Inline section references first, so a paragraph that starts with one is not taken for a table token.
+    loop
+      l_at := dbms_lob.instr(l_html, '{{sec:');
+      exit when l_at = 0;
+      l_end := dbms_lob.instr(l_html, '}}', l_at);
+      exit when l_end = 0;
+      l_tok := dbms_lob.substr(l_html, l_end - l_at - 6, l_at + 6);
+      l_lbl := sec_label(l_tok);
+      l_live := case when l_lbl is null then to_clob('<em>Unknown section ' || vw_fmt.esc(l_tok) || '</em>')
+                     else to_clob('<a class="vw-sec-ref" href="' || apex_escape.html_attribute(url(l_tok)) || '">'
+                                  || vw_fmt.esc(l_lbl) || '</a>') end;
+      l_html := dbms_lob.substr(l_html, l_at - 1, 1)
+             || l_live
+             || case when l_end + 2 <= dbms_lob.getlength(l_html)
+                     then dbms_lob.substr(l_html, dbms_lob.getlength(l_html) - (l_end + 2) + 1, l_end + 2) end;
+    end loop;
     -- Tokens come out of Markdown as <p>{{...}}</p>.
     loop
       l_at := dbms_lob.instr(l_html, '<p>{{');
@@ -418,7 +459,7 @@ create or replace package body vw_book_api as
 
   function plain (p_md in clob) return varchar2 is
   begin
-    return regexp_replace(regexp_replace(dbms_lob.substr(p_md, 8000, 1), '\{\{[^}]*\}\}|[*#>|`]|^- |^1\. |-{3,}', ' ', 1, 0, 'm'), '\s+', ' ');
+    return regexp_replace(regexp_replace(sec_refs_plain(dbms_lob.substr(p_md, 8000, 1)), '\{\{[^}]*\}\}|[*#>|`]|^- |^1\. |-{3,}', ' ', 1, 0, 'm'), '\s+', ' ');
   end plain;
 
   function highlight (p_text in varchar2, p_q in varchar2) return varchar2 is
