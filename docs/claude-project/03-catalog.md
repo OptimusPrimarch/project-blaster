@@ -47,7 +47,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Knight classes,
 
 | Name | Faction | Slot / kind | Traits | Rules | Classes | Armor needed |
 |---|---|---|---|---|---|---|
-| ANNIHILATION VENOM CANNON | Unrelenting Swarm |  | ANTI-ARMOR, ANTI-INFANTRY, BLAST 4, BURN 2, SCATTER TWICE, TEMPLATE (B) |  | Any | Any |
+| ANNIHILATION VENOM CANNON | Unrelenting Swarm |  | ANTI-ARMOR, ANTI-INFANTRY, BLAST 4, BURN 2, SCATTER TWICE 6, TEMPLATE (B) |  | Any | Any |
 | ASSASSIN TALONS | Unrelenting Swarm |  | PEN 2 |  | Any | Any |
 | CLAWS | Unrelenting Swarm |  |  |  | Any | Any |
 | CLEAVER | Unrelenting Swarm |  | BRUTAL 3 |  | Any | Any |
@@ -62,7 +62,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Knight classes,
 | LETHAL TALONS | Unrelenting Swarm |  | ANTI-INFANTRY, PEN 2 |  | Any | Any |
 | PARASITIC INJECTOR | Unrelenting Swarm |  | BURN 4 |  | Any | Any |
 | RAPID VENOM SPITTER | Unrelenting Swarm |  | ANTI-INFANTRY, BURN 1, SWEEP 3" |  | Any | Any |
-| SALVO SPITTER | Unrelenting Swarm |  | BLAST 5, BRUTAL 2, SCATTER |  | Any | Any |
+| SALVO SPITTER | Unrelenting Swarm |  | BLAST 5, BRUTAL 2, SCATTER 6 |  | Any | Any |
 | SPIKE DRIVER | Unrelenting Swarm |  | PEN 2 |  | Any | Any |
 | TALONS | Unrelenting Swarm |  | PEN 1 |  | Any | Any |
 | VENOM MINES | Unrelenting Swarm |  | INDIRECT, MUNITIONS (VENOM MINE), RANGE 24" |  | Any | Any |
@@ -75,7 +75,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Knight classes,
 | Energy Axe | Voidwatch | MELEE | CLEAVE 2", PEN 3 |  | Gunfighter, Close Assault, Scout, Guardian | Breacher, Recon, Tactical |
 | Energy Sword | Voidwatch | MELEE | PARRY, PEN 3 |  | Gunfighter, Close Assault, Scout, Guardian | Any |
 | Execution Pistol | Voidwatch | SECONDARY | ANTI-SWARM, BRUTAL 3, PEN 3, RANGE 12" |  | Medic | Recon, Reinforced, Tactical |
-| Fists | Voidwatch | MELEE | STUN |  | Heavy Gunner | Reinforced |
+| Fists | Voidwatch | MELEE | STUN 1 |  | Heavy Gunner | Reinforced |
 | Flamethrower | Voidwatch | PRIMARY | ANTI-SWARM, BURN 2, COMBO, TEMPLATE (S) |  | Gunfighter, Scout, Engineer, Commander | Tactical |
 | Flamethrower Pistol | Voidwatch | SECONDARY | ANTI-BEAST, ANTI-INFANTRY, BURN 2, TEMPLATE (S) |  | Any | Recon, Reinforced, Tactical |
 | Fusion Cannon | Voidwatch | PRIMARY | ANTI-ARMOR, ANTI-MONSTER, COMBO, PEN 5, TEMPLATE (S) |  | Gunfighter, Scout, Engineer, Commander | Recon, Tactical |
@@ -95,13 +95,13 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Knight classes,
 | Heavy Flamethrower | Voidwatch | PRIMARY | ANTI-SWARM, BURN 2, COMBO, TEMPLATE (L) |  | Heavy Gunner | Breacher, Reinforced |
 | Heavy Fusion Cannon | Voidwatch | PRIMARY | ANTI-ARMOR, ANTI-MONSTER, PEN 5, TEMPLATE (L) |  | Heavy Gunner | Breacher, Reinforced |
 | Heavy HAMR Rifle | Voidwatch | PRIMARY | BRUTAL 1, PEN 1 |  | Gunfighter, Engineer, Commander | Reinforced, Tactical |
-| Judgment Mace | Voidwatch | MELEE | ANTI-SWARM, BRUTAL 3, STUN |  | Zealot | Breacher, Tactical |
+| Judgment Mace | Voidwatch | MELEE | ANTI-SWARM, BRUTAL 3, STUN 1 |  | Zealot | Breacher, Tactical |
 | Laser Executor | Voidwatch | PRIMARY | ACCURATE 1, ANTI-ARMOR, ANTI-MONSTER, HEADSHOT, PEN 3 |  | Sharpshooter | Recon |
 | Laser Pistol | Voidwatch | SECONDARY | ACCURATE 1, PEN 1 |  | Any | Recon, Reinforced, Tactical |
 | Medical Drill | Voidwatch | MELEE | ANTI-ALL, PEN 3 |  | Medic | Any |
-| Meteor Gauntlet | Voidwatch | MELEE | ANTI-BEAST, ANTI-MONSTER, PEN 2, STUN |  | Gunfighter, Close Assault, Guardian, Heavy Gunner, Medic, Zealot, Commander | Breacher, Tactical |
+| Meteor Gauntlet | Voidwatch | MELEE | ANTI-BEAST, ANTI-MONSTER, PEN 2, STUN 1 |  | Gunfighter, Close Assault, Guardian, Heavy Gunner, Medic, Zealot, Commander | Breacher, Tactical |
 | Meteor Hammer | Voidwatch | MELEE | ANTI-ARMOR, ANTI-MONSTER, BRUTAL 3, PEN 3 |  | Gunfighter, Close Assault, Guardian, Zealot, Commander | Breacher, Tactical |
-| Meteor Mace | Voidwatch | MELEE | ANTI-ARMOR, ANTI-BEAST, PEN 2, STUN |  | Guardian, Zealot, Commander | Breacher, Tactical |
+| Meteor Mace | Voidwatch | MELEE | ANTI-ARMOR, ANTI-BEAST, PEN 2, STUN 1 |  | Guardian, Zealot, Commander | Breacher, Tactical |
 | Meteor Maul | Voidwatch | MELEE | ANTI-ARMOR, ANTI-MONSTER, BRUTAL 3, CLEAVE 3", CUMBERSOME, PEN 3 |  | Close Assault, Guardian, Zealot, Commander | Tactical |
 | Missile Launcher | Voidwatch | PRIMARY | GUIDED, HEAVY, MUNITIONS (MISSILE) |  | Scout, Heavy Gunner | Recon, Tactical |
 | Mounted Launchers | Voidwatch | SECONDARY | INDIRECT, MUNITIONS (GRENADE), RANGE 18" |  | Close Assault | Reinforced |
@@ -116,10 +116,10 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Knight classes,
 | Ripper Greatsword | Voidwatch | MELEE | ANTI-INFANTRY, CLEAVE 3", CUMBERSOME, PARRY |  | Close Assault, Guardian, Zealot, Commander | Recon, Reinforced, Tactical |
 | Ripper Sword | Voidwatch | MELEE | ANTI-INFANTRY, PARRY |  | Gunfighter, Close Assault, Guardian, Zealot, Commander | Recon, Reinforced, Tactical |
 | Rotary Cannon | Voidwatch | PRIMARY | ANTI-BEAST, ANTI-INFANTRY, SWEEP 4" |  | Heavy Gunner | Breacher |
-| Suppression Cannon | Voidwatch | PRIMARY | ACCURATE 1, PEN 1, PINNING, SWEEP 4" |  | Heavy Gunner | Reinforced |
+| Suppression Cannon | Voidwatch | PRIMARY | ACCURATE 1, PEN 1, PINNING 1, SWEEP 4" |  | Heavy Gunner | Reinforced |
 | Twin Flame Blitzers | Voidwatch | PRIMARY | ANTI-SWARM, BURN 2, TEMPLATE (L) |  | Close Assault | Reinforced |
 | Twin HAMR Blitzers | Voidwatch | PRIMARY | ANTI-INFANTRY, BRUTAL 1, RANGE 18", SWEEP 3" |  | Close Assault, Heavy Gunner | Reinforced |
-| Twin Meteor Gauntlets | Voidwatch | MELEE | ANTI-ALL, BRUTAL 2, PEN 2, STUN |  | Close Assault | Reinforced |
+| Twin Meteor Gauntlets | Voidwatch | MELEE | ANTI-ALL, BRUTAL 2, PEN 2, STUN 1 |  | Close Assault | Reinforced |
 | Twin Plasma Blitzers | Voidwatch | PRIMARY | PEN 2, RANGE 18", SWEEP 3" |  | Heavy Gunner | Reinforced |
 | Twin Plasma Claws | Voidwatch | MELEE | ANTI-BEAST, ANTI-INFANTRY, BRUTAL 1, CUMBERSOME, PARRY, PEN 3 |  | Close Assault | Breacher, Tactical |
 
@@ -129,7 +129,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Knight classes,
 |---|---|---|---|---|---|---|
 | Acid Burster | Unrelenting Swarm | MINE, VENOM MINE | BLAST 3, BURN 2, SCATTER 6, TEMPLATE (S) |  | Any | Any |
 | Bore Mine | Unrelenting Swarm | MINE, VENOM MINE | BLAST 5, BURN 2, PEN 3, SCATTER 6, TEMPLATE (S) |  | Any | Any |
-| Spore Cloud | Unrelenting Swarm | MINE, VENOM MINE | BLAST 1, BURN 2, SCATTER 6, SMOKE 7, STUN, TEMPLATE (S) |  | Any | Any |
+| Spore Cloud | Unrelenting Swarm | MINE, VENOM MINE | BLAST 1, BURN 2, SCATTER 6, SMOKE 7, STUN 1, TEMPLATE (S) |  | Any | Any |
 | AT Missile | Voidwatch | MISSILE | ANTI-ARMOR, BRUTAL 4, PEN 3 |  | Any | Any |
 | Accurate Rounds | Voidwatch | CUSTOM AMMO | ACCURATE 2 |  | Any | Any |
 | Airburst Missile | Voidwatch | MISSILE | ANTI-INFANTRY, BLAST 5, SCATTER 6, TEMPLATE (B) |  | Any | Any |
@@ -164,8 +164,8 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Knight classes,
 | Repairkit | Voidwatch |  | HEALING (INORGANIC) |  | Engineer | Recon, Reinforced, Tactical |
 | Sensor Sweeper | Voidwatch |  | DETECT 12" |  | Gunfighter, Scout, Sharpshooter, Engineer, Commander | Any |
 | Shielding Halo | Voidwatch |  | ABLATIVE 2 |  | Guardian, Heavy Gunner, Zealot, Commander | Breacher, Reinforced, Tactical |
-| Shock Grenades | Voidwatch | GRENADE | BLAST 1, BURN 1, LOBBED, SCATTER 6, STUN, TEMPLATE (B) |  | Gunfighter, Close Assault, Scout, Guardian, Sharpshooter, Heavy Gunner, Engineer, Zealot, Commander | Recon, Reinforced, Tactical |
-| Shock Mines | Voidwatch | MINE | BLAST 1, BURN 1, DEPLOYABLE, STUN, TEMPLATE (S) |  | Gunfighter, Scout, Guardian, Sharpshooter, Heavy Gunner, Engineer, Zealot, Commander | Recon, Reinforced, Tactical |
+| Shock Grenades | Voidwatch | GRENADE | BLAST 1, BURN 1, LOBBED, SCATTER 6, STUN 1, TEMPLATE (B) |  | Gunfighter, Close Assault, Scout, Guardian, Sharpshooter, Heavy Gunner, Engineer, Zealot, Commander | Recon, Reinforced, Tactical |
+| Shock Mines | Voidwatch | MINE | BLAST 1, BURN 1, DEPLOYABLE, STUN 1, TEMPLATE (S) |  | Gunfighter, Scout, Guardian, Sharpshooter, Heavy Gunner, Engineer, Zealot, Commander | Recon, Reinforced, Tactical |
 | Smoke Grenades | Voidwatch | GRENADE | LOBBED, SCATTER 6, SMOKE 7, TEMPLATE (B) |  | Scout, Sharpshooter, Warlock, Medic | Recon |
 | Toolkit | Voidwatch |  | MIND +1 |  | Gunfighter, Close Assault, Scout, Guardian, Sharpshooter, Heavy Gunner, Engineer, Commander | Recon, Reinforced, Tactical |
 
@@ -189,7 +189,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Knight classes,
 
 | Unit | Threat Cost | Profile | Keywords | Traits | Primary weapon | Secondary weapon | Notes |
 |---|---|---|---|---|---|---|---|
-| SIEGE CANNON | 13 | SPD 4" \| BOD 6 \| MND 2 \| WIL 2 \| SIG 9 \| ARM 2 \| WND 12 \| AP 3 | ARMOR, ARTILLERY, MONSTER, SWARM, TITAN | HUNKER | ANNIHILATION VENOM CANNON \| ANTI-ARMOR, ANTI-INFANTRY, BLAST 4, BURN 2, SCATTER TWICE, TEMPLATE (B) | HULKING TALONS (Siege) \| BRUTAL 3, STUN 1 |  |
+| SIEGE CANNON | 13 | SPD 4" \| BOD 6 \| MND 2 \| WIL 2 \| SIG 9 \| ARM 2 \| WND 12 \| AP 3 | ARMOR, ARTILLERY, MONSTER, SWARM, TITAN | HUNKER | ANNIHILATION VENOM CANNON \| ANTI-ARMOR, ANTI-INFANTRY, BLAST 4, BURN 2, SCATTER TWICE 6, TEMPLATE (B) | HULKING TALONS (Siege) \| BRUTAL 3, STUN 1 |  |
 | SIEGE WARLOCK | 13 | SPD 5" \| BOD 6 \| MND 6 \| WIL 8 \| SIG 8 \| ARM 3 \| WND 15 \| AP 3 | ARMOR, MONSTER, PSIONIC, SWARM, TITAN | CHANNEL (WILL), HUNKER, SHIELD | HULKING TALONS (Siege) \| BRUTAL 3, STUN 1 |  |  |
 | TYRANT ASSASSIN | 13 | SPD 7" \| BOD 8 \| MND 7 \| WIL 6 \| SIG 6 \| ARM 2 \| WND 15 \| AP 3 | MONSTER, PSIONIC, SWARM, TITAN | CHANNEL (WILL), DEADLY, STEALTH | HULKING TALONS \| ANTI-INFANTRY, STUN 1 | ASSASSIN TALONS \| PEN 2 |  |
 | TYRANT COMMANDER | 13 | SPD 6" \| BOD 8 \| MND 6 \| WIL 8 \| SIG 8 \| ARM 3 \| WND 18 \| AP 3 | ARMOR, COMMAND, MONSTER, PSIONIC, SWARM, TITAN | CHANNEL (WILL), DEADLY, HUNKER, REGENERATE | HULKING TALONS \| ANTI-INFANTRY, STUN 1 | CLEAVER \| BRUTAL 3 |  |
@@ -198,12 +198,12 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Knight classes,
 | ARMORED DEVOURER | 8 | SPD 5" \| BOD 8 \| MND 3 \| WIL 5 \| SIG 8 \| ARM 3 \| WND 15 \| AP 3 | ARMOR, DEVOURER, MONSTER, SWARM | CONSUME, SHIELD | HORRIFIC MAW \| ANTI-INFANTRY, PEN 3, RANGE 12" | HULKING TALONS \| ANTI-INFANTRY, STUN 1 |  |
 | ARMORED DIGGER | 8 | SPD 7" \| BOD 7 \| MND 3 \| WIL 5 \| SIG 7 \| ARM 3 \| WND 15 \| AP 3 | ARMOR, BEAST, DIGGER, SWARM | BURROW | HULKING TALONS \| ANTI-INFANTRY, STUN 1 |  |  |
 | BRUTE SLASHER | 8 | SPD 6" \| BOD 8 \| MND 3 \| WIL 4 \| SIG 8 \| ARM 3 \| WND 12 \| AP 3 | ARMOR, MONSTER, SWARM | DEADLY, SHIELD | HULKING TALONS \| ANTI-INFANTRY, STUN 1 | WARRIOR TALONS \| BRUTAL 1, PEN 1 |  |
-| BRUTE VOLLEYER | 8 | SPD 6" \| BOD 8 \| MND 3 \| WIL 4 \| SIG 8 \| ARM 3 \| WND 12 \| AP 3 | ARMOR, ARTILLERY, MONSTER, SWARM | SHIELD | SALVO SPITTER \| BLAST 5, BRUTAL 2, SCATTER | WARRIOR TALONS \| BRUTAL 1, PEN 1 |  |
+| BRUTE VOLLEYER | 8 | SPD 6" \| BOD 8 \| MND 3 \| WIL 4 \| SIG 8 \| ARM 3 \| WND 12 \| AP 3 | ARMOR, ARTILLERY, MONSTER, SWARM | SHIELD | SALVO SPITTER \| BLAST 5, BRUTAL 2, SCATTER 6 | WARRIOR TALONS \| BRUTAL 1, PEN 1 |  |
 | FLOATER SORCERER | 8 | SPD 6" \| BOD 3 \| MND 6 \| WIL 9 \| SIG 5 \| ARM 0 \| WND 7 \| AP 3 | APEX, BEAST, FLOATER, PSIONIC, SWARM | CHANNEL (WILL), FLYER | WARRIOR TALONS \| BRUTAL 1, PEN 1 |  |  |
 | HYBRID COMMANDER | 8 | SPD 8" \| BOD 7 \| MND 7 \| WIL 7 \| SIG 4 \| ARM 1 \| WND 12 \| AP 3 | COMMAND, HYBRID, INFANTRY, PSIONIC, SWARM | CHANNEL (WILL), STEALTH, WALLCRAWLER | HEAVY HYBRID TALONS \| ANTI-INFANTRY, PEN 3 |  |  |
 | LEAPER NIGHTMARE | 8 | SPD 8" \| BOD 8 \| MND 8 \| WIL 8 \| SIG 2 \| ARM 1 \| WND 12 \| AP 3 | INFANTRY, LEAPER, SWARM | AMBUSH, SHADOW, STEALTH | LETHAL TALONS \| ANTI-INFANTRY, PEN 2 |  |  |
 | MORTAR WARLOCK | 8 | SPD 6" \| BOD 6 \| MND 7 \| WIL 8 \| SIG 7 \| ARM 2 \| WND 12 \| AP 3 | ARTILLERY, MONSTER, PSIONIC, SWARM | CHANNEL (WILL), HUNKER | WARRIOR TALONS \| BRUTAL 1, PEN 1 |  |  |
-| COMMAND WARRIOR FLYER | 5 | SPD 10" \| BOD 7 \| MND 6 \| WIL 5 \| SIG 6 \| ARM 2 \| WND 7 \| AP 3 | COMMAND, INFANTRY, SWARM, WARRIOR | FRENZY | WARRIOR TALONS \| BRUTAL 1, PEN 1 |  |  |
+| COMMAND WARRIOR FLYER | 5 | SPD 10" \| BOD 7 \| MND 6 \| WIL 5 \| SIG 6 \| ARM 2 \| WND 7 \| AP 3 | COMMAND, INFANTRY, SWARM, WARRIOR | FLYER, FRENZY | WARRIOR TALONS \| BRUTAL 1, PEN 1 |  |  |
 | COMMAND WARRIOR SLASHER | 5 | SPD 7" \| BOD 7 \| MND 6 \| WIL 5 \| SIG 6 \| ARM 2 \| WND 7 \| AP 3 | COMMAND, INFANTRY, SWARM, WARRIOR | DEADLY, FRENZY | WARRIOR TALONS \| BRUTAL 1, PEN 1 | WARRIOR TALONS \| BRUTAL 1, PEN 1 |  |
 | FLOATER POISONER | 5 | SPD 6" \| BOD 2 \| MND 5 \| WIL 7 \| SIG 4 \| ARM 0 \| WND 7 \| AP 3 | BEAST, FLOATER, SWARM | FLYER | VENOM TENTACLES \| BURN 2 |  |  |
 | LEAPER ASSASSIN | 5 | SPD 8" \| BOD 7 \| MND 7 \| WIL 6 \| SIG 3 \| ARM 2 \| WND 7 \| AP 3 | INFANTRY, LEAPER, SWARM | AMBUSH, SHADOW, STEALTH | LETHAL TALONS \| ANTI-INFANTRY, PEN 2 |  |  |
