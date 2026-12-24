@@ -709,16 +709,16 @@ Place each token on or next to its model's base, so that it is clear which model
 
 ## Appendix A: Void Knight Armor Tiers
 
-Void Knights are elite warriors in powered armor. Every Knight has the same base attributes: BODY 6, MIND 6, WILL 6. A Knight's armor sets its base combat stats. An Order can change one attribute or give a special trait.
+Void Knights are elite warriors in powered armor. A Knight's armor sets its combat stats and its attributes. The Knight's class adds 1 to one attribute. A Knight's wounds are its class's base wounds plus its armor's wounds. An Order gives a special rule or a trait.
 
-| Armor | SPD | SIG | ARM | Wounds | Traits |
-|---|---|---|---|---|---|
-| Recon | 8 | 5 | 1 | 2 | HUNKER, INTERACT ADVANTAGE 1, STEALTH |
-| Reinforced | 6 | 7 | 2 | 3 | HUNKER, INDOMITABLE, INTERACT DISADVANTAGE 1 |
-| Tactical | 7 | 6 | 2 | 3 | HUNKER |
-| Breacher | 5 | 8 | 3 | 4 | HUNKER, INDOMITABLE, INTERACT DISADVANTAGE 2 |
+| Armor | SPD | BOD | MND | WIL | SIG | ARM | Wounds (added to class) | Traits |
+|---|---|---|---|---|---|---|---|---|
+| Recon | 8 | 5 | 7 | 6 | 5 | 1 | 2 | HUNKER, INTERACT ADVANTAGE 1, STEALTH |
+| Reinforced | 6 | 6 | 6 | 6 | 7 | 2 | 3 | HUNKER, INDOMITABLE, INTERACT DISADVANTAGE 1 |
+| Tactical | 7 | 6 | 6 | 6 | 6 | 2 | 3 | HUNKER |
+| Breacher | 5 | 7 | 5 | 6 | 8 | 3 | 4 | HUNKER, INDOMITABLE, INTERACT DISADVANTAGE 2 |
 
-A strike team has 3 Knights. Heavier teams are more durable but struggle with objectives. Lighter teams are fast and good at missions, but fragile under sustained fire. Mixed teams cover more roles but expose individual weaknesses.
+A strike team has 2 to 12 Knights. The recommended size is 2 or 3 Knights for each player. Heavier teams are more durable but struggle with objectives. Lighter teams are fast and good at missions, but fragile under sustained fire. Mixed teams cover more roles but expose individual weaknesses.
 
 ## Quick Reference
 
