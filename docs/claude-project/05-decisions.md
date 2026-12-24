@@ -1,0 +1,126 @@
+# Voidwatch APEX rebuild: decision log
+
+Answers to `docs/apex-design-review.md` (2026-12-17). Newest decisions at the bottom of each section.
+
+## Ground rules
+- **Data beats document.** When the sheet/app and the rulebook disagree, the sheet wins unless noted.
+- **One source of truth for rules text:** the database. It is exported to this repo (backup + diff history) and to a layout-ready format for print.
+- **Normalize to 3NF/4NF** where it makes sense; no comma lists, no values hidden in text.
+- **Build order favors playtesting.**
+
+## Platform
+| Topic | Decision |
+|---|---|
+| Workload type | **Transaction Processing** (Always Free). APEX is included. The separate *APEX Service* type blocks direct client connections (SQL*Net), which the GitHub export pipeline needs. |
+| Database version | Newest offered (26ai). Avoid 19c. |
+| APEX version | Whatever ADB ships (latest). |
+| Workspace / schema | `VOIDWATCH_GAME` for both. |
+| Inactivity | Export the app + rules to GitHub; optional scheduled HTTPS keep-alive every 2-3 days. |
+| Player squads from the old app | Not migrated. |
+
+## Part A (structure): all accepted
+| # | Decision / note |
+|---|---|
+| A1-A2 | Real trait tables + **alias table** (plural, verb form, legacy names, abbreviations: FLY/FLYER, ANTI-INF). One canonical `CODE`, many aliases. |
+| A3-A4 | Tabs become tables. Enemy weapons become real items, rendered in context. |
+| A5-A12 | Accepted. Columns and text strings become tables everywhere. Orders open up: no name-based rules. |
+| A13 | Build munitions properly, **but brainstorm "combi-weapons"** (player-composed weapon mock-ups) first. |
+| A14 | Accepted. |
+| A15 | Accepted; **brainstorm** a better Spawn model. |
+| A16 | Accepted; **overhaul conditions** for both table play and data. |
+| A17 | One source of truth. Needs a styled PDF export **or** an export workflow into Affinity. Rules text always backed up to the repo. |
+| A18-A19 | Accepted. |
+
+## Part B (rules)
+| # | Decision |
+|---|---|
+| Q1 | **Data is correct** (armor sets attributes; wounds = class base + armor mod). Rulebook Appendix A gets regenerated from data. |
+| Q2 | Orders should matter and offer cool things, **without making attributes/tests trivial**. Class keeps the +1 for now. Orders: brainstorm. |
+| Q3 | Squad size is a setting: min 2 (maybe 3), max ~12. **Threat must scale with knight count.** |
+| Q4 | Gear validation at build time. In play: first weapon swap is free, further swaps cost an action (exact cost TBD vs rules). Hand tracking only at build time. |
+| Q5 | Dictionary BRUTAL is correct (only applies if the attack gets through ARM). |
+| Q6 | Dictionary GUIDED is correct. |
+| Q7 | Melee does **not** bypass ARM. Fix BLIND's wording and rulebook §6.3. Cover gives no ARM against melee. *(Done: BLIND at first load; §6.3 and §4.2 in `db/41_rulebook_errata.sql`.)* |
+| Q8 | Allow stacking for now; review later. |
+| Q9 | Use the sheet's names as canonical codes; rulebook names become aliases. |
+| Q10 | Knights gain **2** tokens on OVERWATCH; Order of the Vigilant gives 3. *(Done: rulebook OVERWATCH action in `db/41_rulebook_errata.sql`; game board **Overwatch +N** button.)* |
+| Q11 | Keep ENGULF, REACH, STAGGER, SMOKE (X), HACKED/JAMMED unless an existing sheet rule already covers them. |
+| Q12 | HULKING TALONS variants are intentional variety: model as **variants of one base weapon**. |
+| Q13 | Use the rulebook's PINNING (X) text for now. |
+| Q14 | SCATTER needs a redesign (faster, clearer about where the TN comes from). Brainstorm. |
+| Q15 | Bolster usable with both attributes for now; powers need a wider review. |
+| Q16 | CUSTOM AMMO gets rebuilt (Deathwatch-style special ammo). Brainstorm. |
+| Q17 | Give LEAPER NIGHTMARE a CHANNEL trait or drop PSIONIC: fix now, review later. |
+| Q18 | Empty factions show as "coming later". |
+
+## Part C (features)
+| # | Decision |
+|---|---|
+| N1 | At least the dictionary; lay groundwork for the full book with export. |
+| N2 | Either an on-the-fly styled PDF, **or** export → Affinity → upload the finished PDF as the served copy. |
+| N3 | Yes (important during playtests). |
+| N4 | Yes. |
+| N5 | Yes: "was that the expected outcome?" checks at the table. |
+| N6 | Yes, **admin-only** after playtests. |
+| N7 | Yes. |
+| N8 | Yes (high priority). |
+| N9 | Roles: admin, **commenter** (trusted friends who can leave feedback), reader/player. |
+| N10 | Shared game with a **session ID that doubles as a share code**. Concurrent edits wanted if feasible. |
+| N11 | Campaigns: wanted, needs rules first. |
+
+## First load (2026-12-17): choices made while loading the sheet
+Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
+| Topic | What the load did |
+|---|---|
+| Faction keywords | SWARM is stored once on the faction, not on each unit. VOIDWATCH faction carries KNIGHT and VOIDWATCH. |
+| PARASITE FLYER | Dropped the FLYER *keyword* (it already has the FLYER trait; one code can't be both). |
+| LEAPER NIGHTMARE | Dropped PSIONIC (Q17). |
+| HULKING TALONS | Base profile ANTI-INFANTRY, STUN 1 (ANTI-INF is an alias). Variant "Siege": BRUTAL 3, STUN 1. |
+| GRENADE / MINE / MISSILE on items | Stored as the item's munition type, not as a trait. Venom mines are also MINE. |
+| Order of the Watchful | Gets MUNITIONS (CUSTOM AMMO); the three custom ammo rows are munition profiles. Pending the custom ammo brainstorm. |
+| Supersoldier | BASELINE ability; the other ten are ORDERs. |
+| Powers | "STRAIN n." prefix moved into a column. The two Psionic Lance rows are one power with two access rows (VOIDWATCH/MIND, SWARM/WILL). |
+| Conditions | Effects and applied/removed-by text from rulebook §10, renamed to sheet names (PINNED, STUNNED, BURNED). BLIND: ranged attacks only (Q7). TARGETED removes SHROUD. Added HACKED, JAMMED and the HACKABLE keyword. |
+| Added terms | PINNING (X) and REACH (X) (rulebook text). Aliases: FLY, BURNING (X), WATCHFUL, PIN, BLINDED, ANTI-INF, ANTI-X, IMMUNE (X), ENGULF (X) → BLAST (X), STAGGER → PINNING 1. |
+| OVERWATCH | Definition now says two tokens for a Knight, one for other models (Q10). |
+
+**Open items from the load**
+- COMMAND action (rulebook 3.3) not loaded: its code collides with the COMMAND unit keyword. Needs a new name for one of them.
+- SMOKE (X) not added: the sheet's SMOKE has no persistence value. Decide in the conditions overhaul.
+- ~~PRONE, HUNKERED and INSPIRED have no effect text yet.~~ Done 2026-12-17 (see Later decisions).
+- CLAWS (enemy weapon) has no traits in the sheet.
+
+## Later decisions
+| Date | Topic | Decision |
+|---|---|---|
+| 2026-12-17 | App name | **Voidwatch TacNET** (display name; the URL alias stays `voidwatch-codex` so links and the QR code keep working). |
+| 2026-12-17 | Short link | GitHub Pages redirect `optimusprimarch.github.io/project-blaster/` (free, in this repo). Printed QR codes point at it, so a changed app URL only needs `site/` updated. |
+| 2026-12-17 | Squad builder | Cards + edit dialog; share links open for any signed-in user (read only, copy to own squads); weapon limits by slots as in the old app, hands deferred to the rules review. |
+| 2026-12-17 | COMBO downside | A model may attack with each COMBO weapon in the same activation, never both in one action; the second attack is at DISADVANTAGE 1. Text in `db/30_rules_errata.sql`. |
+| 2026-12-17 | Game tracker | **Shared game** joined by share code (N10); everyone sees one board. Any player in the game may change any model (playtest trust). |
+| 2026-12-17 | Enemies in play | Spawned enemies are tracked on the board as groups (wounds on the front model + models left). |
+| 2026-12-17 | Spawn | Old algorithm kept for the playtest (each profile once, random until nothing fits); budget defaults to knights x `THREAT_PER_KNIGHT` and is editable. Spawn redesign stays in the brainstorm queue. |
+| 2026-12-17 | Condition text | HUNKERED from the HUNKER trait (+1 ARM, half SPEED, height unchanged). **Provisional, to confirm in playtest:** PRONE = volume only as tall as its base (hidden by low terrain), no Advance or Dodge, moves and stands with REPOSITION; INSPIRED = ADVANTAGE 1 on WILL tests and contests to resist effects, not on Channel rolls. Text in `db/30_rules_errata.sql`. |
+| 2026-12-17 | Mobile pass | Every page checked at 320px (smallest phone) and 390px. Reports show each row as a card on phones; card grids, region buttons and the report search fit the screen; touch buttons at least 40px; fields 16px so iPhones don't zoom. Armory lists Name before Type. |
+| 2026-12-17 | Playtest extras | Playtest log, dice calculator and printable roster built; rulebook pages deferred. |
+| 2026-12-17 | Game companion | Spawn with a game chosen fills only the room left in that table's budget, with new profiles only (no refill of groups already there). **Kill** removes one model (the next steps up at full wounds). **Undo** for 8 seconds after a change, last change only, for the player who made it. |
+| 2026-12-17 | Rulebook in the app | The rulebook is read and edited in the app (page 90; admins edit on page 91). The Word file was imported once and is retired; PDF export deferred. Conditions, keyword tables and Appendix A are drawn live from the rules data, so where the Word text and the dictionary differed (ACCURATE, SMOKE, Recon wounds) the app shows the dictionary. Ideas taken from the Warmachine app: one library search across rules and terms, tap-a-term rule popups, rules updates published straight to the app ("Updated" badge for 30 days). |
+| 2026-12-17 | Printing | One Print page for squads, games, spawns and threat factions. Cards are tarot size (70 x 120 mm), four per Letter/A4 sheet, black on white with cut lines and wound boxes; a List layout for one-page rosters; an optional rules sheet with every term used. The squad page's old in-page Print roster button is replaced by this page. |
+| 2026-12-17 | Errata Q7, Q10 | Rulebook §6.3 now says melee does not bypass ARM (the target's ARM applies), but cover gives no ARM against melee; §4.2 says cover ARM is against ranged attacks only. The OVERWATCH action text says two tokens for a Knight, one for other models, three with Order of the Vigilant (its cross-reference now points to Section 7, Reactions). The game board gets an **Overwatch +N** button: the count comes from `KNIGHT_OVERWATCH_TOKENS` / `UNIT_OVERWATCH_TOKENS`, or from a knight's Order text ("gains N tokens when it takes the OVERWATCH action"). |
+| 2026-12-17 | WATCHER / WATCHFUL | WATCHER is the trait's name; WATCHFUL stays as an alias (popup and search still find it). Rulebook §13.1 now says WATCHER. The game board enforces it: a Horde unit without WATCHER gets no Overwatch button and the action is refused. |
+| 2026-12-17 | Rules writing standard | `docs/rules-writing-standard.md`, adapted from ASD-STE100: one word one meaning, dictionary terms in UPPERCASE, short sentences, fixed terms (test, hit, friendly, SHROUD, SUSTAIN). First full pass in `docs/rulebook-pass/` (wording only, applied 2026-12-17; rules questions D1-D13 and G1-G20 are open). |
+| 2026-12-18 | Rules decisions D1–D13, G1–G20 | Melee range 1"; free reaction to any STRIKE; SHROUD for STEALTH models only; stacking condition tokens; scatter by failed dice; SMOKE (X); OVERWATCH tokens expire at the model's next activation (the board enforces it); PvE has no free tokens for uneven activations; own volume heights. Details: `docs/rulebook-pass/README.md`; applied in `db/43_rulebook_decisions.sql`. |
+| 2026-12-18 | Smoke persistence | SMOKE (X): X is the starting persistence TN and drops by 1 each round the smoke stays. Smoke Grenades and Spore Cloud are SMOKE 7. Applied in `db/44_smoke_persistence.sql`. |
+| 2026-12-18 | SHROUD and melee range | A STEALTH model regains SHROUD by ending an action in cover and out of every enemy's melee range (1", or X" with REACH), not just out of base contact. Applied in `db/45_shroud_melee_range.sql`. |
+| 2026-12-18 | Board: activation flow and trackers | The board follows an activation: **Activate**, **React**, **Done** replace the Ready/Spent/Done cycle button. The activating model prompts its activation tests (BURNED, TARGETED, HACKED, JAMMED) and shows its condition rules; end-of-activation tokens tick down at Done. A turn tracker shows who is next (first side swappable, then alternate; Horde by Threat Cost), and a round tracker handles smoke persistence rolls and the end-of-round checklist. Tests and smoke can be rolled in the app or at the table. |
+
+## Brainstorm queue (open)
+1. Combi-weapons / weapon composition (A13)
+2. Conditions overhaul (A16, Q8)
+3. Custom ammo (Q16)
+4. Scatter redesign (Q14)
+5. Spawn and threat scaling by knight count (A15, Q3)
+6. Orders (Q2)
+7. Weapon swapping in play (Q4)
+8. Powers and attribute review (Q15)
+9. Campaign rules (N11)

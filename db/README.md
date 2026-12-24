@@ -196,3 +196,7 @@ Logic in `db/09_print.sql`, styles in `apex/src/vw-print.*`. Opened from the **P
 - **List** (`&p75_layout=LIST`): one compact table, knights then threats.
 - **Rules sheet**: every rules term on the cards with its current definition, on its own page (switch off with the checkbox).
 - Print at 100% scale. Black on white; the app menus and buttons do not print.
+
+## Claude Project pack
+
+`docs/claude-project/` holds files for a claude.ai Project (rules questions, design, playtests): instructions, the live rulebook, dictionary and catalog as Markdown, an app guide, the decisions and the writing standard. Refresh the exported files with `python3 -I tools/export_project_pack.py`; setup steps are in `docs/claude-project/00-README.md`.

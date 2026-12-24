@@ -1,0 +1,761 @@
+# Voidwatch rulebook
+
+_Exported from the live Voidwatch TacNET database on 2026-12-24. Every published section, in order, with the live tables filled in. The app is the source of truth: if this file and the app disagree, the app wins._
+
+## Contents
+
+- 0 Game Setup
+  - 0.1 Table Setup
+  - 0.2 Deployment
+- 1 Model Profiles
+  - 1.1 Combat Stats
+  - 1.2 Attributes
+  - 1.3 Baseline Profiles
+  - 1.4 Stat Scale Reference
+- 2 Dice & Resolution
+  - 2.1 The Standard Roll
+  - 2.2 Setting the TN
+  - 2.3 Advantage & Disadvantage Dice
+  - 2.4 Critical Hits
+  - 2.5 Skill Tests
+- 3 Actions & Action Points
+  - 3.1 Action Points
+  - 3.2 Action Tags
+  - 3.3 Core Actions
+    - Advance (1 AP) [Movement]
+    - Brace (1 AP) [Preparatory]
+    - Channel (1 AP) [Channel]
+    - Command (1 AP) [Command, Movement]
+    - Dodge (1 AP) [Movement, Reaction]
+    - Interact (1 AP) [Interact, Movement]
+    - Overwatch (1 AP) [Preparatory]
+    - Reposition (1 AP) [Movement]
+    - Shoot (1 AP) [Attack, Reaction]
+    - Strike (1 AP) [Attack, Reaction]
+- 4 Terrain & Space
+  - 4.0 Model Volume
+  - 4.1 Line of Sight
+  - 4.2 Cover
+  - 4.3 Difficult Terrain
+  - 4.4 Climbing
+  - 4.5 Smoke
+- 5 Facing
+  - 5.1 Determining Facing
+  - 5.2 Front Arc Rules
+  - 5.3 Rear Arc Rules
+- 6 Attacks
+  - 6.1 Attack Resolution Sequence
+  - 6.2 Ranged Attacks
+  - 6.3 Melee Attacks
+  - 6.4 Applying Damage
+  - 6.5 Downed & Casualties
+- 7 Reactions
+  - 7.1 When to React
+  - 7.2 Who Can React
+  - 7.3 Reaction Types
+    - Shoot
+    - Strike
+    - Resolving Dodge vs Shoot
+    - Resolving Dodge vs Strike
+  - 7.4 Resolving Contests
+- 8 Weapon Keywords & Range
+  - 8.1 Range
+  - 8.2 Keyword Reference
+- 9 Blast & Scatter
+  - 9.1 Scatter Resolution
+  - 9.2 Blast Damage
+- 10 Conditions
+  - 10.1 Shroud
+- 11 Channeling
+  - 11.1 Channel Action
+  - 11.2 Strain
+  - 11.3 Perilous Acts
+  - 11.4 Contested Channels
+  - 11.5 Sustaining Powers
+  - 11.6 Channeling Attributes
+- 12 Auras
+  - 12.1 Aura Rules
+- 13 Horde Rules
+  - 13.1 Horde Profile
+  - 13.2 Horde Activations
+  - 13.3 Horde Behavior
+- 14 Token Reference
+- Appendix A: Void Knight Armor Tiers
+- Quick Reference
+  - Attack Sequence
+  - Scatter Sequence
+  - Channel Sequence
+  - Reaction Contest
+  - Shroud Check
+  - Rear Arc Reaction
+  - Smoke Persistence
+  - Downed
+  - Sustain
+
+## 0 Game Setup
+
+A game lasts the number of rounds that the mission sets. A round ends when every model has activated and all actions are resolved.
+
+**READY TOKENS.** At the start of each round, give each model a READY token. The token shows that the model has not activated this round. Remove the READY token when the model activates or reacts. A model that reacts while READY gets a SPENT token (Section 7.2).
+
+**ACTIVATION ORDER.** The player with fewer models chooses to go first or second. The first player activates one model and spends its AP on actions. Then the second player activates one model. The players alternate until every model has activated.
+
+**UNEVEN ACTIVATIONS (PvE).** When one side has no activations left in a round, the other side makes its remaining activations one after another. No one gets free tokens.
+
+**UNEVEN ACTIVATIONS (PvP).** If one player has fewer activations than the other in a round, that player gets 1 free OVERWATCH token for each activation they are short. When one of their models ends its activation, they can give it any of these tokens. This costs no AP, and is allowed even if the model took the OVERWATCH action.
+
+**ROUNDING.** If a rule tells you to round a value, always round down.
+
+**1d5.** Roll 1d10, halve the result and round up, for a result of 1 to 5. This is the only exception to rounding down.
+
+### 0.1 Table Setup
+
+Set up a 3' × 3' or 4' × 4' table with dense terrain. Include terrain that models can climb. Include open, exposed spaces and tight, closed-in spaces. Variety matters more than looks.
+
+**30" × 44" GAMES.** Two skirmish-size mats side by side make a 30" × 44" table. This size combines the strengths of the two formats below.
+
+**3' × 3' GAMES.** The smaller table favors melee forces. Games are usually faster and more chaotic.
+
+**4' × 4' GAMES.** The standard table gives ranged forces room to excel. Games usually have more tactical positioning and more standoffs.
+
+### 0.2 Deployment
+
+The leaders of the two forces make a WILL contest (Section 7.4). The winner chooses one: the deployment order or the deployment zone. In the example below, Player A won the contest and chose the deployment order.
+
+**DEPLOYMENT ORDER.** Player A sets up half their models (round down) in their deployment zone. Then Player B sets up half their models (round down). Then Player A sets up the rest of their models, and Player B does the same.
+
+**DEPLOYMENT ZONE.** Player B chooses a deployment zone. Player A uses the opposite zone.
+
+If the mission has its own deployment rules, use them instead.
+
+## 1 Model Profiles
+
+Each model has a profile. The profile lists the model's stats.
+
+### 1.1 Combat Stats
+
+**SIGNATURE** is the only stat where a lower value is better. For every other stat, a higher value is better.
+
+| Stat | Definition |
+|---|---|
+| SPEED (SPD) | The maximum distance in inches that the model can move in one Movement action. |
+| SIGNATURE (SIG) | The target number (TN) for attacks against this model. A lower SIG makes the model harder to hit: a model with SIG 3 is far harder to hit than a model with SIG 7. |
+| ARMOR (ARM) | Damage reduction. Subtract ARM from the hits before you apply wounds. Grunts have ARM 0–1, elites have 2, and armored troops have 3. |
+| WOUNDS (W) | The number of wounds the model can take. At 0 wounds, the model is DOWNED (Section 6.5). Most infantry have 1–2, elites have 3–5, and heavily armored elites can have more. |
+| ACTION POINTS (AP) | The AP that the model can spend on actions in each activation (Section 3.1). Most models have 2. Knights and elite enemies have 3. |
+
+### 1.2 Attributes
+
+A model uses an attribute when it resists an effect, endures a condition, takes a non-combat action, or channels a power. The attribute is the TN for that test. A higher attribute is better, because it makes the test easier to pass.
+
+| Attribute | Used for |
+|---|---|
+| BODY | Physical toughness. Use it to resist BURNED damage and harsh environments, and for feats of strength. It is also the scatter TN for LOBBED weapons (Section 9.1). |
+| MIND | Mental and electronic skill. Use it to resist hacking, jamming and sensor disruption, and for awareness tests. It is the channeling TN for hacking, tech abilities and studied arcane powers. |
+| WILL | Mental strength. Use it to resist fear, suppression and morale effects. It is the channeling TN for psychic powers, divine litanies and force-of-will abilities. |
+
+### 1.3 Baseline Profiles
+
+These baselines set the scale for every stat. All profiles are built relative to them.
+
+**Average human.** SPD 5" | SIG 5 | ARM 0 | W 1 | BODY 4 | MIND 4 | WILL 4. Competent but unremarkable. Expect it to fall quickly under focused fire.
+
+### 1.4 Stat Scale Reference
+
+| Value | SIGNATURE (lower is better) | Attributes (higher is better) |
+|---|---|---|
+| 1–2 | Legendary. Almost impossible to target. | Negligible. Fails almost every test. |
+| 3 | Elite. Hardened veterans and power-armored troops. | Poor. Unreliable under pressure. |
+| 4 | Skilled. Trained operatives. | Average. Functional but inconsistent. |
+| 5–6 | Average. A baseline human. | Above average. A trained human. |
+| 7–8 | Exposed. Large or slow targets. | Strong. Trained elites and augmented troops. |
+| 9 | Hit almost every time. Immobile or massive. | Exceptional. Legendary willpower or genius intellect. |
+
+## 2 Dice & Resolution
+
+Every roll in the game uses one system. Attacks, tests and Channel rolls all work the same way.
+
+### 2.1 The Standard Roll
+
+- Roll 4d10.
+- The situation sets the target number (TN). See Section 2.2.
+- Each die that rolls less than the TN scores 1 success.
+- Each die that rolls equal to the TN is a critical. It scores 2 successes (Section 2.4).
+
+A success on an attack roll is called a **HIT**.
+
+A test **passes** if it scores at least 1 success, unless the rule asks for more.
+
+### 2.2 Setting the TN
+
+| Roll | The TN is |
+|---|---|
+| Attack roll | The target's SIGNATURE, unless the weapon says otherwise. |
+| Skill test | The difficulty of the action, set by the mission or the rule. |
+| Attribute test | The tested model's BODY, MIND or WILL. |
+| Channel roll | The channeler's WILL or MIND, as the power says. |
+
+> **Playtest note:** Skill tests and attribute tests may merge into one kind of test later.
+
+The attacker's own stats do not set the TN for a standard attack. Traits, weapon keywords and special rules can give ADVANTAGE, rerolls or TN changes. Some rolls use the acting model's own attribute as the TN instead, for example LOBBED weapons and Channel rolls.
+
+### 2.3 Advantage & Disadvantage Dice
+
+Some rules give extra dice on a roll. These are ADVANTAGE dice.
+
+1. Add the ADVANTAGE dice to the standard 4, and roll all the dice together.
+2. Remove a number of dice equal to the ADVANTAGE: failed dice first, then single successes, then criticals.
+3. Count successes on the dice that remain.
+
+DISADVANTAGE works the other way: roll the extra dice, then remove criticals first, then single successes, then failed dice. ADVANTAGE and DISADVANTAGE change the odds, but they never change the maximum number of successes.
+
+ADVANTAGE and DISADVANTAGE on the same roll cancel one for one. For example, ADVANTAGE 2 and DISADVANTAGE 1 give ADVANTAGE 1.
+
+**Example:** A model with ADVANTAGE 1 rolls 5d10. It removes the worst die, then counts successes on the other 4 dice.
+
+### 2.4 Critical Hits
+
+A die that rolls exactly the TN is a **critical**. A critical scores 2 successes instead of 1. On an attack roll, a critical is a critical hit.
+
+### 2.5 Skill Tests
+
+A model makes a skill test when it tries a non-combat action that needs a roll, such as hacking an objective, breaching a door or giving aid.
+
+- Roll 4d10 against the action's TN.
+- If the model scores the required number of successes (1, unless the action says otherwise), the action succeeds as described.
+- If it does not, the action fails. Some actions describe a partial success.
+- A skill test has no damage step.
+
+*Check* and *save* mean the same as *test*. These rules use *test*.
+
+## 3 Actions & Action Points
+
+Almost every action costs 1 or more action points (AP). To take an action, announce which action the model takes. Then follow the steps for that action.
+
+### 3.1 Action Points
+
+Each model has an AP value on its profile. When the model activates, it can spend its AP on actions in any order. Unused AP is lost when the activation ends.
+
+### 3.2 Action Tags
+
+Every action has one or more tags. Conditions and special rules use tags to limit or change types of action. For example, "a Movement action" means any action with the Movement tag.
+
+| Tag | Actions |
+|---|---|
+| Movement | ADVANCE, COMMAND, DODGE, INTERACT, REPOSITION |
+| Attack | SHOOT, STRIKE |
+| Preparatory | BRACE, OVERWATCH |
+| Interact | INTERACT: First Aid, Hack, Operate, Pick Up |
+| Channel | CHANNEL: manifest a power or SUSTAIN one |
+| Command | COMMAND: swap auras, issue orders |
+| Reaction | DODGE, SHOOT, STRIKE |
+
+### 3.3 Core Actions
+
+
+
+#### Advance (1 AP) [Movement]
+
+The model moves up to its SPEED in inches. Each inch of difficult terrain costs 2" of movement (Section 4.3). The model cannot move through other models or impassable terrain unless it is a FLYER.
+
+#### Brace (1 AP) [Preparatory]
+
+Until it moves, this model can attack with HEAVY weapons even if it does not have STRONG.
+
+#### Channel (1 AP) [Channel]
+
+The model manifests a power from its profile. Roll 4d10 against the attribute that the power names (WILL or MIND). The power takes effect if the successes equal or exceed its STRAIN. See Section 11: Channeling.
+
+#### Command (1 AP) [Command, Movement]
+
+The model issues an order or swaps its active aura (Section 12.1).
+
+#### Dodge (1 AP) [Movement, Reaction]
+
+The model makes a BODY test and moves up to 1" for each success. As a reaction, DODGE is a contest against the triggering action (Section 7.3).
+
+#### Interact (1 AP) [Interact, Movement]
+
+INTERACT covers many actions, such as First Aid, hacking, operating objectives and picking up items. The model must:
+
+- be within 1" of its target,
+- not be within 1" of an enemy model, unless that enemy is the target, and
+- be able to take Movement actions.
+
+#### Overwatch (1 AP) [Preparatory]
+
+Place OVERWATCH tokens next to this model: 2 for a Knight, 1 for any other model. Some rules change this number. For example, Order of the Vigilant gives a Knight 3. A HORDE model can take this action only if it has WATCHER (Section 13.1).
+
+Spend 1 OVERWATCH token to make 1 reaction (Section 7). A model can hold more than one token. Remove any unused OVERWATCH tokens at the start of the model's next activation.
+
+#### Reposition (1 AP) [Movement]
+
+The model changes its stance to standing or PRONE. Then it moves up to half its SPEED in inches, using the ADVANCE rules.
+
+#### Shoot (1 AP) [Attack, Reaction]
+
+The model makes a ranged attack against a visible target in range. See Section 6: Attacks.
+
+#### Strike (1 AP) [Attack, Reaction]
+
+The model makes a melee attack against an enemy in its melee range (Section 6.3). See Section 6: Attacks.
+
+## 4 Terrain & Space
+
+
+
+### 4.0 Model Volume
+
+Every model takes up a fixed volume in space, whatever its pose. The volume has the shape of the model's base and rises straight up to the model's volume height. Use volumes, not sculpts, for every rule that measures distance or checks LoS.
+
+| Base | Volume height |
+|---|---|
+| 25mm | 30mm |
+| 28.5mm | 40mm |
+| 32mm | 45mm |
+| 40mm | 50mm |
+| 50mm | 60mm |
+| 60mm or larger, and oval bases | Agree with your opponent before the game. |
+
+> **Playtest note:** These heights are a starting point for GW-sized models. If a model clearly does not fit its base's height, agree its height with your opponent before the game.
+
+### 4.1 Line of Sight
+
+A model has line of sight (LoS) to a target if a straight line can join any part of its volume to any part of the target's volume, without passing through terrain or another model's volume.
+
+- Models block LoS, friendly and enemy alike. A model blocks LoS only where its volume is in the way, so a short model may not block LoS to a tall one.
+- A model in the way never gives cover.
+- Use volumes, never sculpts. A raised weapon or a banner outside the volume does not block LoS, and seeing it does not give LoS.
+
+When in doubt, look from table level.
+
+### 4.2 Cover
+
+A model is in cover if it is within 1" of terrain that obstructs the attacker's view of it. Cover gives +1 ARM against ranged attacks, not melee (Section 6.3). Cover ARM stacks with the model's own ARM.
+
+### 4.3 Difficult Terrain
+
+Difficult terrain includes rubble, water and dense undergrowth. Each inch that a model moves through difficult terrain costs 2" of its movement.
+
+### 4.4 Climbing
+
+A model can climb during any action in which it moves.
+
+- Measure the climb from the top of the model's volume.
+- Each inch climbed costs 2" of movement, as for difficult terrain.
+- A model cannot start a climb unless it can end its activation on flat ground.
+- The climb is complete when the top of the model's volume is above the edge of the surface. Place the model in base contact with that edge, or as near to it as possible.
+- The model can use any remaining SPEED as normal.
+
+### 4.5 Smoke
+
+Smoke is a circular template 120mm across, the size of a CD. It is infinitely tall. Smoke blocks all LoS: no model can draw LoS into, out of or through smoke, unless a special rule says otherwise.
+
+- A model with any part of its base on the smoke template is fully inside the smoke.
+- Models inside smoke have DISADVANTAGE 1 on all Attack and Interact actions.
+- TARGETED overrides smoke: a TARGETED model can be attacked as normal, whatever the smoke. Other effects that need a friendly model's LoS do not work through smoke, unless that model can see through it.
+
+**SMOKE PERSISTENCE.** At the start of each round, the player who placed the smoke rolls 1d10. If the result is equal to or less than the smoke's persistence TN, the smoke stays for this round, and its persistence TN drops by 1. Otherwise, remove the smoke before the round begins. Put a die next to the template to track the current TN.
+
+**SMOKE X** is a weapon keyword. X is the starting persistence TN. For example, SMOKE 7 stays for the first round on 7 or less, then on 6 or less, and so on. A higher X lets smoke-focused builds invest in more reliable cover.
+
+## 5 Facing
+
+Every model has a facing, which sets its front arc and its rear arc. Facing decides what a model can target, what it can react to, and how attacks from behind affect it.
+
+### 5.1 Determining Facing
+
+A model's facing is the centerline of its front arc. The front arc is the 180° in front of the model. The rear arc is the other 180°, behind it.
+
+- Humanoid models: the centerline points the way the chest faces.
+- Other models: the centerline points the way the head faces.
+- Unclear cases, such as vehicles, turrets and unusual sculpts: agree with your opponent during setup.
+
+A model keeps its facing until a move or a pivot changes it (Section 5.3). When a model moves, it can change its facing freely at the end of the move.
+
+### 5.2 Front Arc Rules
+
+- A model can draw LoS only to targets in its front arc, unless a special rule says otherwise.
+- A model can attack only models in its front arc.
+- A model can react only to actions by models in its front arc, unless the rear arc rules apply (Section 5.3).
+
+### 5.3 Rear Arc Rules
+
+An attack from the target's rear arc adds 1 to the weapon's PEN for that attack. A weapon without PEN counts as PEN 1.
+
+**REACTING TO THE REAR ARC.** A model can react to a model in its rear arc only if both of these are true:
+
+- The triggering model is within 8" of the reacting model.
+- The triggering model does not have SHROUD.
+
+If both are true, the reacting model may pivot before it resolves its reaction. The pivot is free, but the model still pays for the reaction as normal (Section 7.2). After the pivot, the triggering model must be in the reacting model's front arc. The new facing stays after the reaction resolves.
+
+A rear arc reaction has DISADVANTAGE 1, for the haste and confusion of a threat from behind.
+
+**Example:** Player A moves a weak model into the rear arc of Player B's elite. Player B reacts, and the elite pivots to face it. Now the elite faces away from Player A's main threat. In its next activation, that threat approaches from the elite's new rear arc.
+
+## 6 Attacks
+
+
+
+### 6.1 Attack Resolution Sequence
+
+| Step | Action |
+|---|---|
+| 1 | Declare the target. Check that the target is in the attacker's front arc and in range. For a ranged attack, check LoS. For a melee attack, check that the target is in melee range (Section 6.3). |
+| 2 | Check for reactions (Section 7). If a model reacts, resolve the contest (Section 7.4). |
+| 3 | Roll 4d10, plus any ADVANTAGE or DISADVANTAGE dice, against the target's SIGNATURE (or the weapon's TN, if it has one). |
+| 4 | Count the hits. A die equal to the TN is a critical: 2 hits. |
+| 5 | Apply weapon keywords that change hits or ARM, such as HEADSHOT and PEN. |
+| 6 | Subtract the target's ARM from the hits. The remaining hits are wounds. If at least 1 wound remains, add the weapon's BRUTAL wounds. |
+| 7 | Apply the wounds. A model at 0 wounds is DOWNED. Any further damage to a DOWNED model makes it a CASUALTY. |
+
+### 6.2 Ranged Attacks
+
+- The attacker must have LoS to the target.
+- The target must be within the weapon's range, if the weapon lists one (Section 8.1).
+- The target must be in the attacker's front arc.
+- The target must not be within 1" of a model that is friendly to the attacker.
+- The target's SIGNATURE sets the TN.
+- Cover gives the target +1 ARM (Section 4.2).
+
+### 6.3 Melee Attacks
+
+- A model's **melee range** is 1", or X" with a REACH (X) weapon. The target must be in the attacker's melee range and front arc.
+- Melee attacks do not bypass ARM: subtract the target's ARM, as for any attack. Cover gives no ARM against melee.
+- The target can always react with a STRIKE or a DODGE, at no cost (Section 7.1).
+
+### 6.4 Applying Damage
+
+Subtract the target's ARM from the hits. Each hit that remains deals 1 wound. Only the BRUTAL keyword makes a weapon deal extra damage.
+
+### 6.5 Downed & Casualties
+
+A model at 0 wounds is DOWNED. A DOWNED model cannot activate or react, and conditions do not affect it. It stays on the table and can be targeted. Any damage to a DOWNED model makes it a CASUALTY: remove it from play.
+
+At the end of each round, every model that is still DOWNED becomes a CASUALTY.
+
+**FIRST AID.** A friendly model within 1" of a DOWNED model can take the INTERACT action to give First Aid. No test is needed. The DOWNED model returns to 1 wound.
+
+**HEALING.** A model with HEALING (X) can heal a DOWNED model instead. It restores 1 wound per success, minimum 1, so it is never worse than First Aid.
+
+**ACTIVATING AFTER FIRST AID.** If a model became DOWNED while it still had its READY token, it gets a SPENT token when it recovers.
+
+## 7 Reactions
+
+
+
+### 7.1 When to React
+
+**AGAINST A STRIKE.** Any model that is the target of a STRIKE can react with a STRIKE or a DODGE. This includes HORDE models. The reaction is free: it needs no READY or OVERWATCH token, and it costs no AP. The arc rules still apply (Section 5.2).
+
+**OTHER REACTIONS.** A model that is READY or has an OVERWATCH token can declare a reaction when:
+
+- it sees an enemy model take an action in its front arc,
+- it is the target of a SHOOT action, or
+- an enemy in its rear arc meets the rear arc conditions (Section 5.3).
+
+### 7.2 Who Can React
+
+| Model state | Can it react? |
+|---|---|
+| Target of a STRIKE | Yes, with a STRIKE or a DODGE. It costs nothing (Section 7.1). |
+| Has an OVERWATCH token | Yes. Remove 1 OVERWATCH token. A model that has a token must spend it, even if it is READY. |
+| READY (has not activated), no OVERWATCH token | Yes. Replace its READY token with a SPENT token. It loses 1 AP in its activation. |
+| Not READY and no OVERWATCH tokens | No. |
+| HORDE model | Only against a STRIKE, or by spending an OVERWATCH token (Section 13.1). |
+
+### 7.3 Reaction Types
+
+
+
+#### Shoot
+
+Declare a ranged attack against the triggering model. Resolve both actions as a contest (Section 7.4).
+
+#### Strike
+
+Declare a melee attack against the triggering model. Resolve both actions as a contest (Section 7.4).
+
+#### Resolving Dodge vs Shoot
+
+Roll 4d10 against the dodging model's own BODY. This is a contest (Section 7.4).
+
+- If the dodging model wins, the DODGE succeeds. The model moves up to 1" per success at once, in any direction. The attack then resolves against its new position. If the model reaches cover, it gains cover ARM. If it leaves the attacker's LoS, the attack misses.
+- If the attacker wins, the hits resolve first. Then the dodging model moves, if it survives.
+
+#### Resolving Dodge vs Strike
+
+Roll 4d10 against the dodging model's own BODY. This is a contest (Section 7.4).
+
+- If the dodging model wins, the DODGE succeeds. The model moves up to 1" per success at once, away from the attacker. If it leaves the attacker's melee range, the attack misses.
+- If the attacker wins, the hits resolve first. Then the dodging model moves, if it survives.
+
+### 7.4 Resolving Contests
+
+When a reaction starts a contest, both models roll at the same time. The model with more successes **wins the contest**. If both score the same, the model with the highest successful die wins. If that is also equal, the activating model wins. The activating model is the model whose action triggered the reaction.
+
+The winner resolves its action first. Then the other model resolves its action, if it can. The second action resolves in the situation that the first action leaves: if the first action makes the second action impossible, the second action does not resolve.
+
+A DODGE **succeeds** if the dodging model wins the contest. It moves first, and the attack then resolves against its new position. If the attacker wins, the attack resolves first, and the dodging model moves afterwards if it survives.
+
+**Example:** A model dodges a shot and wins the contest. The dodge resolves first, and the model moves into cover. The shot then resolves against the model's new position, and the model gets +1 ARM from cover.
+
+## 8 Weapon Keywords & Range
+
+Weapon keywords make each weapon distinct. Every keyword works inside the attack sequence (Section 6.1). No keyword adds a separate resolution system.
+
+### 8.1 Range
+
+A ranged weapon can list a minimum range, a maximum range, or both. The weapon can target only models beyond its minimum range and within its maximum range. If a weapon lists no range, its range is unlimited: only LoS limits it.
+
+### 8.2 Keyword Reference
+
+| Keyword | Rule |
+|---|---|
+| ACCURATE (X) | Attacks with this weapon gain ADVANTAGE X. |
+| ANTI-(X) | When attacking targets with the X keyword, roll with 6 dice instead of 4. |
+| BLAST (X) | Affected models immediately suffer X hits. |
+| BRUTAL (X) | If at least 1 hit gets through ARM, add X wounds. |
+| BURN (X) | If the attack scores at least 1 success, the target gains X BURNED tokens. |
+| CLEAVE (X) | Melee attacks made with this weapon may also affect visible enemies within X" of the original target. |
+| COMBO | Up to two weapons with COMBO count as a single weapon for loadout requirements, and COMBO weapons ignore CUMBERSOME. A model may attack with each of its COMBO weapons in the same activation, but never both in the same action: the second of those attacks is made with DISADVANTAGE 1. |
+| CUMBERSOME | Occupies one hand at all times, but still requires two hands to attack with. |
+| GUIDED | Attacks with this weapon against a TARGETED model ignore all DISADVANTAGE and need no line of sight. |
+| HEADSHOT | Each critical with this weapon scores 4 hits instead of 2. Every critical in the attack counts. |
+| HEAVY | Unless the bearer has STRONG, it must take the BRACE action before attacking with this weapon. |
+| IMBUED | As a 1 AP action, the wielder can imbue this weapon with a channeled power. The weapon gains one of these: BRUTAL 1, BURN 1 or +1 PEN. |
+| INDIRECT | No LoS to the target is needed, but an attack without LoS has DISADVANTAGE 2. |
+| LOBBED | This profile is thrown. Use the thrower's BODY as the TN instead of SIG, or instead of the X in SCATTER (X). Fired from a MUNITIONS (X) weapon, it is launched instead: it loses LOBBED and gains SCATTER 6. |
+| MUNITIONS (X) | This weapon chooses a profile from the X list each time it fires. A LOBBED profile fired this way is launched, not thrown: it loses LOBBED and gains SCATTER 6. |
+| PARRY | Melee attacks against the bearer of this weapon have DISADVANTAGE 1. |
+| PEN (X) | Reduce the target's ARM by X before applying any hits. |
+| PINNING (X) | If at least one hit is scored, the target gains X PINNED tokens, even if no wounds are dealt. |
+| RANGE (X) | Only models within the listed range are eligible targets for this weapon. |
+| REACH (X) | This model's melee range with this weapon is X" instead of 1". |
+| SCATTER (X) | Place an impact marker where the model is aiming. Roll 4d10 against TN X. For each failed die, the marker scatters 1", all in one random direction (use a d10 as the pointer, or a scatter template). |
+| SCATTER TWICE (X) | Place an impact marker where the model is aiming. Roll 4d10 against TN X. For each failed die, the marker scatters 2", all in one random direction (use a d10 as the pointer, or a scatter template). |
+| SHIELD | This model's ARM is 1 higher against attacks from its front arc. |
+| SILENT | Firing this weapon does not break SHROUD, and its attacks cannot trigger reactions (including OVERWATCH). |
+| SMOKE (X) | Smoke blocks all LoS into, out of and through it. Models inside smoke have DISADVANTAGE 1 on Attack and Interact actions. X is the starting persistence TN: at the start of each round, roll 1d10. On the current TN or less, the smoke stays and the TN drops by 1; otherwise remove it (rulebook 4.5). |
+| STUN (X) | If the attack scores at least 1 success, the target gains X STUNNED tokens. |
+| SWEEP (X) | Ranged attacks made with this weapon may also affect visible enemies within X" of the declared target. |
+| TEMPLATE (B) | This weapon uses a Blast Template to determine its targets. |
+| TEMPLATE (L) | This weapon uses a Large Teardrop Template to determine its targets. |
+| TEMPLATE (S) | This weapon uses a Small Teardrop Template to determine its targets. |
+| VOLATILE | Immediately after an attack with this weapon, the wielder makes a MIND test. Each failed die deals 1 wound to the wielder. Nothing can prevent these wounds. |
+
+## 9 Blast & Scatter
+
+
+
+### 9.1 Scatter Resolution
+
+1. Choose a target model or a point on the table. Place an impact marker there.
+2. Roll 4d10 against the weapon's SCATTER value (SCATTER X), or against the attacker's BODY if the weapon is LOBBED.
+3. For each failed die, the marker scatters 1" (2" for SCATTER TWICE). All of it goes in one random direction: roll a d10 and use it as a pointer, or use a scatter template. If no die fails, it is a direct hit: the marker does not move.
+4. If the target dodges, the scatter still starts from the original point. After all reactions resolve, every model in the blast is affected.
+
+### 9.2 Blast Damage
+
+When the landing point is set, every model in the blast is affected. A BLAST weapon deals the fixed number of hits on its profile. ARM applies as normal. PEN and BRUTAL apply to BLAST weapons as normal.
+
+**SHROUD AND BLAST.** A model with SHROUD gains +1 ARM against BLAST weapons. This stacks with cover (Section 10.1).
+
+> **Design note:** BLAST weapons saturate an area instead of aiming at a model. Scatter, ARM and SHROUD keep them in check.
+
+## 10 Conditions
+
+Tokens on the model's base track its conditions. A model can have more than one token of the same condition: for example, PINNING 2 gives 2 PINNED tokens. The **Removed by** column says when tokens come off. Different conditions stack freely.
+
+| Condition | Effect | Applied by | Removed by |
+|---|---|---|---|
+| BURNED | On activation, make a BODY test. Fail: 1 wound per BURNED token (bypasses ARM). Pass: no wounds. Remove one token after the test either way. | Incendiary weapons, BURN (X) | REPOSITION (1 AP) clears all remaining BURNED tokens. |
+| PINNED | Cannot take Movement actions (including INTERACT). May still take Attack and Channel actions. | Suppressive weapons, PINNING (X), abilities | Remove one PINNED token at the end of activation. |
+| STUNNED | Can take Movement actions. Cannot take Attack or Channel actions next activation. | Concussive weapons, some melee, STUN (X) | Remove one STUNNED token at the end of activation. |
+| PRONE | Lying flat. For LoS, this model's volume is only as tall as its base, so low terrain can hide it. It cannot ADVANCE or DODGE. It moves with REPOSITION, which can also make it stand up. | REPOSITION | REPOSITION |
+| HUNKERED | Dug in behind its armor (HUNKER, taken in place of REPOSITION). It moves at half SPEED and its height does not change, but it treats its ARM as 1 higher. | HUNKER | Moving or taking another action |
+| BLIND | Cannot make ranged attacks. | Flashbangs, gas, abilities, blinding weapons | Remove one BLIND token at the end of activation. |
+| DOWNED | Cannot activate, react, or be affected by conditions. May be targeted: any damage makes it a CASUALTY. | Reduced to 0 wounds | First Aid (INTERACT by a friendly model). Otherwise it becomes a CASUALTY at the end of the round. |
+| INSPIRED | ADVANTAGE 1 on WILL tests and WILL contests made to resist effects (fear, suppression, psychic powers). Does not apply to Channel rolls. | INSPIRING (X) | Leaving the INSPIRING range |
+| TARGETED | All incoming attacks gain ADVANTAGE 1. This model loses SHROUD and cannot gain it. | Hackers, spotters, abilities, DETECT (X) | MIND test passed when activated. |
+| SHROUD | Concealed: this model cannot be the target of a ranged attack, and enemies cannot react to it unless its own action breaks SHROUD. It gains +1 ARM against BLAST. Firing a non-SILENT weapon breaks SHROUD, and TARGETED removes it. Only models with STEALTH can gain SHROUD: they deploy with it, and regain it by ending an action in cover and not in an enemy's melee range. A camo marker may stand in for the model while it is hidden. | STEALTH: deploys with it; regained by ending an action in cover, out of every enemy's melee range | Firing a non-SILENT weapon, or gaining TARGETED. |
+| HACKED | Must pass a MIND test or become BLIND and PINNED. Only affects models with the HACKABLE keyword. | Hackers (HACKABLE targets only) | MIND test passed when activated. |
+| JAMMED | Must pass a MIND test or become BLIND and STUNNED. Only affects models with the HACKABLE keyword. | Hackers (HACKABLE targets only) | MIND test passed when activated. |
+
+**†** HACKED and JAMMED affect only models with the HACKABLE keyword. Some high-end equipment gives this keyword as a tradeoff. Only Hacker profiles can apply these conditions.
+
+### 10.1 Shroud
+
+Check SHROUD at the end of each action, not at the end of the activation. If a model has SHROUD at the end of an action, it had SHROUD for that whole action.
+
+- Only a model with STEALTH can have SHROUD. It deploys with SHROUD, and gains it again when it ends an action in cover and not in an enemy model's melee range (Section 6.3).
+- A model with SHROUD cannot be the target of a ranged attack. Enemies cannot react to it, unless its own action breaks SHROUD.
+- A model with SHROUD gains +1 ARM against BLAST weapons. This stacks with cover ARM.
+- TARGETED removes SHROUD at once.
+- Firing a non-SILENT weapon breaks SHROUD. The model can regain SHROUD with a later action that ends in cover.
+- A model with SHROUD that enters an enemy's rear arc cannot trigger a rear arc reaction (Section 5.3).
+
+**Example:** A model with 2 AP fires a non-SILENT weapon and loses SHROUD. It spends its second AP to move into cover. It regains SHROUD at the end of that action.
+
+## 11 Channeling
+
+Channeling covers every power that uses a model's mental attributes: psychic abilities, arcane spells, divine litanies, hacking attacks and tech abilities. All channeled powers use the same rules.
+
+### 11.1 Channel Action
+
+A model spends 1 AP to take the CHANNEL action. It chooses a power from its profile and rolls 4d10 against the attribute that the power names (WILL or MIND). The power's STRAIN sets the number of successes it needs.
+
+### 11.2 Strain
+
+Every channeled power has a STRAIN value. The power takes effect only if the channeler scores successes equal to or greater than its STRAIN. A higher STRAIN means a harder, more powerful ability.
+
+| STRAIN | Successes needed | Chance at WILL or MIND 6 |
+|---|---|---|
+| 1 | 1 or more | About 97%. Trivial for trained channelers. |
+| 2 | 2 or more | About 85%. Reliable workhorse powers. |
+| 3 | 3 or more | About 58%. A real gamble. |
+| 4 | 4 or more | About 29%. Dramatic and high-risk. |
+| 5 | 5 or more | About 9%. Desperate. |
+
+### 11.3 Perilous Acts
+
+If a Channel roll scores 0 successes, it is a **Perilous Act**:
+
+- the power fails,
+- the channeler takes 1 wound, which bypasses ARM, and
+- the channeler gains STUNNED.
+
+The backlash can be psychic, arcane or a system overload, depending on the source of the power.
+
+### 11.4 Contested Channels
+
+An enemy that is the target of an offensive power can contest it. The target rolls 4d10 against the attribute that the power names: usually WILL for psychic effects and MIND for hacking. Resolve the contest as in Section 7.4. Contesting costs the target nothing. If the target wins, the power fails.
+
+### 11.5 Sustaining Powers
+
+Some powers can be sustained after the round in which they are manifested. A sustained power stays active while the channeler spends 1 AP in each of its activations to SUSTAIN it. Sustaining needs no roll: the AP is the cost of focus. If the channeler cannot or does not spend the AP, the power ends at once. The power also ends if the channeler is DOWNED.
+
+### 11.6 Channeling Attributes
+
+| Attribute | Source and theme |
+|---|---|
+| WILL | Psychic powers, divine litanies and force-of-personality abilities. The channeler forces its will on reality. |
+| MIND | Hacking, tech abilities and studied arcane magic. The channeler applies intellect and training. |
+
+Each power names the attribute it uses. A model's CHANNEL (X) trait says which powers it can manifest: those that use attribute X. A model with both CHANNEL (WILL) and CHANNEL (MIND) can use powers of either kind.
+
+## 12 Auras
+
+Some models give passive effects to nearby friendly models. These effects are aura traits on the model's profile.
+
+### 12.1 Aura Rules
+
+An aura is a passive trait with a listed range. Every friendly model within that range gets the aura's effect. An aura needs no roll and no AP. It is active while its model is on the table and not DOWNED.
+
+**SWITCHING AURAS.** A model with more than one aura can have only one aura active at a time. It can take the COMMAND action (1 AP) to change which aura is active. COMMAND is a Movement action, so a PINNED model cannot swap auras.
+
+**Example:** A Knight has two litanies. Swapping between them costs 1 AP that the Knight cannot spend on combat. The player must choose between attacking and changing the aura to suit the situation.
+
+## 13 Horde Rules
+
+**The Horde** is the side that the rules control in PvE: every enemy model. A **HORDE model** is an enemy with the HORDE keyword, the rank and file. Rules for HORDE models apply only to them.
+
+> **Playtest note:** Full Horde activation and scaling rules wait for playtesting. Use these baseline rules until then.
+
+### 13.1 Horde Profile
+
+- Enemy models are never DOWNED. An enemy model at 0 wounds becomes a CASUALTY.
+- A HORDE model cannot take the OVERWATCH action unless it has WATCHER. A HORDE model reacts only to a STRIKE (Section 7.1) or by spending an OVERWATCH token.
+
+### 13.2 Horde Activations
+
+Most enemy units have 2 AP. The Horde activates its units in order of threat value, highest first. A unit's threat value is its Threat Cost; on a tie, the players choose. The Horde alternates activations with the players, as if it were a player. When the players have no activations left, the Horde makes its remaining activations one after another (Section 0). SWARM units with the same profile activate together as one group, and resolve their actions at the same time.
+
+### 13.3 Horde Behavior
+
+Each enemy unit takes the action that is worst for the players. Play enemy units as competent but not all-knowing.
+
+- Melee units take the shortest path to the Knights and avoid terrain hazards.
+- Ranged units move to get Knights in range, and stay in cover where they can.
+- Enemy units take cover when they can. They stop before they step around a corner into the open.
+- When they move, they take the safest and shortest route available.
+
+Enemy units do not:
+
+- change their movement to avoid setting off a mine,
+- move into hazardous terrain on purpose, or
+- attack a model that is not an immediate threat to them in preference to one that is.
+
+## 14 Token Reference
+
+Place each token on or next to its model's base, so that it is clear which model it belongs to.
+
+| Token | Meaning |
+|---|---|
+| READY | The model has not activated this round. Remove it when the model activates or reacts. |
+| SPENT | The model reacted before it activated. It loses 1 AP in its activation this round. |
+| OVERWATCH | The model took the OVERWATCH action, or got a free token for uneven model counts. Remove 1 token each time the model uses one to react. Remove unused tokens at the start of the model's next activation. |
+| PINNED | See Section 10. |
+| STUNNED | See Section 10. |
+| BURNED | A model can have more than one. Each token is one active source of fire. See Section 10. |
+| BLIND | See Section 10. |
+| TARGETED | See Section 10. |
+| HACKED | See Section 10. |
+| JAMMED | See Section 10. |
+| PRONE, HUNKERED, INSPIRED, SHROUD | See Section 10. |
+| DOWNED | The model is at 0 wounds. See Section 6.5. |
+| Impact marker | Marks where a BLAST weapon lands during scatter. See Section 9. |
+
+## Appendix A: Void Knight Armor Tiers
+
+Void Knights are elite warriors in powered armor. Every Knight has the same base attributes: BODY 6, MIND 6, WILL 6. A Knight's armor sets its base combat stats. An Order can change one attribute or give a special trait.
+
+| Armor | SPD | SIG | ARM | Wounds | Traits |
+|---|---|---|---|---|---|
+| Recon | 8 | 5 | 1 | 2 | HUNKER, INTERACT ADVANTAGE 1, STEALTH |
+| Reinforced | 6 | 7 | 2 | 3 | HUNKER, INDOMITABLE, INTERACT DISADVANTAGE 1 |
+| Tactical | 7 | 6 | 2 | 3 | HUNKER |
+| Breacher | 5 | 8 | 3 | 4 | HUNKER, INDOMITABLE, INTERACT DISADVANTAGE 2 |
+
+A strike team has 3 Knights. Heavier teams are more durable but struggle with objectives. Lighter teams are fast and good at missions, but fragile under sustained fire. Mixed teams cover more roles but expose individual weaknesses.
+
+## Quick Reference
+
+
+
+### Attack Sequence
+
+Declare the target (front arc, plus LoS or melee range) → Check for reactions → Roll 4d10 against SIGNATURE → Count hits (a die equal to the TN = 2 hits) → Apply keywords → Subtract ARM, then add BRUTAL if a wound got through → Apply wounds
+
+### Scatter Sequence
+
+Roll 4d10 against SCATTER X (BODY if LOBBED) → Each failed die = 1" of scatter (2" for SCATTER TWICE), all in one random direction → No failed dice = direct hit
+
+### Channel Sequence
+
+Choose a power → Roll 4d10 against WILL or MIND → Successes ≥ STRAIN = the power works → 0 successes = Perilous Act (1 wound, STUNNED) → Offensive powers can be contested
+
+### Reaction Contest
+
+Both roll → More successes wins → Tie: highest successful die wins → Still tied: the activating model wins → The winner resolves first; the second action resolves if it still can. Any model can react to a STRIKE for free.
+
+### Shroud Check
+
+STEALTH models only. Check at the end of each action. In cover and out of every enemy's melee range = SHROUD. Fires a non-SILENT weapon = SHROUD lost. TARGETED = SHROUD lost. SHROUD gives +1 ARM against BLAST.
+
+### Rear Arc Reaction
+
+Triggering model within 8" and without SHROUD = may pivot (free), then react with DISADVANTAGE 1. The new facing stays after the reaction.
+
+### Smoke Persistence
+
+Start of each round: roll 1d10. Result ≤ the current TN (starts at X, from SMOKE X) = the smoke stays, and the TN drops by 1. Result > the current TN = remove the smoke.
+
+### Downed
+
+0 wounds = DOWNED. Cannot act or react. Can be targeted: any damage = CASUALTY. First Aid (INTERACT, within 1") restores 1 wound; HEALING restores 1 per success, minimum 1. End of round: every DOWNED model becomes a CASUALTY.
+
+### Sustain
+
+Spend 1 AP in each activation to SUSTAIN an active power. No roll. The power ends if the AP is not spent or the channeler is DOWNED.
