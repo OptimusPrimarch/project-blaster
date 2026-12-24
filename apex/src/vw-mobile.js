@@ -27,16 +27,21 @@
    report refresh (search, sort, paging). */
 (function () {
   function label(root) {
-    var tables = (root || document).querySelectorAll('.a-IRR-reportView table.a-IRR-table');
+    var tables = (root || document).querySelectorAll('.a-IRR-reportView table.a-IRR-table, table.t-Report-report');
     Array.prototype.forEach.call(tables, function (t) {
       var names = {};
-      Array.prototype.forEach.call(t.querySelectorAll('th.a-IRR-header'), function (th) {
+      Array.prototype.forEach.call(t.querySelectorAll('th[id]'), function (th) {
         names[th.id] = (th.textContent || '').trim();
         th.parentNode.classList.add('vw-hrow');
       });
       Array.prototype.forEach.call(t.querySelectorAll('td[headers]'), function (td) {
         var n = names[td.getAttribute('headers')];
-        if (n) { td.setAttribute('data-label', n); }
+        if (n) {
+          /* Centered or right-aligned columns are numbers: they sit side by side on the card. */
+          var al = t.classList.contains('vw-stack') ? '' : getComputedStyle(td).textAlign;
+          if (/center|right|end/.test(al)) { td.classList.add('vw-num'); }
+          td.setAttribute('data-label', n);
+        }
       });
       t.classList.add('vw-stack');
     });

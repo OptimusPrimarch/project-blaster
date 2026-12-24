@@ -21,123 +21,6 @@ wwv_flow_imp_page.create_page(
 ,p_page_component_map=>'14'
 );
 wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(71000000000002)
-,p_plug_name=>'Mobile Menu Fix'
-,p_static_id=>'mobile-menu-fix'
-,p_region_template_options=>'#DEFAULT#'
-,p_escape_on_http_output=>'Y'
-,p_plug_template=>3374665444246510938
-,p_plug_display_sequence=>8990
-,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'<style>',
-'/* Voidwatch: phone layout for every page (inlined on the Global Page).',
-'   No ampersands in this file: APEX would treat them as substitutions. */',
-'',
-'/* Touch screens: iPhones zoom the page in when a field under 16px is tapped,',
-'   and small buttons are hard to hit, so raise both. */',
-'@media (pointer: coarse) {',
-'  input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea { font-size: 16px; }',
-'  .t-Button--small { min-height: 40px; padding-left: 12px; padding-right: 12px; }',
-'  .a-IRR-button--pagination, .t-Button--closeAlert { min-width: 40px; min-height: 40px; }',
-'}',
-'',
-'@media (max-width: 640px) {',
-'  /* Region buttons wrap onto a second line instead of running off screen. */',
-'  .t-Region-buttons { flex-wrap: wrap; gap: 6px; height: auto; }',
-'  .t-Region-buttons-left, .t-Region-buttons-right { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }',
-'  .t-Region-buttons-right { justify-content: flex-end; flex: 1 1 0; }',
-'  .t-Region-buttons .t-Button { margin: 0; }',
-'',
-'  /* Report search bar fits the screen. */',
-'  .a-IRR-search, .a-IRR-searchFieldContainer { min-width: 0; max-width: 100%; }',
-'',
-'  /* Reports: each row becomes a card, each value gets its column name above it',
-'     (vw-mobile.js copies the names into data-label). Numbers sit side by side. */',
-'  .a-IRR-reportView .a-IRR-table tr.vw-hrow { display: none; }',
-'  /* The sticky-header widget pulls the table up by the header height; undo that once the header is hidden. */',
-'  .a-IRR-reportView .t-fht-thead { display: none; }',
-'  .a-IRR-reportView table.a-IRR-table.vw-stack { margin-top: 0 !important; }',
-'  .a-IRR-reportView table.a-IRR-table.vw-stack,',
-'  .a-IRR-reportView table.a-IRR-table.vw-stack > tbody { display: block; width: 100%; }',
-'  .a-IRR-reportView .vw-stack tr { display: block; padding: 10px 12px; border-bottom: 1px solid var(--ut-component-border-color, #444); }',
-'  .a-IRR-reportView .vw-stack td[data-label] { display: block; height: auto; border: 0; padding: 3px 0; line-height: 1.4;',
-'    text-align: left; white-space: normal; }',
-'  .a-IRR-reportView .vw-stack td[data-label]::before { content: attr(data-label); display: block; font-size: .7rem;',
-'    font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .65; }',
-'  .a-IRR-reportView .vw-stack td[data-label]:first-child { font-size: 1.05rem; font-weight: 700; }',
-'  .a-IRR-reportView .vw-stack td[data-label]:first-child::before { display: none; }',
-'  .a-IRR-reportView .vw-stack td[data-label].u-tC,',
-'  .a-IRR-reportView .vw-stack td[data-label].u-tR { display: inline-block; min-width: 3.4em; margin-right: 4px; text-align: center; }',
-'  .a-IRR-reportView .vw-stack td[data-label]:empty { display: none; }',
-'}',
-'</style>',
-'<script>',
-'/* Voidwatch: keep the side menu open on phones.',
-'   Universal Theme closes the left navigation whenever the "apexwindowresized"',
-'   event fires on a small screen. That event comes from real resizes (phones',
-'   resize the page when the address bar slides) and is also sent by page code',
-'   without any resize at all (seen on Home right after the menu opened), so the',
-'   menu snapped shut. This handler is bound before the theme''s (at',
-'   DOMContentLoaded, before jQuery''s ready handlers run) and swallows the event',
-'   while the menu is open unless the width really changed, e.g. on rotation. */',
-'(function () {',
-'  var lastWidth = window.innerWidth;',
-'  document.addEventListener(''DOMContentLoaded'', function () {',
-'    if (!window.apex) { return; }',
-'    apex.jQuery(window).on(''apexwindowresized'', function (e) {',
-'      var w = window.innerWidth;',
-'      var sameWidth = Math.abs(w - lastWidth) < 2;',
-'      lastWidth = w;',
-'      if (sameWidth) {',
-'        if (document.body.classList.contains(''js-navExpanded'')) { e.stopImmediatePropagation(); }',
-'      }',
-'    });',
-'  });',
-'})();',
-'',
-'/* Voidwatch: phone-friendly reports. On small screens vw-mobile.css shows each',
-'   report row as a card; this copies each column heading onto its cells',
-'   (data-label) so the card can name every value. Runs on load and after every',
-'   report refresh (search, sort, paging). */',
-'(function () {',
-'  function label(root) {',
-'    var tables = (root || document).querySelectorAll(''.a-IRR-reportView table.a-IRR-table'');',
-'    Array.prototype.forEach.call(tables, function (t) {',
-'      var names = {};',
-'      Array.prototype.forEach.call(t.querySelectorAll(''th.a-IRR-header''), function (th) {',
-'        names[th.id] = (th.textContent || '''').trim();',
-'        th.parentNode.classList.add(''vw-hrow'');',
-'      });',
-'      Array.prototype.forEach.call(t.querySelectorAll(''td[headers]''), function (td) {',
-'        var n = names[td.getAttribute(''headers'')];',
-'        if (n) { td.setAttribute(''data-label'', n); }',
-'      });',
-'      t.classList.add(''vw-stack'');',
-'    });',
-'  }',
-'  document.addEventListener(''DOMContentLoaded'', function () {',
-'    label();',
-'    if (window.apex) {',
-'      apex.jQuery(document).on(''apexafterrefresh'', function (e) { label(e.target); });',
-'    }',
-'  });',
-'})();',
-'</script>'))
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'expand_shortcuts', 'N',
-  'output_as', 'HTML')).to_clob
-);
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(71000000000003)
-,p_plug_name=>'Rules Term Data'
-,p_static_id=>'rules-term-data'
-,p_region_template_options=>'#DEFAULT#'
-,p_plug_template=>3374665444246510938
-,p_plug_display_sequence=>9010
-,p_plug_source=>'vw_fmt.print_terms_js;'
-,p_plug_source_type=>'NATIVE_PLSQL'
-);
-wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000000001)
 ,p_plug_name=>'Rules Term Popups'
 ,p_static_id=>'rules-term-popups'
@@ -145,6 +28,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_escape_on_http_output=>'Y'
 ,p_plug_template=>3374665444246510938
 ,p_plug_display_sequence=>9000
+,p_plug_display_point=>'BODY'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '<style>',
 '/* Voidwatch: rules-term chips and their popup */',
@@ -246,6 +130,169 @@ wwv_flow_imp_page.create_page_plug(
 '  }, true);',
 '  document.addEventListener(''keydown'', function (e) { if (e.key === ''Escape'') { hide(); } });',
 '  window.addEventListener(''scroll'', hide, { passive: true });',
+'})();',
+'</script>'))
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'expand_shortcuts', 'N',
+  'output_as', 'HTML')).to_clob
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000000002)
+,p_plug_name=>'Mobile Menu Fix'
+,p_static_id=>'mobile-menu-fix'
+,p_region_template_options=>'#DEFAULT#'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>3374665444246510938
+,p_plug_display_sequence=>8990
+,p_plug_display_point=>'BODY'
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'<style>',
+'/* Voidwatch: phone layout for every page (inlined on the Global Page).',
+'   No ampersands in this file: APEX would treat them as substitutions. */',
+'',
+'/* Touch screens: iPhones zoom the page in when a field under 16px is tapped,',
+'   and small buttons are hard to hit, so raise both. */',
+'@media (pointer: coarse) {',
+'  input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea { font-size: 16px; }',
+'  .t-Button--small { min-height: 40px; padding-left: 12px; padding-right: 12px; }',
+'  .a-IRR-button--pagination, .t-Button--closeAlert { min-width: 40px; min-height: 40px; }',
+'}',
+'',
+'@media (max-width: 640px) {',
+'  /* Region buttons wrap onto a second line instead of running off screen. */',
+'  .t-Region-buttons { flex-wrap: wrap; gap: 6px; height: auto; }',
+'  .t-Region-buttons-left, .t-Region-buttons-right { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }',
+'  .t-Region-buttons-right { justify-content: flex-end; flex: 1 1 0; }',
+'  .t-Region-buttons .t-Button { margin: 0; }',
+'',
+'  /* Report search bar fits the screen. */',
+'  .a-IRR-search, .a-IRR-searchFieldContainer { min-width: 0; max-width: 100%; }',
+'',
+'  /* Reports: each row becomes a card, each value gets its column name above it',
+'     (vw-mobile.js copies the names into data-label). Numbers sit side by side. */',
+'  table.vw-stack tr.vw-hrow { display: none; }',
+'  /* Admin interactive reports: the sticky-header widget pulls the table up by the header height; undo that once the header is hidden. */',
+'  .a-IRR-reportView .t-fht-thead { display: none; }',
+'  .a-IRR-reportView table.a-IRR-table.vw-stack { margin-top: 0 !important; }',
+'  table.vw-stack,',
+'  table.vw-stack > tbody { display: block; width: 100%; }',
+'  table.vw-stack > tbody > tr { display: block; padding: 10px 12px; border-bottom: 1px solid var(--ut-component-border-color, #444); }',
+'  table.vw-stack td[data-label] { display: block; height: auto; border: 0; padding: 3px 0; line-height: 1.4;',
+'    text-align: left; white-space: normal; }',
+'  table.vw-stack td[data-label]::before { content: attr(data-label); display: block; font-size: .7rem;',
+'    font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .65; }',
+'  table.vw-stack td[data-label]:first-child { font-size: 1.05rem; font-weight: 700; }',
+'  table.vw-stack td[data-label]:first-child::before { display: none; }',
+'  table.vw-stack td[data-label].vw-num { display: inline-block; min-width: 3.4em; margin-right: 4px; text-align: center; }',
+'  table.vw-stack td[data-label]:empty { display: none; }',
+'}',
+'</style>',
+'<script>',
+'/* Voidwatch: keep the side menu open on phones.',
+'   Universal Theme closes the left navigation whenever the "apexwindowresized"',
+'   event fires on a small screen. That event comes from real resizes (phones',
+'   resize the page when the address bar slides) and is also sent by page code',
+'   without any resize at all (seen on Home right after the menu opened), so the',
+'   menu snapped shut. This handler is bound before the theme''s (at',
+'   DOMContentLoaded, before jQuery''s ready handlers run) and swallows the event',
+'   while the menu is open unless the width really changed, e.g. on rotation. */',
+'(function () {',
+'  var lastWidth = window.innerWidth;',
+'  document.addEventListener(''DOMContentLoaded'', function () {',
+'    if (!window.apex) { return; }',
+'    apex.jQuery(window).on(''apexwindowresized'', function (e) {',
+'      var w = window.innerWidth;',
+'      var sameWidth = Math.abs(w - lastWidth) < 2;',
+'      lastWidth = w;',
+'      if (sameWidth) {',
+'        if (document.body.classList.contains(''js-navExpanded'')) { e.stopImmediatePropagation(); }',
+'      }',
+'    });',
+'  });',
+'})();',
+'',
+'/* Voidwatch: phone-friendly reports. On small screens vw-mobile.css shows each',
+'   report row as a card; this copies each column heading onto its cells',
+'   (data-label) so the card can name every value. Runs on load and after every',
+'   report refresh (search, sort, paging). */',
+'(function () {',
+'  function label(root) {',
+'    var tables = (root || document).querySelectorAll(''.a-IRR-reportView table.a-IRR-table, table.t-Report-report'');',
+'    Array.prototype.forEach.call(tables, function (t) {',
+'      var names = {};',
+'      Array.prototype.forEach.call(t.querySelectorAll(''th[id]''), function (th) {',
+'        names[th.id] = (th.textContent || '''').trim();',
+'        th.parentNode.classList.add(''vw-hrow'');',
+'      });',
+'      Array.prototype.forEach.call(t.querySelectorAll(''td[headers]''), function (td) {',
+'        var n = names[td.getAttribute(''headers'')];',
+'        if (n) {',
+'          /* Centered or right-aligned columns are numbers: they sit side by side on the card. */',
+'          var al = t.classList.contains(''vw-stack'') ? '''' : getComputedStyle(td).textAlign;',
+'          if (/center|right|end/.test(al)) { td.classList.add(''vw-num''); }',
+'          td.setAttribute(''data-label'', n);',
+'        }',
+'      });',
+'      t.classList.add(''vw-stack'');',
+'    });',
+'  }',
+'  document.addEventListener(''DOMContentLoaded'', function () {',
+'    label();',
+'    if (window.apex) {',
+'      apex.jQuery(document).on(''apexafterrefresh'', function (e) { label(e.target); });',
+'    }',
+'  });',
+'})();',
+'</script>'))
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'expand_shortcuts', 'N',
+  'output_as', 'HTML')).to_clob
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000000003)
+,p_plug_name=>'Rules Term Data'
+,p_static_id=>'rules-term-data'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>3374665444246510938
+,p_plug_display_sequence=>9010
+,p_plug_display_point=>'BODY'
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'vw_fmt.print_terms_js;'))
+,p_plug_source_type=>'NATIVE_PLSQL'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000000004)
+,p_plug_name=>'Saved Message'
+,p_static_id=>'saved-message'
+,p_region_template_options=>'#DEFAULT#'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>3374665444246510938
+,p_plug_display_sequence=>9020
+,p_plug_display_point=>'BODY'
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'<script>',
+'/* Voidwatch: say what was saved. Edits happen in a dialog; when it closes, the',
+'   page behind it reloads to show the new data, which would also throw away the',
+'   dialog''s "Knight saved." message. This keeps the message across the reload and',
+'   shows it at the top of the page. Cancel closes a dialog without this event,',
+'   so no message means nothing was saved. */',
+'(function () {',
+'  var KEY = ''vwSaved'', MAX_AGE = 15000;',
+'  document.addEventListener(''DOMContentLoaded'', function () {',
+'    if (!window.apex) { return; }',
+'    apex.jQuery(document).on(''apexafterclosedialog'', function (e, data) {',
+'      var m = data ? data.successMessage : null;',
+'      if (m) { m = m.text || m; }',
+'      if (typeof m !== ''string'') { return; }',
+'      try { sessionStorage.setItem(KEY, JSON.stringify({ text: m, at: Date.now() })); } catch (x) { /* private mode: no message */ }',
+'    });',
+'    apex.jQuery(function () {',
+'      var saved = null;',
+'      try { saved = JSON.parse(sessionStorage.getItem(KEY)); sessionStorage.removeItem(KEY); } catch (x) { return; }',
+'      if (!saved) { return; }',
+'      if (Date.now() - saved.at < MAX_AGE) { apex.message.showPageSuccess(saved.text); }',
+'    });',
+'  });',
 '})();',
 '</script>'))
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(

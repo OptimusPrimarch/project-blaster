@@ -3,8 +3,8 @@
 
 Usage:  python3 -I tools/gen_apex_pages.py        (then: tools/apex_app.py import)
 
-Pages are described as data below (mostly Interactive Reports over the VW_*_V
-views). The generator writes one page_NNNNN.sql per page, adds the pages to
+Pages are described as data below (mostly classic reports with a Smart Filters
+search bar, over the VW_*_V views). The generator writes one page_NNNNN.sql per page, adds the pages to
 install.sql and the navigation menu, and writes the global page (page 0) with
 the rules-term popup script (apex/src/vw-terms.js/.css).
 
@@ -37,6 +37,7 @@ T_PAGE_STANDARD = 4075783602716660119
 T_REGION_IR = 2103954283454391425
 T_REGION_BLANK_NO_GRID = 3374665444246510938
 T_REGION_STANDARD = 4075786578761660127
+T_REPORT_STANDARD = 2542081983073888486   # classic report row template
 AUTH_ADMIN = 8605196331559885          # authorization "Administration Rights"
 
 ID_BASE = 71000000000000               # our component ids: ID_BASE + page*1000 + n
@@ -110,67 +111,127 @@ class Page:
 ,p_plug_source_type=>'NATIVE_PLSQL'
 );""")
 
-    def ir(self, name, sql, columns, seq=10, sort=None, static_id=None):
-        """columns: list of (NAME, label, kind[, html_expression]).
-           kind: text | num | html (raw HTML) | hidden | chip (render as a rules-term chip)"""
-        rid, wid, rpt = self.nid(), self.nid(), self.nid()
-        sid = static_id or re.sub('[^a-z0-9]+', '-', name.lower()).strip('-')
-        self.out.append(f"""wwv_flow_imp_page.create_page_plug(
+    def smart_report(self, name, sql, columns, *, search=None, filters=(), seq=10, sort=None,
+                     placeholder=None, header=False, rows=50, no_data='Nothing matches your search.'):
+        """Classic report, with a Smart Filters search bar above it when search is given.
+
+        columns: list of (NAME, label, kind), in the same order as the SELECT list.
+          kind: text | num | long (text, no sorting) | html (raw HTML) | hidden
+                | chip (render as a rules-term chip)
+        search:  columns the search box looks in. Name plain-text columns, not the HTML ones.
+        filters: list of (NAME, label, kind) offered as suggestion chips.
+          kind: text | num | list (comma-separated values, each one is a choice)
+        sort:    list of (NAME, ASC|DESC). Without it the query's own ORDER BY is used and the
+                 headings do not sort (APEX does not allow both).
+        """
+        names = [c[0] for c in columns]
+        assert not {c for c in list(search or []) + [f[0] for f in filters] + [c for c, _ in sort or []]} - set(names), name
+        rid = self.nid()
+        sid = re.sub('[^a-z0-9]+', '-', name.lower()).strip('-')
+        if search:
+            self._smart_filters(name, sid, rid, search, filters, seq, placeholder or f'Search {name.lower()}')
+        opts = '#DEFAULT#:' + ('' if header else 't-Region--removeHeader js-removeLandmark:') + 't-Region--noPadding:t-Region--scrollBody'
+        self.out.append(f"""wwv_flow_imp_page.create_report_region(
  p_id=>wwv_flow_imp.id({rid})
-,p_plug_name=>{lit(name)}
+,p_name=>{lit(name)}
 ,p_static_id=>{lit(sid)}
-,p_region_template_options=>'#DEFAULT#'
-,p_plug_template=>{T_REGION_IR}
-,p_plug_display_sequence=>{seq}
-,p_plug_item_display_point=>'ABOVE'
+,p_template=>{T_REGION_STANDARD}
+,p_display_sequence=>{seq + 5}
+,p_region_template_options=>{lit(opts)}
+,p_component_template_options=>'#DEFAULT#:t-Report--stretch:t-Report--altRowsDefault:t-Report--rowHighlight'
+,p_source_type=>'NATIVE_SQL_REPORT'
 ,p_query_type=>'SQL'
-,p_plug_source=>{text_block(sql)}
-,p_plug_source_type=>'NATIVE_IR'
-,p_ai_enabled=>false
-);
-wwv_flow_imp_page.create_worksheet(
- p_id=>wwv_flow_imp.id({wid})
-,p_max_row_count_message=>'The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.'
-,p_no_data_found_message=>'No data found.'
-,p_pagination_type=>'ROWS_X_TO_Y'
-,p_pagination_display_pos=>'BOTTOM_RIGHT'
-,p_report_list_mode=>'TABS'
+,p_source=>{text_block(sql)}
+,p_ajax_enabled=>'Y'
 ,p_lazy_loading=>false
-,p_show_detail_link=>'N'
-,p_download_formats=>'CSV:HTML:XLSX:PDF'
-,p_internal_uid=>{wid}
+,p_query_row_template=>{T_REPORT_STANDARD}
+,p_query_num_rows=>{rows}
+,p_query_options=>'DERIVED_REPORT_COLUMNS'
+,p_query_no_data_found=>{lit(no_data)}
+,p_query_num_rows_type=>'NEXT_PREVIOUS_LINKS'
+,p_pagination_display_position=>'BOTTOM_RIGHT'
+,p_csv_output=>'N'
+,p_prn_output=>'N'
+,p_sort_null=>'L'
+,p_plug_query_strip_html=>'N'
 );""")
-        visible = []
-        for i, col in enumerate(columns):
-            cname, label, kind = col[0], col[1], col[2]
-            ident = chr(ord('A') + i)
-            a = [f"wwv_flow_imp_page.create_worksheet_column(\n p_id=>wwv_flow_imp.id({self.nid()})",
-                 f",p_db_column_name=>{lit(cname)}", f",p_display_order=>{i + 1}",
-                 f",p_column_identifier=>{lit(ident)}", f",p_column_label=>{lit(label)}",
-                 f",p_column_type=>{lit('NUMBER' if kind in ('num', 'hidden_num') else 'STRING')}"]
-            if kind in ('hidden', 'hidden_num'):
-                a.append(",p_display_text_as=>'HIDDEN_ESCAPE_SC'")
-            elif kind == 'html':
-                a.append(",p_display_text_as=>'WITHOUT_MODIFICATION'")
-            elif kind == 'chip':
-                a.append(f",p_column_html_expression=>{lit('<span class=\"vw-term\" tabindex=\"0\" data-code=\"#' + cname + '#\">#' + cname + '#</span>')}")
+        order = {c: (k, d) for k, (c, d) in enumerate(sort or [], 1)}
+        for i, (cname, label, kind) in enumerate(columns, 1):
+            a = [f"wwv_flow_imp_page.create_report_columns(\n p_id=>wwv_flow_imp.id({self.nid()})",
+                 f",p_query_column_id=>{i}", f",p_column_alias=>{lit(cname)}", f",p_column_display_sequence=>{i}"]
+            if kind == 'hidden':
+                a += [",p_hidden_column=>'Y'", ",p_derived_column=>'N'", ");"]
+                self.out.append('\n'.join(a))
+                continue
+            a.append(f",p_column_heading=>{lit(label)}")
+            if kind == 'chip':
+                chip = f'<span class="vw-term" tabindex="0" data-code="#{cname}#">#{cname}#</span>'
+                a.append(f",p_column_html_expression=>{lit(chip)}")
             if kind == 'num':
                 a.append(",p_column_alignment=>'CENTER'")
-                a.append(",p_heading_alignment=>'CENTER'")
-            else:
-                a.append(",p_heading_alignment=>'LEFT'")
-            a += [",p_use_as_row_header=>'N'", ");"]
+            a.append(f",p_heading_alignment=>{lit('CENTER' if kind == 'num' else 'LEFT')}")
+            if cname in order:
+                a.append(f",p_default_sort_column_sequence=>{order[cname][0]}")
+                if order[cname][1] == 'DESC':
+                    a.append(",p_default_sort_dir=>'desc'")
+            if sort and kind not in ('html', 'long'):
+                a.append(",p_disable_sort_column=>'N'")
+            if kind == 'html':
+                a.append(",p_display_as=>'WITHOUT_MODIFICATION'")
+            a += [",p_derived_column=>'N'", ",p_include_in_export=>'Y'", ");"]
             self.out.append('\n'.join(a))
-            if kind not in ('hidden', 'hidden_num'):
-                visible.append(cname)
-        s = [f"wwv_flow_imp_page.create_worksheet_rpt(\n p_id=>wwv_flow_imp.id({rpt})",
-             ",p_application_user=>'APXWS_DEFAULT'", ",p_report_seq=>10",
-             f",p_report_alias=>{lit(str(wid))}", ",p_status=>'PUBLIC'", ",p_is_default=>'Y'",
-             f",p_report_columns=>{lit(':'.join(visible))}"]
-        for k, (c, d) in enumerate(sort or [], 1):
-            s += [f",p_sort_column_{k}=>{lit(c)}", f",p_sort_direction_{k}=>{lit(d)}"]
-        s.append(");")
-        self.out.append('\n'.join(s))
+
+    def _smart_filters(self, name, sid, report_id, search, filters, seq, placeholder):
+        """One search box; typing or tapping a suggestion chip refreshes only the report."""
+        fid = self.nid()
+        self.out.append(f"""wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id({fid})
+,p_plug_name=>{lit('Search ' + name)}
+,p_static_id=>{lit(sid + '-search')}
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>{T_REGION_BLANK_NO_GRID}
+,p_plug_display_sequence=>{seq}
+,p_location=>null
+,p_plug_source_type=>'NATIVE_SMART_FILTERS'
+,p_filtered_region_id=>wwv_flow_imp.id({report_id})
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'compact_numbers_threshold', '10000',
+  'more_filters_suggestion_chip', 'N',
+  'show_total_row_count', 'Y')).to_clob
+);""")
+        self.out.append(f"""wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id({self.nid()})
+,p_name=>'P{self.id}_SEARCH'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id({fid})
+,p_prompt=>'Search'
+,p_placeholder=>{lit(placeholder)}
+,p_source=>{lit(','.join(search))}
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_SEARCH'
+,p_item_template_options=>'#DEFAULT#'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'input_field', 'FACET',
+  'search_type', 'ROW')).to_clob
+,p_fc_show_chart=>false
+);""")
+        for i, (cname, label, kind) in enumerate(filters, 2):
+            a = [f"wwv_flow_imp_page.create_page_item(\n p_id=>wwv_flow_imp.id({self.nid()})",
+                 f",p_name=>'P{self.id}_F_{cname}'"]
+            if kind == 'num':
+                a.append(",p_source_data_type=>'NUMBER'")
+            a += [f",p_item_sequence=>{i * 10}", f",p_item_plug_id=>wwv_flow_imp.id({fid})", f",p_prompt=>{lit(label)}",
+                  f",p_source=>{lit(cname)}", ",p_source_type=>'FACET_COLUMN'", ",p_display_as=>'NATIVE_CHECKBOX'",
+                  ",p_lov_sort_direction=>'ASC'", ",p_item_template_options=>'#DEFAULT#'",
+                  ",p_fc_show_label=>true", ",p_fc_compute_counts=>true", ",p_fc_show_counts=>true",
+                  ",p_fc_zero_count_entries=>'H'", ",p_fc_show_more_count=>7", ",p_fc_filter_values=>false",
+                  f",p_fc_sort_by_top_counts=>{'false' if kind == 'num' else 'true'}", ",p_fc_show_selected_first=>false",
+                  ",p_fc_show_chart=>false", ",p_fc_display_as=>'INLINE'"]
+            if kind == 'list':
+                a += [",p_multi_value_type=>'SEPARATED'", ",p_multi_value_separator=>','",
+                      ",p_multi_value_trim_space=>true", ",p_fc_filter_combination=>'OR'"]
+            a += [",p_suggestions_type=>'DYNAMIC'", ");"]
+            self.out.append('\n'.join(a))
 
     def write(self):
         path = os.path.join(APP_DIR, 'pages', f'page_{self.id:05d}.sql')
@@ -204,8 +265,11 @@ def global_page():
     mobile = open(os.path.join('apex', 'src', 'vw-mobile.js'), encoding='utf-8').read()
     mobile_css = open(os.path.join('apex', 'src', 'vw-mobile.css'), encoding='utf-8').read()
     assert '&' not in mobile + mobile_css, 'no & in page source (APEX substitution)'
+    saved = open(os.path.join('apex', 'src', 'vw-saved.js'), encoding='utf-8').read()
+    assert '&' not in saved, 'no & in page source (APEX substitution)'
     p.static_region('Mobile Menu Fix', f'<style>\n{mobile_css}</style>\n<script>\n{mobile}</script>', 8990)
     p.plsql_region('Rules Term Data', 'vw_fmt.print_terms_js;', 9010)
+    p.static_region('Saved Message', f'<script>\n{saved}</script>', 9020)
     return p
 
 
@@ -214,7 +278,7 @@ def pages():
 
     p = Page(10, 'Rules Dictionary', 'RULES', help_text='Every rules term: traits, keywords, conditions, actions, munition types and core concepts.')
     p.page()
-    p.ir('Rules Dictionary', """
+    p.smart_report('Rules Dictionary', """
 select t.term_id,
        t.code,
        initcap(replace(t.term_type, '_', ' ')) term_type,
@@ -223,9 +287,10 @@ select t.term_id,
           from vw_term_alias a where a.term_id = t.term_id) aliases
   from vw_term t
  where t.status = 'ACTIVE'""",
-         [('TERM_ID', 'Id', 'hidden_num'), ('CODE', 'Term', 'chip'), ('TERM_TYPE', 'Type', 'text'),
-          ('DEFINITION', 'Definition', 'text'), ('ALIASES', 'Also Called', 'text')],
-         sort=[('CODE', 'ASC')])
+         [('TERM_ID', 'Id', 'hidden'), ('CODE', 'Term', 'chip'), ('TERM_TYPE', 'Type', 'text'),
+          ('DEFINITION', 'Definition', 'long'), ('ALIASES', 'Also Called', 'text')],
+         search=['CODE', 'ALIASES', 'DEFINITION'], filters=[('TERM_TYPE', 'Type', 'text')],
+         placeholder='Search terms and definitions', sort=[('CODE', 'ASC')])
     out.append(p)
 
     p = Page(20, 'Threats', 'THREATS', help_text='Threat unit profiles. Hover or tap any trait or keyword for its rule.')
@@ -233,81 +298,101 @@ select t.term_id,
     p.static_region('Print Threats', '<a class="t-Button t-Button--small t-Button--iconLeft" '
                     'href="f?p=&APP_ID.:75:&APP_SESSION.::NO:75:P75_FACTION:ALL">'
                     '<span class="t-Icon fa fa-print" aria-hidden="true"></span>Print threat cards</a>', 5)
-    p.ir('Threat Units', """
+    p.smart_report('Threat Units', """
 select unit_id, faction_code faction, name, threat_cost cost,
        spd, bod, mnd, wil, sig, arm, wnd, ap,
        primary_weapon_html primary_weapon, secondary_weapon_html secondary_weapon,
-       traits_html traits, keywords_html keywords
+       traits_html, keywords_html,
+       traits, keywords, primary_weapon primary_text, secondary_weapon secondary_text
   from vw_unit_v
  where status = 'ACTIVE'""",
-         [('UNIT_ID', 'Id', 'hidden_num'), ('FACTION', 'Faction', 'hidden'), ('NAME', 'Unit', 'text'),
+         [('UNIT_ID', 'Id', 'hidden'), ('FACTION', 'Faction', 'hidden'), ('NAME', 'Unit', 'text'),
           ('COST', 'Cost', 'num'), ('SPD', 'SPD', 'num'), ('BOD', 'BOD', 'num'), ('MND', 'MND', 'num'),
           ('WIL', 'WIL', 'num'), ('SIG', 'SIG', 'num'), ('ARM', 'ARM', 'num'), ('WND', 'WND', 'num'),
           ('AP', 'AP', 'num'), ('PRIMARY_WEAPON', 'Primary Weapon', 'html'),
-          ('SECONDARY_WEAPON', 'Secondary Weapon', 'html'), ('TRAITS', 'Traits', 'html'),
-          ('KEYWORDS', 'Keywords', 'html')],
-         sort=[('COST', 'ASC'), ('NAME', 'ASC')])
+          ('SECONDARY_WEAPON', 'Secondary Weapon', 'html'), ('TRAITS_HTML', 'Traits', 'html'),
+          ('KEYWORDS_HTML', 'Keywords', 'html'), ('TRAITS', 'Traits', 'hidden'), ('KEYWORDS', 'Keywords', 'hidden'),
+          ('PRIMARY_TEXT', 'Primary', 'hidden'), ('SECONDARY_TEXT', 'Secondary', 'hidden')],
+         search=['NAME', 'PRIMARY_TEXT', 'SECONDARY_TEXT', 'TRAITS', 'KEYWORDS'],
+         filters=[('COST', 'Cost', 'num'), ('KEYWORDS', 'Keyword', 'list'), ('TRAITS', 'Trait', 'list'),
+                  ('FACTION', 'Faction', 'text')],
+         placeholder='Search units, weapons, traits', sort=[('COST', 'ASC'), ('NAME', 'ASC')])
     out.append(p)
 
     p = Page(30, 'Armory', 'ARMORY', help_text='Knight weapons, equipment, Orders and munitions, with who may take them.')
     p.page()
-    p.ir('Armory', """
+    p.smart_report('Armory', """
 select item_id,
-       initcap(item_type) item_type,
        display_name name,
+       initcap(item_type) item_type,
        initcap(nvl(slot_code, ability_kind)) slot,
-       traits_html traits,
+       traits_html,
        rules_text,
        munition_types,
        allowed_classes,
-       required_armor
+       required_armor,
+       traits,
+       -- 'Any' means every class, so picking one class also finds those items
+       case when allowed_classes = 'Any'
+            then (select listagg(c.name, ', ') within group (order by c.sort_order) from vw_class c where c.status = 'ACTIVE')
+            else allowed_classes end usable_by
   from vw_item_v
  where faction_code = 'VOIDWATCH'
    and item_type <> 'ARMOR'
    and status = 'ACTIVE'""",
-         [('ITEM_ID', 'Id', 'hidden_num'), ('NAME', 'Name', 'text'), ('ITEM_TYPE', 'Type', 'text'),
-          ('SLOT', 'Slot / Kind', 'text'), ('TRAITS', 'Traits', 'html'), ('RULES_TEXT', 'Rules', 'text'),
+         [('ITEM_ID', 'Id', 'hidden'), ('NAME', 'Name', 'text'), ('ITEM_TYPE', 'Type', 'text'),
+          ('SLOT', 'Slot / Kind', 'text'), ('TRAITS_HTML', 'Traits', 'html'), ('RULES_TEXT', 'Rules', 'long'),
           ('MUNITION_TYPES', 'Munition Type', 'text'), ('ALLOWED_CLASSES', 'Classes', 'text'),
-          ('REQUIRED_ARMOR', 'Armor', 'text')],
-         sort=[('ITEM_TYPE', 'ASC'), ('SLOT', 'ASC'), ('NAME', 'ASC')])
+          ('REQUIRED_ARMOR', 'Armor', 'text'), ('TRAITS', 'Traits', 'hidden'), ('USABLE_BY', 'Class', 'hidden')],
+         search=['NAME', 'TRAITS', 'RULES_TEXT', 'MUNITION_TYPES'],
+         filters=[('ITEM_TYPE', 'Type', 'text'), ('SLOT', 'Slot', 'text'), ('USABLE_BY', 'Class', 'list'),
+                  ('TRAITS', 'Trait', 'list')],
+         placeholder='Search gear, traits, rules', sort=[('ITEM_TYPE', 'ASC'), ('SLOT', 'ASC'), ('NAME', 'ASC')])
     out.append(p)
 
     p = Page(40, 'Classes and Armor', 'CLASSES', help_text='Knight classes and armor patterns. Knight wounds = class base wounds + armor wounds modifier.')
     p.page()
-    p.ir('Classes', """
-select class_id, name, base_wounds, bonus_attribute, traits_html traits, sort_order
+    p.smart_report('Classes', """
+select class_id, name, base_wounds, bonus_attribute, traits_html, traits
   from vw_class_v
- where status = 'ACTIVE'""",
-         [('CLASS_ID', 'Id', 'hidden_num'), ('NAME', 'Class', 'text'), ('BASE_WOUNDS', 'Base Wounds', 'num'),
-          ('BONUS_ATTRIBUTE', 'Bonus +1', 'text'), ('TRAITS', 'Traits', 'html'), ('SORT_ORDER', 'Order', 'hidden_num')],
-         seq=10, sort=[('SORT_ORDER', 'ASC')])
-    p.ir('Armor', """
+ where status = 'ACTIVE'
+ order by sort_order""",
+         [('CLASS_ID', 'Id', 'hidden'), ('NAME', 'Class', 'text'), ('BASE_WOUNDS', 'Base Wounds', 'num'),
+          ('BONUS_ATTRIBUTE', 'Bonus +1', 'text'), ('TRAITS_HTML', 'Traits', 'html'), ('TRAITS', 'Traits', 'hidden')],
+         search=['NAME', 'BONUS_ATTRIBUTE', 'TRAITS'], filters=[('BONUS_ATTRIBUTE', 'Bonus', 'text')],
+         placeholder='Search classes', seq=10, header=True)
+    # A handful of rows: no search bar needed.
+    p.smart_report('Armor', """
 select item_id, name, spd, bod, mnd, wil, sig, arm, wounds_mod, traits_html traits, allowed_classes
   from vw_armor_v""",
-         [('ITEM_ID', 'Id', 'hidden_num'), ('NAME', 'Armor', 'text'), ('SPD', 'SPD', 'num'), ('BOD', 'BOD', 'num'),
+         [('ITEM_ID', 'Id', 'hidden'), ('NAME', 'Armor', 'text'), ('SPD', 'SPD', 'num'), ('BOD', 'BOD', 'num'),
           ('MND', 'MND', 'num'), ('WIL', 'WIL', 'num'), ('SIG', 'SIG', 'num'), ('ARM', 'ARM', 'num'),
           ('WOUNDS_MOD', 'Wounds +', 'num'), ('TRAITS', 'Traits', 'html'), ('ALLOWED_CLASSES', 'Classes', 'text')],
-         seq=20, sort=[('ARM', 'ASC'), ('NAME', 'ASC')])
+         seq=20, header=True, sort=[('ARM', 'ASC'), ('NAME', 'ASC')])
     out.append(p)
 
     p = Page(50, 'Powers', 'POWERS', help_text='Channeled powers. STRAIN is the number of successes needed on the Channel roll.')
     p.page()
-    p.ir('Powers', """
+    p.smart_report('Powers', """
 select power_id, name, strain, decode(sustain, 'Y', 'Yes') sustain, description, access_list
   from vw_power_v
  where status = 'ACTIVE'""",
-         [('POWER_ID', 'Id', 'hidden_num'), ('NAME', 'Power', 'text'), ('STRAIN', 'Strain', 'num'),
-          ('SUSTAIN', 'Sustain', 'text'), ('DESCRIPTION', 'Effect', 'text'), ('ACCESS_LIST', 'Who Can Channel', 'text')],
+         [('POWER_ID', 'Id', 'hidden'), ('NAME', 'Power', 'text'), ('STRAIN', 'Strain', 'num'),
+          ('SUSTAIN', 'Sustain', 'text'), ('DESCRIPTION', 'Effect', 'long'), ('ACCESS_LIST', 'Who Can Channel', 'text')],
+         search=['NAME', 'DESCRIPTION', 'ACCESS_LIST'],
+         filters=[('ACCESS_LIST', 'Who can channel', 'list'), ('STRAIN', 'Strain', 'num'), ('SUSTAIN', 'Sustain', 'text')],
          sort=[('NAME', 'ASC')])
     out.append(p)
 
     p = Page(60, 'Data Health', 'DATA-HEALTH', admin=True, help_text='Things to fix or review in the rules data.')
     p.page()
-    p.ir('Data Health', """
+    p.smart_report('Data Health', """
 select check_code, severity, object_type, object_name, detail
   from vw_data_health_v""",
          [('CHECK_CODE', 'Check', 'text'), ('SEVERITY', 'Severity', 'text'), ('OBJECT_TYPE', 'Type', 'text'),
           ('OBJECT_NAME', 'Name', 'text'), ('DETAIL', 'Detail', 'text')],
+         search=['OBJECT_NAME', 'DETAIL', 'CHECK_CODE'],
+         filters=[('SEVERITY', 'Severity', 'text'), ('OBJECT_TYPE', 'Type', 'text'), ('CHECK_CODE', 'Check', 'text')],
          sort=[('SEVERITY', 'DESC'), ('CHECK_CODE', 'ASC'), ('OBJECT_NAME', 'ASC')])
     out.append(p)
     p = Page(9000, 'Privacy', 'PRIVACY', title='Privacy Policy', public=True)
