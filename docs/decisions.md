@@ -117,6 +117,7 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 | 2026-12-24 | Reports and edits | Reports are **classic reports** with one Smart Filters search bar (type, or tap a suggestion chip) instead of Interactive Reports, so there is no Actions menu, saved report or download. APEX's own admin pages (10000+) stay as they are. **Edits happen in a dialog or on their own page, never inline in a grid**, so the player sees the page change when something is saved; the page then says what was saved. Any later catalog editor follows this (it replaces the "spreadsheet-like editing" idea in the design review). The game board still saves each tap in place. |
 | 2026-12-24 | STUNNED | STUNNED stops Attack and Channel actions during the model's activation. The text no longer says "next activation", so it also covers STUNNED gained during an activation, as from a failed JAMMED test. That STUNNED ends with the same activation. Applied in `db/48_stunned_wording.sql`. |
 | 2026-12-24 | Appendix A | Text and armor table match the catalog (Q1, Q3): the table shows BOD, MND, WIL and the wounds added to the class. A strike team has 2 to 12 Knights; the recommended size is 2 or 3 for each player. Applied in `db/47_appendix_a.sql` and `db/08_book.sql`. |
+| 2026-12-24 | Rules inside previews | Every rule named in a rule's popup is a link: it opens in the same popup, with a Back button. The Dictionary, Armory and Powers text, the squad builder's gear rules and the game board's condition reminders link their terms too. Matching is in `apex/src/vw-terms.js` (aliases come from `vw_fmt.print_terms_js`). Printed cards stay unlinked. |
 
 ## Brainstorm queue (open)
 1. Combi-weapons / weapon composition (A13)
@@ -128,4 +129,3 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 7. Weapon swapping in play (Q4)
 8. Powers and attribute review (Q15)
 9. Campaign rules (N11)
-| 2026-12-24 | Rules inside previews | Every rule named in a rule's popup is a link: it opens in the same popup, with a Back button. The Dictionary, Armory and Powers text, the squad builder's gear rules and the game board's condition reminders link their terms too. Matching is in `apex/src/vw-terms.js` (aliases come from `vw_fmt.print_terms_js`). Printed cards stay unlinked. |
