@@ -62,7 +62,7 @@ def rulebook():
     label = {s['slug']: s['num'] for s in secs}
     conds = query("""select t.code, t.definition, c.applied_by, c.removed_by from vw_condition c
                        join vw_term t on t.term_id = c.term_id where t.status = 'ACTIVE' order by c.sort_order""")
-    armor = query("select name, spd, sig, arm, wounds_mod, traits from vw_armor_v order by arm, name")
+    armor = query("select name, spd, bod, mnd, wil, sig, arm, wounds_mod, traits from vw_armor_v order by arm, name")
 
     def terms(names):
         rows = []
@@ -85,8 +85,9 @@ def rulebook():
                 out.append(table(['Condition', 'Effect', 'Applied by', 'Removed by'],
                                  [(c['code'], c['definition'], c['applied_by'], c['removed_by']) for c in conds]))
             elif t == 'armor':
-                out.append(table(['Armor', 'SPD', 'SIG', 'ARM', 'Wounds', 'Traits'],
-                                 [(a['name'], a['spd'], a['sig'], a['arm'], a['wounds_mod'], a['traits']) for a in armor]))
+                out.append(table(['Armor', 'SPD', 'BOD', 'MND', 'WIL', 'SIG', 'ARM', 'Wounds (added to class)', 'Traits'],
+                                 [(a['name'], a['spd'], a['bod'], a['mnd'], a['wil'], a['sig'], a['arm'], a['wounds_mod'], a['traits'])
+                                  for a in armor]))
             elif t.startswith('terms:'):
                 out.append(terms(t[6:]))
             else:
