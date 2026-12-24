@@ -39,8 +39,7 @@ wwv_flow_imp_page.create_page(
 '  }',
 '  return { init: init, refresh: refresh };',
 '})();'))
-,p_javascript_code_onload=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'vwKnight.init();'))
+,p_javascript_code_onload=>'vwKnight.init();'
 ,p_inline_css=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '/* Squad builder cards (pages 70, 71, 72). */',
 '.vw-sgrid, .vw-kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; }',
@@ -75,45 +74,12 @@ wwv_flow_imp_page.create_page(
 '#vw-preview .vw-kcard { border: 0; padding: 0; }'))
 ,p_step_template=>2103835248774687739
 ,p_page_template_options=>'#DEFAULT#'
+,p_dialog_width=>'1100'
 ,p_dialog_chained=>'N'
 ,p_dialog_resizable=>'Y'
-,p_dialog_width=>'1100'
 ,p_protection_level=>'C'
 ,p_help_text=>'Pick a class first: armor and gear lists only show what that class (and armor) can take. The preview shows the knight and any build problems.'
 ,p_page_component_map=>'17'
-);
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(71000000072001)
-,p_plug_name=>'Loadout'
-,p_static_id=>'loadout'
-,p_region_template_options=>'#DEFAULT#'
-,p_escape_on_http_output=>'Y'
-,p_plug_template=>3374665444246510938
-,p_plug_display_sequence=>10
-,p_plug_grid_column_span=>6
-,p_plug_display_point=>'BODY'
-,p_plug_item_display_point=>'ABOVE'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'expand_shortcuts', 'N',
-  'output_as', 'HTML')).to_clob
-);
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(71000000072002)
-,p_plug_name=>'Preview'
-,p_static_id=>'preview'
-,p_region_template_options=>'#DEFAULT#'
-,p_escape_on_http_output=>'Y'
-,p_plug_template=>4075786578761660127
-,p_plug_display_sequence=>20
-,p_plug_new_grid_row=>false
-,p_plug_grid_column_span=>6
-,p_plug_display_point=>'BODY'
-,p_plug_item_display_point=>'ABOVE'
-,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'<div id="vw-preview" aria-live="polite"><p class="vw-hint">Loading preview...</p></div>'))
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'expand_shortcuts', 'N',
-  'output_as', 'HTML')).to_clob
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000072003)
@@ -129,284 +95,35 @@ wwv_flow_imp_page.create_page_plug(
   'expand_shortcuts', 'N',
   'output_as', 'HTML')).to_clob
 );
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000072004)
-,p_name=>'P72_KNIGHT_ID'
-,p_item_sequence=>10
-,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_protection_level=>'S'
-,p_lov_display_extra=>'NO'
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000072001)
+,p_plug_name=>'Loadout'
+,p_static_id=>'loadout'
+,p_region_template_options=>'#DEFAULT#'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>3374665444246510938
+,p_plug_display_sequence=>10
+,p_plug_grid_column_span=>6
+,p_plug_item_display_point=>'ABOVE'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'Y')).to_clob
+  'expand_shortcuts', 'N',
+  'output_as', 'HTML')).to_clob
 );
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000072005)
-,p_name=>'P72_SQUAD_ID'
-,p_item_sequence=>20
-,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_protection_level=>'S'
-,p_lov_display_extra=>'NO'
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000072002)
+,p_plug_name=>'Preview'
+,p_static_id=>'preview'
+,p_region_template_options=>'#DEFAULT#'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>4075786578761660127
+,p_plug_display_sequence=>20
+,p_plug_new_grid_row=>false
+,p_plug_grid_column_span=>6
+,p_plug_item_display_point=>'ABOVE'
+,p_plug_source=>'<div id="vw-preview" aria-live="polite"><p class="vw-hint">Loading preview...</p></div>'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000072006)
-,p_name=>'P72_CALLSIGN'
-,p_item_sequence=>30
-,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
-,p_prompt=>'Callsign'
-,p_display_as=>'NATIVE_TEXT_FIELD'
-,p_is_required=>true
-,p_cSize=>40
-,p_cMaxlength=>60
-,p_field_template=>1612549789555753698
-,p_item_template_options=>'#DEFAULT#'
-,p_lov_display_extra=>'NO'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'disabled', 'N',
-  'submit_when_enter_pressed', 'N',
-  'subtype', 'TEXT',
-  'trim_spaces', 'BOTH')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000072007)
-,p_name=>'P72_CLASS_ID'
-,p_item_sequence=>40
-,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
-,p_prompt=>'Class'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_is_required=>true
-,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'select name d, class_id r from vw_class where status = ''ACTIVE'' order by sort_order, name'))
-,p_lov_display_null=>'YES'
-,p_lov_null_text=>'- Pick a class -'
-,p_cHeight=>1
-,p_field_template=>1612549789555753698
-,p_item_template_options=>'#DEFAULT#'
-,p_lov_display_extra=>'NO'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'page_action_on_selection', 'NONE')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000072008)
-,p_name=>'P72_ARMOR_ID'
-,p_item_sequence=>50
-,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
-,p_prompt=>'Armor'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_is_required=>true
-,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'select v.name || '' - SPD '' || v.spd || '' BOD '' || v.bod || '' MND '' || v.mnd || '' WIL '' || v.wil',
-'       || '' SIG '' || v.sig || '' ARM '' || v.arm d, v.item_id r',
-'  from vw_armor_v v',
-'  join vw_item i on i.item_id = v.item_id',
-' where i.status = ''ACTIVE''',
-'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, null) = ''Y''',
-' order by v.name'))
-,p_lov_display_null=>'YES'
-,p_lov_null_text=>'- Pick armor -'
-,p_cHeight=>1
-,p_lov_cascade_parent_items=>'P72_CLASS_ID'
-,p_ajax_items_to_submit=>'P72_CLASS_ID'
-,p_ajax_optimize_refresh=>'Y'
-,p_field_template=>1612549789555753698
-,p_item_template_options=>'#DEFAULT#'
-,p_lov_display_extra=>'NO'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'page_action_on_selection', 'NONE')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000072009)
-,p_name=>'P72_PRIMARY_1'
-,p_item_sequence=>60
-,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
-,p_prompt=>'Primary weapon'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'select v.display_name || case when v.traits is not null then '' - '' || v.traits end d, v.item_id r',
-'  from vw_item_v v',
-' where v.faction_code = ''VOIDWATCH''',
-'   and v.status = ''ACTIVE''',
-'   and v.slot_code = ''PRIMARY''',
-'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, :P72_ARMOR_ID) = ''Y''',
-' order by v.display_name'))
-,p_lov_display_null=>'YES'
-,p_lov_null_text=>'- None -'
-,p_cHeight=>1
-,p_lov_cascade_parent_items=>'P72_CLASS_ID,P72_ARMOR_ID'
-,p_ajax_items_to_submit=>'P72_CLASS_ID,P72_ARMOR_ID'
-,p_ajax_optimize_refresh=>'Y'
-,p_field_template=>1612549609962752680
-,p_item_template_options=>'#DEFAULT#'
-,p_lov_display_extra=>'NO'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'page_action_on_selection', 'NONE')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000072010)
-,p_name=>'P72_PRIMARY_2'
-,p_item_sequence=>70
-,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
-,p_prompt=>'Combo partner (COMBO weapons only)'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'select v.display_name || case when v.traits is not null then '' - '' || v.traits end d, v.item_id r',
-'  from vw_item_v v',
-' where v.faction_code = ''VOIDWATCH''',
-'   and v.status = ''ACTIVE''',
-'   and v.slot_code = ''PRIMARY'' and vw_squad_api.has_trait(v.item_id, ''COMBO'') = ''Y''',
-'   and vw_squad_api.has_trait(:P72_PRIMARY_1, ''COMBO'') = ''Y''',
-'   and v.item_id <> :P72_PRIMARY_1',
-'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, :P72_ARMOR_ID) = ''Y''',
-' order by v.display_name'))
-,p_lov_display_null=>'YES'
-,p_lov_null_text=>'- None -'
-,p_cHeight=>1
-,p_lov_cascade_parent_items=>'P72_CLASS_ID,P72_ARMOR_ID,P72_PRIMARY_1'
-,p_ajax_items_to_submit=>'P72_CLASS_ID,P72_ARMOR_ID,P72_PRIMARY_1'
-,p_ajax_optimize_refresh=>'Y'
-,p_field_template=>1612549609962752680
-,p_item_template_options=>'#DEFAULT#'
-,p_lov_display_extra=>'NO'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'page_action_on_selection', 'NONE')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000072011)
-,p_name=>'P72_SECONDARY'
-,p_item_sequence=>80
-,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
-,p_prompt=>'Secondary weapon'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'select v.display_name || case when v.traits is not null then '' - '' || v.traits end d, v.item_id r',
-'  from vw_item_v v',
-' where v.faction_code = ''VOIDWATCH''',
-'   and v.status = ''ACTIVE''',
-'   and v.slot_code = ''SECONDARY''',
-'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, :P72_ARMOR_ID) = ''Y''',
-' order by v.display_name'))
-,p_lov_display_null=>'YES'
-,p_lov_null_text=>'- None -'
-,p_cHeight=>1
-,p_lov_cascade_parent_items=>'P72_CLASS_ID,P72_ARMOR_ID'
-,p_ajax_items_to_submit=>'P72_CLASS_ID,P72_ARMOR_ID'
-,p_ajax_optimize_refresh=>'Y'
-,p_field_template=>1612549609962752680
-,p_item_template_options=>'#DEFAULT#'
-,p_lov_display_extra=>'NO'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'page_action_on_selection', 'NONE')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000072012)
-,p_name=>'P72_MELEE'
-,p_item_sequence=>90
-,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
-,p_prompt=>'Melee weapon'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'select v.display_name || case when v.traits is not null then '' - '' || v.traits end d, v.item_id r',
-'  from vw_item_v v',
-' where v.faction_code = ''VOIDWATCH''',
-'   and v.status = ''ACTIVE''',
-'   and v.slot_code = ''MELEE''',
-'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, :P72_ARMOR_ID) = ''Y''',
-' order by v.display_name'))
-,p_lov_display_null=>'YES'
-,p_lov_null_text=>'- None -'
-,p_cHeight=>1
-,p_lov_cascade_parent_items=>'P72_CLASS_ID,P72_ARMOR_ID'
-,p_ajax_items_to_submit=>'P72_CLASS_ID,P72_ARMOR_ID'
-,p_ajax_optimize_refresh=>'Y'
-,p_field_template=>1612549609962752680
-,p_item_template_options=>'#DEFAULT#'
-,p_lov_display_extra=>'NO'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'page_action_on_selection', 'NONE')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000072013)
-,p_name=>'P72_EQUIP_1'
-,p_item_sequence=>100
-,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
-,p_prompt=>'Equipment'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'select v.display_name || case when v.traits is not null then '' - '' || v.traits end d, v.item_id r',
-'  from vw_item_v v',
-' where v.faction_code = ''VOIDWATCH''',
-'   and v.status = ''ACTIVE''',
-'   and v.item_type = ''EQUIPMENT''',
-'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, :P72_ARMOR_ID) = ''Y''',
-' order by v.display_name'))
-,p_lov_display_null=>'YES'
-,p_lov_null_text=>'- None -'
-,p_cHeight=>1
-,p_lov_cascade_parent_items=>'P72_CLASS_ID,P72_ARMOR_ID'
-,p_ajax_items_to_submit=>'P72_CLASS_ID,P72_ARMOR_ID'
-,p_ajax_optimize_refresh=>'Y'
-,p_field_template=>1612549609962752680
-,p_item_template_options=>'#DEFAULT#'
-,p_lov_display_extra=>'NO'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'page_action_on_selection', 'NONE')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000072014)
-,p_name=>'P72_EQUIP_2'
-,p_item_sequence=>110
-,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
-,p_prompt=>'Equipment'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'select v.display_name || case when v.traits is not null then '' - '' || v.traits end d, v.item_id r',
-'  from vw_item_v v',
-' where v.faction_code = ''VOIDWATCH''',
-'   and v.status = ''ACTIVE''',
-'   and v.item_type = ''EQUIPMENT''',
-'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, :P72_ARMOR_ID) = ''Y''',
-' order by v.display_name'))
-,p_lov_display_null=>'YES'
-,p_lov_null_text=>'- None -'
-,p_cHeight=>1
-,p_lov_cascade_parent_items=>'P72_CLASS_ID,P72_ARMOR_ID'
-,p_ajax_items_to_submit=>'P72_CLASS_ID,P72_ARMOR_ID'
-,p_ajax_optimize_refresh=>'Y'
-,p_field_template=>1612549609962752680
-,p_item_template_options=>'#DEFAULT#'
-,p_lov_display_extra=>'NO'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'page_action_on_selection', 'NONE')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000072015)
-,p_name=>'P72_ORDER'
-,p_item_sequence=>120
-,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
-,p_prompt=>'Order'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'select v.display_name || case when v.traits is not null then '' - '' || v.traits end d, v.item_id r',
-'  from vw_item_v v',
-' where v.faction_code = ''VOIDWATCH''',
-'   and v.status = ''ACTIVE''',
-'   and v.ability_kind = ''ORDER''',
-'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, :P72_ARMOR_ID) = ''Y''',
-' order by v.display_name'))
-,p_lov_display_null=>'YES'
-,p_lov_null_text=>'- None -'
-,p_cHeight=>1
-,p_lov_cascade_parent_items=>'P72_CLASS_ID,P72_ARMOR_ID'
-,p_ajax_items_to_submit=>'P72_CLASS_ID,P72_ARMOR_ID'
-,p_ajax_optimize_refresh=>'Y'
-,p_field_template=>1612549609962752680
-,p_item_template_options=>'#DEFAULT#'
-,p_lov_display_extra=>'NO'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'page_action_on_selection', 'NONE')).to_clob
+  'expand_shortcuts', 'N',
+  'output_as', 'HTML')).to_clob
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(71000000072016)
@@ -421,6 +138,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Cancel'
 ,p_button_position=>'PREVIOUS'
 ,p_button_execute_validations=>'N'
+,p_warn_on_unsaved_changes=>null
 );
 wwv_flow_imp_page.create_component_da_action(
  p_id=>wwv_flow_imp.id(71000000072017)
@@ -462,6 +180,324 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Save'
 ,p_button_position=>'NEXT'
 );
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000072008)
+,p_name=>'P72_ARMOR_ID'
+,p_is_required=>true
+,p_item_sequence=>50
+,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
+,p_prompt=>'Armor'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_SELECT_LIST'
+,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select v.name || '' - SPD '' || v.spd || '' BOD '' || v.bod || '' MND '' || v.mnd || '' WIL '' || v.wil',
+'       || '' SIG '' || v.sig || '' ARM '' || v.arm d, v.item_id r',
+'  from vw_armor_v v',
+'  join vw_item i on i.item_id = v.item_id',
+' where i.status = ''ACTIVE''',
+'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, null) = ''Y''',
+' order by v.name'))
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'- Pick armor -'
+,p_lov_cascade_parent_items=>'P72_CLASS_ID'
+,p_ajax_items_to_submit=>'P72_CLASS_ID'
+,p_ajax_optimize_refresh=>'Y'
+,p_cHeight=>1
+,p_field_template=>1612549789555753698
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'page_action_on_selection', 'NONE')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000072006)
+,p_name=>'P72_CALLSIGN'
+,p_is_required=>true
+,p_item_sequence=>30
+,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
+,p_prompt=>'Callsign'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>40
+,p_cMaxlength=>60
+,p_field_template=>1612549789555753698
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'disabled', 'N',
+  'submit_when_enter_pressed', 'N',
+  'subtype', 'TEXT',
+  'trim_spaces', 'BOTH')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000072007)
+,p_name=>'P72_CLASS_ID'
+,p_is_required=>true
+,p_item_sequence=>40
+,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
+,p_prompt=>'Class'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_SELECT_LIST'
+,p_lov=>'select name d, class_id r from vw_class where status = ''ACTIVE'' order by sort_order, name'
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'- Pick a class -'
+,p_cHeight=>1
+,p_field_template=>1612549789555753698
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'page_action_on_selection', 'NONE')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000072013)
+,p_name=>'P72_EQUIP_1'
+,p_item_sequence=>100
+,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
+,p_prompt=>'Equipment'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_SELECT_LIST'
+,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select v.display_name || case when v.traits is not null then '' - '' || v.traits end d, v.item_id r',
+'  from vw_item_v v',
+' where v.faction_code = ''VOIDWATCH''',
+'   and v.status = ''ACTIVE''',
+'   and v.item_type = ''EQUIPMENT''',
+'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, :P72_ARMOR_ID) = ''Y''',
+' order by v.display_name'))
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'- None -'
+,p_lov_cascade_parent_items=>'P72_CLASS_ID,P72_ARMOR_ID'
+,p_ajax_items_to_submit=>'P72_CLASS_ID,P72_ARMOR_ID'
+,p_ajax_optimize_refresh=>'Y'
+,p_cHeight=>1
+,p_field_template=>1612549609962752680
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'page_action_on_selection', 'NONE')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000072014)
+,p_name=>'P72_EQUIP_2'
+,p_item_sequence=>110
+,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
+,p_prompt=>'Equipment'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_SELECT_LIST'
+,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select v.display_name || case when v.traits is not null then '' - '' || v.traits end d, v.item_id r',
+'  from vw_item_v v',
+' where v.faction_code = ''VOIDWATCH''',
+'   and v.status = ''ACTIVE''',
+'   and v.item_type = ''EQUIPMENT''',
+'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, :P72_ARMOR_ID) = ''Y''',
+' order by v.display_name'))
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'- None -'
+,p_lov_cascade_parent_items=>'P72_CLASS_ID,P72_ARMOR_ID'
+,p_ajax_items_to_submit=>'P72_CLASS_ID,P72_ARMOR_ID'
+,p_ajax_optimize_refresh=>'Y'
+,p_cHeight=>1
+,p_field_template=>1612549609962752680
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'page_action_on_selection', 'NONE')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000072004)
+,p_name=>'P72_KNIGHT_ID'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_HIDDEN'
+,p_lov_display_extra=>'NO'
+,p_protection_level=>'S'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000072012)
+,p_name=>'P72_MELEE'
+,p_item_sequence=>90
+,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
+,p_prompt=>'Melee weapon'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_SELECT_LIST'
+,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select v.display_name || case when v.traits is not null then '' - '' || v.traits end d, v.item_id r',
+'  from vw_item_v v',
+' where v.faction_code = ''VOIDWATCH''',
+'   and v.status = ''ACTIVE''',
+'   and v.slot_code = ''MELEE''',
+'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, :P72_ARMOR_ID) = ''Y''',
+' order by v.display_name'))
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'- None -'
+,p_lov_cascade_parent_items=>'P72_CLASS_ID,P72_ARMOR_ID'
+,p_ajax_items_to_submit=>'P72_CLASS_ID,P72_ARMOR_ID'
+,p_ajax_optimize_refresh=>'Y'
+,p_cHeight=>1
+,p_field_template=>1612549609962752680
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'page_action_on_selection', 'NONE')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000072015)
+,p_name=>'P72_ORDER'
+,p_item_sequence=>120
+,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
+,p_prompt=>'Order'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_SELECT_LIST'
+,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select v.display_name || case when v.traits is not null then '' - '' || v.traits end d, v.item_id r',
+'  from vw_item_v v',
+' where v.faction_code = ''VOIDWATCH''',
+'   and v.status = ''ACTIVE''',
+'   and v.ability_kind = ''ORDER''',
+'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, :P72_ARMOR_ID) = ''Y''',
+' order by v.display_name'))
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'- None -'
+,p_lov_cascade_parent_items=>'P72_CLASS_ID,P72_ARMOR_ID'
+,p_ajax_items_to_submit=>'P72_CLASS_ID,P72_ARMOR_ID'
+,p_ajax_optimize_refresh=>'Y'
+,p_cHeight=>1
+,p_field_template=>1612549609962752680
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'page_action_on_selection', 'NONE')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000072009)
+,p_name=>'P72_PRIMARY_1'
+,p_item_sequence=>60
+,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
+,p_prompt=>'Primary weapon'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_SELECT_LIST'
+,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select v.display_name || case when v.traits is not null then '' - '' || v.traits end d, v.item_id r',
+'  from vw_item_v v',
+' where v.faction_code = ''VOIDWATCH''',
+'   and v.status = ''ACTIVE''',
+'   and v.slot_code = ''PRIMARY''',
+'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, :P72_ARMOR_ID) = ''Y''',
+' order by v.display_name'))
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'- None -'
+,p_lov_cascade_parent_items=>'P72_CLASS_ID,P72_ARMOR_ID'
+,p_ajax_items_to_submit=>'P72_CLASS_ID,P72_ARMOR_ID'
+,p_ajax_optimize_refresh=>'Y'
+,p_cHeight=>1
+,p_field_template=>1612549609962752680
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'page_action_on_selection', 'NONE')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000072010)
+,p_name=>'P72_PRIMARY_2'
+,p_item_sequence=>70
+,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
+,p_prompt=>'Combo partner (COMBO weapons only)'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_SELECT_LIST'
+,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select v.display_name || case when v.traits is not null then '' - '' || v.traits end d, v.item_id r',
+'  from vw_item_v v',
+' where v.faction_code = ''VOIDWATCH''',
+'   and v.status = ''ACTIVE''',
+'   and v.slot_code = ''PRIMARY'' and vw_squad_api.has_trait(v.item_id, ''COMBO'') = ''Y''',
+'   and vw_squad_api.has_trait(:P72_PRIMARY_1, ''COMBO'') = ''Y''',
+'   and v.item_id <> :P72_PRIMARY_1',
+'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, :P72_ARMOR_ID) = ''Y''',
+' order by v.display_name'))
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'- None -'
+,p_lov_cascade_parent_items=>'P72_CLASS_ID,P72_ARMOR_ID,P72_PRIMARY_1'
+,p_ajax_items_to_submit=>'P72_CLASS_ID,P72_ARMOR_ID,P72_PRIMARY_1'
+,p_ajax_optimize_refresh=>'Y'
+,p_cHeight=>1
+,p_field_template=>1612549609962752680
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'page_action_on_selection', 'NONE')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000072011)
+,p_name=>'P72_SECONDARY'
+,p_item_sequence=>80
+,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
+,p_prompt=>'Secondary weapon'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_SELECT_LIST'
+,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select v.display_name || case when v.traits is not null then '' - '' || v.traits end d, v.item_id r',
+'  from vw_item_v v',
+' where v.faction_code = ''VOIDWATCH''',
+'   and v.status = ''ACTIVE''',
+'   and v.slot_code = ''SECONDARY''',
+'   and vw_squad_api.item_ok(v.item_id, :P72_CLASS_ID, :P72_ARMOR_ID) = ''Y''',
+' order by v.display_name'))
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'- None -'
+,p_lov_cascade_parent_items=>'P72_CLASS_ID,P72_ARMOR_ID'
+,p_ajax_items_to_submit=>'P72_CLASS_ID,P72_ARMOR_ID'
+,p_ajax_optimize_refresh=>'Y'
+,p_cHeight=>1
+,p_field_template=>1612549609962752680
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'page_action_on_selection', 'NONE')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000072005)
+,p_name=>'P72_SQUAD_ID'
+,p_item_sequence=>20
+,p_item_plug_id=>wwv_flow_imp.id(71000000072001)
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_HIDDEN'
+,p_lov_display_extra=>'NO'
+,p_protection_level=>'S'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000072023)
+,p_process_sequence=>30
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_CLOSE_WINDOW'
+,p_process_name=>'Close Dialog'
+,p_static_id=>'close-dialog'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when=>'SAVE,DELETE'
+,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_internal_uid=>71000000072023
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000072022)
+,p_process_sequence=>20
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Delete knight'
+,p_static_id=>'delete-knight'
+,p_process_sql_clob=>'vw_squad_api.delete_knight(:P72_KNIGHT_ID);'
+,p_process_clob_language=>'PLSQL'
+,p_process_error_message=>'#SQLERRM_TEXT#'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when=>'DELETE'
+,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_success_message=>'Knight deleted.'
+,p_internal_uid=>71000000072022
+);
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(71000000072020)
 ,p_process_sequence=>10
@@ -493,8 +529,23 @@ wwv_flow_imp_page.create_page_process(
 'end if;'))
 ,p_process_clob_language=>'PLSQL'
 ,p_process_error_message=>'#SQLERRM_TEXT#'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_internal_uid=>71000000072020
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000072024)
+,p_process_sequence=>10
+,p_process_point=>'ON_DEMAND'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'PREVIEW'
+,p_static_id=>'preview'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'apex_util.prn(',
+'  vw_squad_api.preview_html(:P72_CLASS_ID, :P72_ARMOR_ID, :P72_PRIMARY_1, :P72_PRIMARY_2, :P72_SECONDARY, :P72_MELEE, :P72_EQUIP_1, :P72_EQUIP_2, :P72_ORDER,',
+'    vw_squad_api.knight_errors(:P72_SQUAD_ID, :P72_KNIGHT_ID, nvl(:P72_CALLSIGN, ''-''), :P72_CLASS_ID, :P72_ARMOR_ID,',
+'      :P72_PRIMARY_1, :P72_PRIMARY_2, :P72_SECONDARY, :P72_MELEE, :P72_EQUIP_1, :P72_EQUIP_2, :P72_ORDER)),',
+'  false);'))
+,p_process_clob_language=>'PLSQL'
+,p_internal_uid=>71000000072024
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(71000000072021)
@@ -517,51 +568,6 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
 ,p_process_success_message=>'Knight saved.'
 ,p_internal_uid=>71000000072021
-);
-wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000072022)
-,p_process_sequence=>20
-,p_process_point=>'AFTER_SUBMIT'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'Delete knight'
-,p_static_id=>'delete-knight'
-,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'vw_squad_api.delete_knight(:P72_KNIGHT_ID);'))
-,p_process_clob_language=>'PLSQL'
-,p_process_error_message=>'#SQLERRM_TEXT#'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>'DELETE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
-,p_process_success_message=>'Knight deleted.'
-,p_internal_uid=>71000000072022
-);
-wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000072023)
-,p_process_sequence=>30
-,p_process_point=>'AFTER_SUBMIT'
-,p_process_type=>'NATIVE_CLOSE_WINDOW'
-,p_process_name=>'Close Dialog'
-,p_static_id=>'close-dialog'
-,p_process_when=>'SAVE,DELETE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_internal_uid=>71000000072023
-);
-wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000072024)
-,p_process_sequence=>10
-,p_process_point=>'ON_DEMAND'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'PREVIEW'
-,p_static_id=>'preview'
-,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'apex_util.prn(',
-'  vw_squad_api.preview_html(:P72_CLASS_ID, :P72_ARMOR_ID, :P72_PRIMARY_1, :P72_PRIMARY_2, :P72_SECONDARY, :P72_MELEE, :P72_EQUIP_1, :P72_EQUIP_2, :P72_ORDER,',
-'    vw_squad_api.knight_errors(:P72_SQUAD_ID, :P72_KNIGHT_ID, nvl(:P72_CALLSIGN, ''-''), :P72_CLASS_ID, :P72_ARMOR_ID,',
-'      :P72_PRIMARY_1, :P72_PRIMARY_2, :P72_SECONDARY, :P72_MELEE, :P72_EQUIP_1, :P72_EQUIP_2, :P72_ORDER)),',
-'  false);'))
-,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000072024
 );
 wwv_flow_imp.component_end;
 end;

@@ -1,7 +1,8 @@
 # Classic reports: how the change goes live
 
 The change is split into 3 steps. Each step has a check and a way back. Nothing here touches tables, so squads, games and rules text are safe.
-Status on 2026-12-24: the report queries were run on a test Oracle database loaded with the game data. The page files have **not** been imported into APEX yet; step 0 is that test.
+**Done on 2026-12-24.** All steps are live and the test copy is removed. The rollback was run once on the live app and gave back an identical export. Checked in the database: row counts per report match the old ones, every search box and filter narrows the rows, user roles survive the import. Not checked: how the pages look when signed in (needs a Google sign-in).
+Backups, one per step: `/mnt/project-files/backups/2026-12-24-classic-reports/` in the project folder. `20261224-225807/f100` is the app as it was before the change.
 
 Run from a session that can reach the database (the "Phone" environment), with `VW_BACKUP_DIR` set to a folder that outlives the session.
 

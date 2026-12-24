@@ -31,144 +31,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_escape_on_http_output=>'Y'
 ,p_plug_template=>3374665444246510938
 ,p_plug_display_sequence=>5
-,p_plug_display_point=>'BODY'
-,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'<a class="t-Button t-Button--small t-Button--iconLeft" href="f?p=&APP_ID.:75:&APP_SESSION.::NO:75:P75_FACTION:ALL"><span class="t-Icon fa fa-print" aria-hidden="true"></span>Print threat cards</a>'))
+,p_plug_source=>'<a class="t-Button t-Button--small t-Button--iconLeft" href="f?p=&APP_ID.:75:&APP_SESSION.::NO:75:P75_FACTION:ALL"><span class="t-Icon fa fa-print" aria-hidden="true"></span>Print threat cards</a>'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'expand_shortcuts', 'N',
   'output_as', 'HTML')).to_clob
-);
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(71000000020003)
-,p_plug_name=>'Search Threat Units'
-,p_static_id=>'threat-units-search'
-,p_region_template_options=>'#DEFAULT#'
-,p_plug_template=>3374665444246510938
-,p_plug_display_sequence=>10
-,p_location=>null
-,p_plug_source_type=>'NATIVE_SMART_FILTERS'
-,p_filtered_region_id=>wwv_flow_imp.id(71000000020002)
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'compact_numbers_threshold', '10000',
-  'more_filters_suggestion_chip', 'N',
-  'show_total_row_count', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000020004)
-,p_name=>'P20_SEARCH'
-,p_item_sequence=>10
-,p_item_plug_id=>wwv_flow_imp.id(71000000020003)
-,p_prompt=>'Search'
-,p_placeholder=>'Search units, weapons, traits'
-,p_source=>'NAME,PRIMARY_TEXT,SECONDARY_TEXT,TRAITS,KEYWORDS'
-,p_source_type=>'FACET_COLUMN'
-,p_display_as=>'NATIVE_SEARCH'
-,p_item_template_options=>'#DEFAULT#'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'input_field', 'FACET',
-  'search_type', 'ROW')).to_clob
-,p_fc_show_chart=>false
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000020005)
-,p_name=>'P20_F_COST'
-,p_source_data_type=>'NUMBER'
-,p_item_sequence=>20
-,p_item_plug_id=>wwv_flow_imp.id(71000000020003)
-,p_prompt=>'Cost'
-,p_source=>'COST'
-,p_source_type=>'FACET_COLUMN'
-,p_display_as=>'NATIVE_CHECKBOX'
-,p_lov_sort_direction=>'ASC'
-,p_item_template_options=>'#DEFAULT#'
-,p_fc_show_label=>true
-,p_fc_compute_counts=>true
-,p_fc_show_counts=>true
-,p_fc_zero_count_entries=>'H'
-,p_fc_show_more_count=>7
-,p_fc_filter_values=>false
-,p_fc_sort_by_top_counts=>false
-,p_fc_show_selected_first=>false
-,p_fc_show_chart=>false
-,p_fc_display_as=>'INLINE'
-,p_suggestions_type=>'DYNAMIC'
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000020006)
-,p_name=>'P20_F_KEYWORDS'
-,p_item_sequence=>30
-,p_item_plug_id=>wwv_flow_imp.id(71000000020003)
-,p_prompt=>'Keyword'
-,p_source=>'KEYWORDS'
-,p_source_type=>'FACET_COLUMN'
-,p_display_as=>'NATIVE_CHECKBOX'
-,p_lov_sort_direction=>'ASC'
-,p_item_template_options=>'#DEFAULT#'
-,p_fc_show_label=>true
-,p_fc_compute_counts=>true
-,p_fc_show_counts=>true
-,p_fc_zero_count_entries=>'H'
-,p_fc_show_more_count=>7
-,p_fc_filter_values=>false
-,p_fc_sort_by_top_counts=>true
-,p_fc_show_selected_first=>false
-,p_fc_show_chart=>false
-,p_fc_display_as=>'INLINE'
-,p_multi_value_type=>'SEPARATED'
-,p_multi_value_separator=>','
-,p_multi_value_trim_space=>true
-,p_fc_filter_combination=>'OR'
-,p_suggestions_type=>'DYNAMIC'
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000020007)
-,p_name=>'P20_F_TRAITS'
-,p_item_sequence=>40
-,p_item_plug_id=>wwv_flow_imp.id(71000000020003)
-,p_prompt=>'Trait'
-,p_source=>'TRAITS'
-,p_source_type=>'FACET_COLUMN'
-,p_display_as=>'NATIVE_CHECKBOX'
-,p_lov_sort_direction=>'ASC'
-,p_item_template_options=>'#DEFAULT#'
-,p_fc_show_label=>true
-,p_fc_compute_counts=>true
-,p_fc_show_counts=>true
-,p_fc_zero_count_entries=>'H'
-,p_fc_show_more_count=>7
-,p_fc_filter_values=>false
-,p_fc_sort_by_top_counts=>true
-,p_fc_show_selected_first=>false
-,p_fc_show_chart=>false
-,p_fc_display_as=>'INLINE'
-,p_multi_value_type=>'SEPARATED'
-,p_multi_value_separator=>','
-,p_multi_value_trim_space=>true
-,p_fc_filter_combination=>'OR'
-,p_suggestions_type=>'DYNAMIC'
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000020008)
-,p_name=>'P20_F_FACTION'
-,p_item_sequence=>50
-,p_item_plug_id=>wwv_flow_imp.id(71000000020003)
-,p_prompt=>'Faction'
-,p_source=>'FACTION'
-,p_source_type=>'FACET_COLUMN'
-,p_display_as=>'NATIVE_CHECKBOX'
-,p_lov_sort_direction=>'ASC'
-,p_item_template_options=>'#DEFAULT#'
-,p_fc_show_label=>true
-,p_fc_compute_counts=>true
-,p_fc_show_counts=>true
-,p_fc_zero_count_entries=>'H'
-,p_fc_show_more_count=>7
-,p_fc_filter_values=>false
-,p_fc_sort_by_top_counts=>true
-,p_fc_show_selected_first=>false
-,p_fc_show_chart=>false
-,p_fc_display_as=>'INLINE'
-,p_suggestions_type=>'DYNAMIC'
 );
 wwv_flow_imp_page.create_report_region(
  p_id=>wwv_flow_imp.id(71000000020002)
@@ -202,12 +68,49 @@ wwv_flow_imp_page.create_report_region(
 ,p_plug_query_strip_html=>'N'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000020009)
-,p_query_column_id=>1
-,p_column_alias=>'UNIT_ID'
-,p_column_display_sequence=>1
-,p_hidden_column=>'Y'
+ p_id=>wwv_flow_imp.id(71000000020020)
+,p_query_column_id=>12
+,p_column_alias=>'AP'
+,p_column_display_sequence=>12
+,p_column_heading=>'AP'
+,p_column_alignment=>'CENTER'
+,p_disable_sort_column=>'N'
 ,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000020018)
+,p_query_column_id=>10
+,p_column_alias=>'ARM'
+,p_column_display_sequence=>10
+,p_column_heading=>'ARM'
+,p_column_alignment=>'CENTER'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000020014)
+,p_query_column_id=>6
+,p_column_alias=>'BOD'
+,p_column_display_sequence=>6
+,p_column_heading=>'BOD'
+,p_column_alignment=>'CENTER'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000020012)
+,p_query_column_id=>4
+,p_column_alias=>'COST'
+,p_column_display_sequence=>4
+,p_column_heading=>'Cost'
+,p_column_alignment=>'CENTER'
+,p_default_sort_column_sequence=>1
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(71000000020010)
@@ -216,6 +119,36 @@ wwv_flow_imp_page.create_report_columns(
 ,p_column_display_sequence=>2
 ,p_hidden_column=>'Y'
 ,p_derived_column=>'N'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000020026)
+,p_query_column_id=>18
+,p_column_alias=>'KEYWORDS'
+,p_column_display_sequence=>18
+,p_hidden_column=>'Y'
+,p_derived_column=>'N'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000020024)
+,p_query_column_id=>16
+,p_column_alias=>'KEYWORDS_HTML'
+,p_column_display_sequence=>16
+,p_column_heading=>'Keywords'
+,p_heading_alignment=>'LEFT'
+,p_display_as=>'WITHOUT_MODIFICATION'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000020015)
+,p_query_column_id=>7
+,p_column_alias=>'MND'
+,p_column_display_sequence=>7
+,p_column_heading=>'MND'
+,p_column_alignment=>'CENTER'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(71000000020011)
@@ -230,113 +163,12 @@ wwv_flow_imp_page.create_report_columns(
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000020012)
-,p_query_column_id=>4
-,p_column_alias=>'COST'
-,p_column_display_sequence=>4
-,p_column_heading=>'Cost'
-,p_column_alignment=>'CENTER'
-,p_heading_alignment=>'CENTER'
-,p_default_sort_column_sequence=>1
-,p_disable_sort_column=>'N'
+ p_id=>wwv_flow_imp.id(71000000020027)
+,p_query_column_id=>19
+,p_column_alias=>'PRIMARY_TEXT'
+,p_column_display_sequence=>19
+,p_hidden_column=>'Y'
 ,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000020013)
-,p_query_column_id=>5
-,p_column_alias=>'SPD'
-,p_column_display_sequence=>5
-,p_column_heading=>'SPD'
-,p_column_alignment=>'CENTER'
-,p_heading_alignment=>'CENTER'
-,p_disable_sort_column=>'N'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000020014)
-,p_query_column_id=>6
-,p_column_alias=>'BOD'
-,p_column_display_sequence=>6
-,p_column_heading=>'BOD'
-,p_column_alignment=>'CENTER'
-,p_heading_alignment=>'CENTER'
-,p_disable_sort_column=>'N'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000020015)
-,p_query_column_id=>7
-,p_column_alias=>'MND'
-,p_column_display_sequence=>7
-,p_column_heading=>'MND'
-,p_column_alignment=>'CENTER'
-,p_heading_alignment=>'CENTER'
-,p_disable_sort_column=>'N'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000020016)
-,p_query_column_id=>8
-,p_column_alias=>'WIL'
-,p_column_display_sequence=>8
-,p_column_heading=>'WIL'
-,p_column_alignment=>'CENTER'
-,p_heading_alignment=>'CENTER'
-,p_disable_sort_column=>'N'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000020017)
-,p_query_column_id=>9
-,p_column_alias=>'SIG'
-,p_column_display_sequence=>9
-,p_column_heading=>'SIG'
-,p_column_alignment=>'CENTER'
-,p_heading_alignment=>'CENTER'
-,p_disable_sort_column=>'N'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000020018)
-,p_query_column_id=>10
-,p_column_alias=>'ARM'
-,p_column_display_sequence=>10
-,p_column_heading=>'ARM'
-,p_column_alignment=>'CENTER'
-,p_heading_alignment=>'CENTER'
-,p_disable_sort_column=>'N'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000020019)
-,p_query_column_id=>11
-,p_column_alias=>'WND'
-,p_column_display_sequence=>11
-,p_column_heading=>'WND'
-,p_column_alignment=>'CENTER'
-,p_heading_alignment=>'CENTER'
-,p_disable_sort_column=>'N'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000020020)
-,p_query_column_id=>12
-,p_column_alias=>'AP'
-,p_column_display_sequence=>12
-,p_column_heading=>'AP'
-,p_column_alignment=>'CENTER'
-,p_heading_alignment=>'CENTER'
-,p_disable_sort_column=>'N'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(71000000020021)
@@ -350,6 +182,14 @@ wwv_flow_imp_page.create_report_columns(
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000020028)
+,p_query_column_id=>20
+,p_column_alias=>'SECONDARY_TEXT'
+,p_column_display_sequence=>20
+,p_hidden_column=>'Y'
+,p_derived_column=>'N'
+);
+wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(71000000020022)
 ,p_query_column_id=>14
 ,p_column_alias=>'SECONDARY_WEAPON'
@@ -359,6 +199,36 @@ wwv_flow_imp_page.create_report_columns(
 ,p_display_as=>'WITHOUT_MODIFICATION'
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000020017)
+,p_query_column_id=>9
+,p_column_alias=>'SIG'
+,p_column_display_sequence=>9
+,p_column_heading=>'SIG'
+,p_column_alignment=>'CENTER'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000020013)
+,p_query_column_id=>5
+,p_column_alias=>'SPD'
+,p_column_display_sequence=>5
+,p_column_heading=>'SPD'
+,p_column_alignment=>'CENTER'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000020025)
+,p_query_column_id=>17
+,p_column_alias=>'TRAITS'
+,p_column_display_sequence=>17
+,p_hidden_column=>'Y'
+,p_derived_column=>'N'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(71000000020023)
@@ -372,47 +242,165 @@ wwv_flow_imp_page.create_report_columns(
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000020024)
-,p_query_column_id=>16
-,p_column_alias=>'KEYWORDS_HTML'
-,p_column_display_sequence=>16
-,p_column_heading=>'Keywords'
-,p_heading_alignment=>'LEFT'
-,p_display_as=>'WITHOUT_MODIFICATION'
+ p_id=>wwv_flow_imp.id(71000000020009)
+,p_query_column_id=>1
+,p_column_alias=>'UNIT_ID'
+,p_column_display_sequence=>1
+,p_hidden_column=>'Y'
+,p_derived_column=>'N'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000020016)
+,p_query_column_id=>8
+,p_column_alias=>'WIL'
+,p_column_display_sequence=>8
+,p_column_heading=>'WIL'
+,p_column_alignment=>'CENTER'
+,p_disable_sort_column=>'N'
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000020025)
-,p_query_column_id=>17
-,p_column_alias=>'TRAITS'
-,p_column_display_sequence=>17
-,p_hidden_column=>'Y'
+ p_id=>wwv_flow_imp.id(71000000020019)
+,p_query_column_id=>11
+,p_column_alias=>'WND'
+,p_column_display_sequence=>11
+,p_column_heading=>'WND'
+,p_column_alignment=>'CENTER'
+,p_disable_sort_column=>'N'
 ,p_derived_column=>'N'
+,p_include_in_export=>'Y'
 );
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000020026)
-,p_query_column_id=>18
-,p_column_alias=>'KEYWORDS'
-,p_column_display_sequence=>18
-,p_hidden_column=>'Y'
-,p_derived_column=>'N'
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000020003)
+,p_plug_name=>'Search Threat Units'
+,p_static_id=>'threat-units-search'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>3374665444246510938
+,p_plug_display_sequence=>10
+,p_location=>null
+,p_plug_source_type=>'NATIVE_SMART_FILTERS'
+,p_filtered_region_id=>wwv_flow_imp.id(71000000020002)
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'compact_numbers_threshold', '10000',
+  'more_filters_suggestion_chip', 'N',
+  'show_total_row_count', 'Y')).to_clob
 );
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000020027)
-,p_query_column_id=>19
-,p_column_alias=>'PRIMARY_TEXT'
-,p_column_display_sequence=>19
-,p_hidden_column=>'Y'
-,p_derived_column=>'N'
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000020005)
+,p_name=>'P20_F_COST'
+,p_source_data_type=>'NUMBER'
+,p_item_sequence=>20
+,p_item_plug_id=>wwv_flow_imp.id(71000000020003)
+,p_prompt=>'Cost'
+,p_source=>'COST'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_CHECKBOX'
+,p_lov_sort_direction=>'ASC'
+,p_item_template_options=>'#DEFAULT#'
+,p_fc_show_label=>true
+,p_fc_compute_counts=>true
+,p_fc_show_counts=>true
+,p_fc_zero_count_entries=>'H'
+,p_fc_show_more_count=>7
+,p_fc_filter_values=>false
+,p_fc_sort_by_top_counts=>false
+,p_fc_show_selected_first=>false
+,p_fc_display_as=>'INLINE'
+,p_fc_exclude_allowed=>true
+,p_suggestions_type=>'DYNAMIC'
 );
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000020028)
-,p_query_column_id=>20
-,p_column_alias=>'SECONDARY_TEXT'
-,p_column_display_sequence=>20
-,p_hidden_column=>'Y'
-,p_derived_column=>'N'
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000020008)
+,p_name=>'P20_F_FACTION'
+,p_item_sequence=>50
+,p_item_plug_id=>wwv_flow_imp.id(71000000020003)
+,p_prompt=>'Faction'
+,p_source=>'FACTION'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_CHECKBOX'
+,p_lov_sort_direction=>'ASC'
+,p_item_template_options=>'#DEFAULT#'
+,p_fc_show_label=>true
+,p_fc_compute_counts=>true
+,p_fc_show_counts=>true
+,p_fc_zero_count_entries=>'H'
+,p_fc_show_more_count=>7
+,p_fc_filter_values=>false
+,p_fc_sort_by_top_counts=>true
+,p_fc_show_selected_first=>false
+,p_fc_display_as=>'INLINE'
+,p_fc_exclude_allowed=>true
+,p_suggestions_type=>'DYNAMIC'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000020006)
+,p_name=>'P20_F_KEYWORDS'
+,p_item_sequence=>30
+,p_item_plug_id=>wwv_flow_imp.id(71000000020003)
+,p_prompt=>'Keyword'
+,p_source=>'KEYWORDS'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_CHECKBOX'
+,p_lov_sort_direction=>'ASC'
+,p_item_template_options=>'#DEFAULT#'
+,p_fc_show_label=>true
+,p_fc_compute_counts=>true
+,p_fc_show_counts=>true
+,p_fc_zero_count_entries=>'H'
+,p_fc_show_more_count=>7
+,p_fc_filter_values=>false
+,p_fc_sort_by_top_counts=>true
+,p_fc_show_selected_first=>false
+,p_fc_display_as=>'INLINE'
+,p_fc_exclude_allowed=>true
+,p_multi_value_type=>'SEPARATED'
+,p_multi_value_separator=>','
+,p_multi_value_trim_space=>true
+,p_fc_filter_combination=>'OR'
+,p_suggestions_type=>'DYNAMIC'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000020007)
+,p_name=>'P20_F_TRAITS'
+,p_item_sequence=>40
+,p_item_plug_id=>wwv_flow_imp.id(71000000020003)
+,p_prompt=>'Trait'
+,p_source=>'TRAITS'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_CHECKBOX'
+,p_lov_sort_direction=>'ASC'
+,p_item_template_options=>'#DEFAULT#'
+,p_fc_show_label=>true
+,p_fc_compute_counts=>true
+,p_fc_show_counts=>true
+,p_fc_zero_count_entries=>'H'
+,p_fc_show_more_count=>7
+,p_fc_filter_values=>false
+,p_fc_sort_by_top_counts=>true
+,p_fc_show_selected_first=>false
+,p_fc_display_as=>'INLINE'
+,p_fc_exclude_allowed=>true
+,p_multi_value_type=>'SEPARATED'
+,p_multi_value_separator=>','
+,p_multi_value_trim_space=>true
+,p_fc_filter_combination=>'OR'
+,p_suggestions_type=>'DYNAMIC'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000020004)
+,p_name=>'P20_SEARCH'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(71000000020003)
+,p_prompt=>'Search'
+,p_placeholder=>'Search units, weapons, traits'
+,p_source=>'NAME,PRIMARY_TEXT,SECONDARY_TEXT,TRAITS,KEYWORDS'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_SEARCH'
+,p_item_template_options=>'#DEFAULT#'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'input_field', 'FACET',
+  'search_type', 'ROW')).to_clob
 );
 wwv_flow_imp.component_end;
 end;

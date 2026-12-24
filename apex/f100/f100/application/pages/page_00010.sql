@@ -23,60 +23,6 @@ wwv_flow_imp_page.create_page(
 ,p_help_text=>'Every rules term: traits, keywords, conditions, actions, munition types and core concepts.'
 ,p_page_component_map=>'18'
 );
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(71000000010002)
-,p_plug_name=>'Search Rules Dictionary'
-,p_static_id=>'rules-dictionary-search'
-,p_region_template_options=>'#DEFAULT#'
-,p_plug_template=>3374665444246510938
-,p_plug_display_sequence=>10
-,p_location=>null
-,p_plug_source_type=>'NATIVE_SMART_FILTERS'
-,p_filtered_region_id=>wwv_flow_imp.id(71000000010001)
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'compact_numbers_threshold', '10000',
-  'more_filters_suggestion_chip', 'N',
-  'show_total_row_count', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000010003)
-,p_name=>'P10_SEARCH'
-,p_item_sequence=>10
-,p_item_plug_id=>wwv_flow_imp.id(71000000010002)
-,p_prompt=>'Search'
-,p_placeholder=>'Search terms and definitions'
-,p_source=>'CODE,ALIASES,DEFINITION'
-,p_source_type=>'FACET_COLUMN'
-,p_display_as=>'NATIVE_SEARCH'
-,p_item_template_options=>'#DEFAULT#'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'input_field', 'FACET',
-  'search_type', 'ROW')).to_clob
-,p_fc_show_chart=>false
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000010004)
-,p_name=>'P10_F_TERM_TYPE'
-,p_item_sequence=>20
-,p_item_plug_id=>wwv_flow_imp.id(71000000010002)
-,p_prompt=>'Type'
-,p_source=>'TERM_TYPE'
-,p_source_type=>'FACET_COLUMN'
-,p_display_as=>'NATIVE_CHECKBOX'
-,p_lov_sort_direction=>'ASC'
-,p_item_template_options=>'#DEFAULT#'
-,p_fc_show_label=>true
-,p_fc_compute_counts=>true
-,p_fc_show_counts=>true
-,p_fc_zero_count_entries=>'H'
-,p_fc_show_more_count=>7
-,p_fc_filter_values=>false
-,p_fc_sort_by_top_counts=>true
-,p_fc_show_selected_first=>false
-,p_fc_show_chart=>false
-,p_fc_display_as=>'INLINE'
-,p_suggestions_type=>'DYNAMIC'
-);
 wwv_flow_imp_page.create_report_region(
  p_id=>wwv_flow_imp.id(71000000010001)
 ,p_name=>'Rules Dictionary'
@@ -110,12 +56,15 @@ wwv_flow_imp_page.create_report_region(
 ,p_plug_query_strip_html=>'N'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000010005)
-,p_query_column_id=>1
-,p_column_alias=>'TERM_ID'
-,p_column_display_sequence=>1
-,p_hidden_column=>'Y'
+ p_id=>wwv_flow_imp.id(71000000010009)
+,p_query_column_id=>5
+,p_column_alias=>'ALIASES'
+,p_column_display_sequence=>5
+,p_column_heading=>'Also Called'
+,p_heading_alignment=>'LEFT'
+,p_disable_sort_column=>'N'
 ,p_derived_column=>'N'
+,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(71000000010006)
@@ -131,17 +80,6 @@ wwv_flow_imp_page.create_report_columns(
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000010007)
-,p_query_column_id=>3
-,p_column_alias=>'TERM_TYPE'
-,p_column_display_sequence=>3
-,p_column_heading=>'Type'
-,p_heading_alignment=>'LEFT'
-,p_disable_sort_column=>'N'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(71000000010008)
 ,p_query_column_id=>4
 ,p_column_alias=>'DEFINITION'
@@ -152,15 +90,76 @@ wwv_flow_imp_page.create_report_columns(
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000010009)
-,p_query_column_id=>5
-,p_column_alias=>'ALIASES'
-,p_column_display_sequence=>5
-,p_column_heading=>'Also Called'
+ p_id=>wwv_flow_imp.id(71000000010005)
+,p_query_column_id=>1
+,p_column_alias=>'TERM_ID'
+,p_column_display_sequence=>1
+,p_hidden_column=>'Y'
+,p_derived_column=>'N'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000010007)
+,p_query_column_id=>3
+,p_column_alias=>'TERM_TYPE'
+,p_column_display_sequence=>3
+,p_column_heading=>'Type'
 ,p_heading_alignment=>'LEFT'
 ,p_disable_sort_column=>'N'
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000010002)
+,p_plug_name=>'Search Rules Dictionary'
+,p_static_id=>'rules-dictionary-search'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>3374665444246510938
+,p_plug_display_sequence=>10
+,p_location=>null
+,p_plug_source_type=>'NATIVE_SMART_FILTERS'
+,p_filtered_region_id=>wwv_flow_imp.id(71000000010001)
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'compact_numbers_threshold', '10000',
+  'more_filters_suggestion_chip', 'N',
+  'show_total_row_count', 'Y')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000010004)
+,p_name=>'P10_F_TERM_TYPE'
+,p_item_sequence=>20
+,p_item_plug_id=>wwv_flow_imp.id(71000000010002)
+,p_prompt=>'Type'
+,p_source=>'TERM_TYPE'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_CHECKBOX'
+,p_lov_sort_direction=>'ASC'
+,p_item_template_options=>'#DEFAULT#'
+,p_fc_show_label=>true
+,p_fc_compute_counts=>true
+,p_fc_show_counts=>true
+,p_fc_zero_count_entries=>'H'
+,p_fc_show_more_count=>7
+,p_fc_filter_values=>false
+,p_fc_sort_by_top_counts=>true
+,p_fc_show_selected_first=>false
+,p_fc_display_as=>'INLINE'
+,p_fc_exclude_allowed=>true
+,p_suggestions_type=>'DYNAMIC'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000010003)
+,p_name=>'P10_SEARCH'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(71000000010002)
+,p_prompt=>'Search'
+,p_placeholder=>'Search terms and definitions'
+,p_source=>'CODE,ALIASES,DEFINITION'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_SEARCH'
+,p_item_template_options=>'#DEFAULT#'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'input_field', 'FACET',
+  'search_type', 'ROW')).to_clob
 );
 wwv_flow_imp.component_end;
 end;

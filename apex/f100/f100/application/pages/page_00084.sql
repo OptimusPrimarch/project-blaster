@@ -20,26 +20,12 @@ wwv_flow_imp_page.create_page(
 ,p_autocomplete_on_off=>'OFF'
 ,p_step_template=>2103835248774687739
 ,p_page_template_options=>'#DEFAULT#'
+,p_dialog_width=>'640'
 ,p_dialog_chained=>'N'
 ,p_dialog_resizable=>'Y'
-,p_dialog_width=>'640'
 ,p_protection_level=>'C'
 ,p_help_text=>'Record the result and anything worth remembering. The game moves to the playtest log.'
 ,p_page_component_map=>'17'
-);
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(71000000084001)
-,p_plug_name=>'Result'
-,p_static_id=>'result'
-,p_region_template_options=>'#DEFAULT#'
-,p_escape_on_http_output=>'Y'
-,p_plug_template=>3374665444246510938
-,p_plug_display_sequence=>10
-,p_plug_display_point=>'BODY'
-,p_plug_item_display_point=>'ABOVE'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'expand_shortcuts', 'N',
-  'output_as', 'HTML')).to_clob
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000084002)
@@ -55,59 +41,18 @@ wwv_flow_imp_page.create_page_plug(
   'expand_shortcuts', 'N',
   'output_as', 'HTML')).to_clob
 );
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000084003)
-,p_name=>'P84_GAME_ID'
-,p_item_sequence=>10
-,p_item_plug_id=>wwv_flow_imp.id(71000000084001)
-,p_display_as=>'NATIVE_HIDDEN'
-,p_protection_level=>'S'
-,p_lov_display_extra=>'NO'
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000084001)
+,p_plug_name=>'Result'
+,p_static_id=>'result'
+,p_region_template_options=>'#DEFAULT#'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>3374665444246510938
+,p_plug_display_sequence=>10
+,p_plug_item_display_point=>'ABOVE'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000084004)
-,p_name=>'P84_RESULT'
-,p_item_sequence=>20
-,p_item_plug_id=>wwv_flow_imp.id(71000000084001)
-,p_prompt=>'Result'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_is_required=>true
-,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'select d, r from (',
-'  select ''Knights win'' d, ''KNIGHTS'' r, 1 s from dual union all',
-'  select ''Horde wins'', ''HORDE'', 2 from dual union all',
-'  select ''Draw'', ''DRAW'', 3 from dual union all',
-'  select ''Abandoned'', ''ABANDONED'', 4 from dual)',
-' order by s'))
-,p_lov_display_null=>'YES'
-,p_lov_null_text=>'- Pick a result -'
-,p_cHeight=>1
-,p_field_template=>1612549789555753698
-,p_item_template_options=>'#DEFAULT#'
-,p_lov_display_extra=>'NO'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'page_action_on_selection', 'NONE')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000084005)
-,p_name=>'P84_NOTES'
-,p_item_sequence=>30
-,p_item_plug_id=>wwv_flow_imp.id(71000000084001)
-,p_prompt=>'Playtest notes'
-,p_display_as=>'NATIVE_TEXTAREA'
-,p_cSize=>60
-,p_cMaxlength=>4000
-,p_cHeight=>4
-,p_field_template=>1612549609962752680
-,p_item_template_options=>'#DEFAULT#'
-,p_lov_display_extra=>'NO'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'auto_height', 'N',
-  'character_counter', 'Y',
-  'resizable', 'Y',
-  'trim_spaces', 'BOTH')).to_clob
+  'expand_shortcuts', 'N',
+  'output_as', 'HTML')).to_clob
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(71000000084006)
@@ -122,6 +67,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Cancel'
 ,p_button_position=>'PREVIOUS'
 ,p_button_execute_validations=>'N'
+,p_warn_on_unsaved_changes=>null
 );
 wwv_flow_imp_page.create_component_da_action(
  p_id=>wwv_flow_imp.id(71000000084007)
@@ -145,6 +91,63 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'End game'
 ,p_button_position=>'NEXT'
 );
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000084003)
+,p_name=>'P84_GAME_ID'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(71000000084001)
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_HIDDEN'
+,p_lov_display_extra=>'NO'
+,p_protection_level=>'S'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000084005)
+,p_name=>'P84_NOTES'
+,p_item_sequence=>30
+,p_item_plug_id=>wwv_flow_imp.id(71000000084001)
+,p_prompt=>'Playtest notes'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_TEXTAREA'
+,p_cSize=>60
+,p_cMaxlength=>4000
+,p_cHeight=>4
+,p_field_template=>1612549609962752680
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'auto_height', 'N',
+  'character_counter', 'Y',
+  'resizable', 'Y',
+  'trim_spaces', 'BOTH')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000084004)
+,p_name=>'P84_RESULT'
+,p_is_required=>true
+,p_item_sequence=>20
+,p_item_plug_id=>wwv_flow_imp.id(71000000084001)
+,p_prompt=>'Result'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_SELECT_LIST'
+,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select d, r from (',
+'  select ''Knights win'' d, ''KNIGHTS'' r, 1 s from dual union all',
+'  select ''Horde wins'', ''HORDE'', 2 from dual union all',
+'  select ''Draw'', ''DRAW'', 3 from dual union all',
+'  select ''Abandoned'', ''ABANDONED'', 4 from dual)',
+' order by s'))
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'- Pick a result -'
+,p_cHeight=>1
+,p_field_template=>1612549789555753698
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'page_action_on_selection', 'NONE')).to_clob
+);
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(71000000084009)
 ,p_process_sequence=>10
@@ -158,25 +161,7 @@ wwv_flow_imp_page.create_page_process(
 'end if;'))
 ,p_process_clob_language=>'PLSQL'
 ,p_process_error_message=>'#SQLERRM_TEXT#'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_internal_uid=>71000000084009
-);
-wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000084010)
-,p_process_sequence=>10
-,p_process_point=>'AFTER_SUBMIT'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'End game'
-,p_static_id=>'end-game'
-,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'vw_game_api.end_game(:P84_GAME_ID, :P84_RESULT, :P84_NOTES);'))
-,p_process_clob_language=>'PLSQL'
-,p_process_error_message=>'#SQLERRM_TEXT#'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>'SAVE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
-,p_process_success_message=>'Game ended. It is now in the Playtest Log.'
-,p_internal_uid=>71000000084010
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(71000000084011)
@@ -185,10 +170,26 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_type=>'NATIVE_CLOSE_WINDOW'
 ,p_process_name=>'Close Dialog'
 ,p_static_id=>'close-dialog'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'SAVE'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_internal_uid=>71000000084011
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000084010)
+,p_process_sequence=>10
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'End game'
+,p_static_id=>'end-game'
+,p_process_sql_clob=>'vw_game_api.end_game(:P84_GAME_ID, :P84_RESULT, :P84_NOTES);'
+,p_process_clob_language=>'PLSQL'
+,p_process_error_message=>'#SQLERRM_TEXT#'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when=>'SAVE'
+,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_success_message=>'Game ended. It is now in the Playtest Log.'
+,p_internal_uid=>71000000084010
 );
 wwv_flow_imp.component_end;
 end;

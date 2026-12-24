@@ -24,106 +24,6 @@ wwv_flow_imp_page.create_page(
 ,p_help_text=>'Things to fix or review in the rules data.'
 ,p_page_component_map=>'18'
 );
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(71000000060002)
-,p_plug_name=>'Search Data Health'
-,p_static_id=>'data-health-search'
-,p_region_template_options=>'#DEFAULT#'
-,p_plug_template=>3374665444246510938
-,p_plug_display_sequence=>10
-,p_location=>null
-,p_plug_source_type=>'NATIVE_SMART_FILTERS'
-,p_filtered_region_id=>wwv_flow_imp.id(71000000060001)
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'compact_numbers_threshold', '10000',
-  'more_filters_suggestion_chip', 'N',
-  'show_total_row_count', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000060003)
-,p_name=>'P60_SEARCH'
-,p_item_sequence=>10
-,p_item_plug_id=>wwv_flow_imp.id(71000000060002)
-,p_prompt=>'Search'
-,p_placeholder=>'Search data health'
-,p_source=>'OBJECT_NAME,DETAIL,CHECK_CODE'
-,p_source_type=>'FACET_COLUMN'
-,p_display_as=>'NATIVE_SEARCH'
-,p_item_template_options=>'#DEFAULT#'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'input_field', 'FACET',
-  'search_type', 'ROW')).to_clob
-,p_fc_show_chart=>false
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000060004)
-,p_name=>'P60_F_SEVERITY'
-,p_item_sequence=>20
-,p_item_plug_id=>wwv_flow_imp.id(71000000060002)
-,p_prompt=>'Severity'
-,p_source=>'SEVERITY'
-,p_source_type=>'FACET_COLUMN'
-,p_display_as=>'NATIVE_CHECKBOX'
-,p_lov_sort_direction=>'ASC'
-,p_item_template_options=>'#DEFAULT#'
-,p_fc_show_label=>true
-,p_fc_compute_counts=>true
-,p_fc_show_counts=>true
-,p_fc_zero_count_entries=>'H'
-,p_fc_show_more_count=>7
-,p_fc_filter_values=>false
-,p_fc_sort_by_top_counts=>true
-,p_fc_show_selected_first=>false
-,p_fc_show_chart=>false
-,p_fc_display_as=>'INLINE'
-,p_suggestions_type=>'DYNAMIC'
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000060005)
-,p_name=>'P60_F_OBJECT_TYPE'
-,p_item_sequence=>30
-,p_item_plug_id=>wwv_flow_imp.id(71000000060002)
-,p_prompt=>'Type'
-,p_source=>'OBJECT_TYPE'
-,p_source_type=>'FACET_COLUMN'
-,p_display_as=>'NATIVE_CHECKBOX'
-,p_lov_sort_direction=>'ASC'
-,p_item_template_options=>'#DEFAULT#'
-,p_fc_show_label=>true
-,p_fc_compute_counts=>true
-,p_fc_show_counts=>true
-,p_fc_zero_count_entries=>'H'
-,p_fc_show_more_count=>7
-,p_fc_filter_values=>false
-,p_fc_sort_by_top_counts=>true
-,p_fc_show_selected_first=>false
-,p_fc_show_chart=>false
-,p_fc_display_as=>'INLINE'
-,p_suggestions_type=>'DYNAMIC'
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000060006)
-,p_name=>'P60_F_CHECK_CODE'
-,p_item_sequence=>40
-,p_item_plug_id=>wwv_flow_imp.id(71000000060002)
-,p_prompt=>'Check'
-,p_source=>'CHECK_CODE'
-,p_source_type=>'FACET_COLUMN'
-,p_display_as=>'NATIVE_CHECKBOX'
-,p_lov_sort_direction=>'ASC'
-,p_item_template_options=>'#DEFAULT#'
-,p_fc_show_label=>true
-,p_fc_compute_counts=>true
-,p_fc_show_counts=>true
-,p_fc_zero_count_entries=>'H'
-,p_fc_show_more_count=>7
-,p_fc_filter_values=>false
-,p_fc_sort_by_top_counts=>true
-,p_fc_show_selected_first=>false
-,p_fc_show_chart=>false
-,p_fc_display_as=>'INLINE'
-,p_suggestions_type=>'DYNAMIC'
-);
 wwv_flow_imp_page.create_report_region(
  p_id=>wwv_flow_imp.id(71000000060001)
 ,p_name=>'Data Health'
@@ -163,24 +63,11 @@ wwv_flow_imp_page.create_report_columns(
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000060008)
-,p_query_column_id=>2
-,p_column_alias=>'SEVERITY'
-,p_column_display_sequence=>2
-,p_column_heading=>'Severity'
-,p_heading_alignment=>'LEFT'
-,p_default_sort_column_sequence=>1
-,p_default_sort_dir=>'desc'
-,p_disable_sort_column=>'N'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000060009)
-,p_query_column_id=>3
-,p_column_alias=>'OBJECT_TYPE'
-,p_column_display_sequence=>3
-,p_column_heading=>'Type'
+ p_id=>wwv_flow_imp.id(71000000060011)
+,p_query_column_id=>5
+,p_column_alias=>'DETAIL'
+,p_column_display_sequence=>5
+,p_column_heading=>'Detail'
 ,p_heading_alignment=>'LEFT'
 ,p_disable_sort_column=>'N'
 ,p_derived_column=>'N'
@@ -199,15 +86,127 @@ wwv_flow_imp_page.create_report_columns(
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000060011)
-,p_query_column_id=>5
-,p_column_alias=>'DETAIL'
-,p_column_display_sequence=>5
-,p_column_heading=>'Detail'
+ p_id=>wwv_flow_imp.id(71000000060009)
+,p_query_column_id=>3
+,p_column_alias=>'OBJECT_TYPE'
+,p_column_display_sequence=>3
+,p_column_heading=>'Type'
 ,p_heading_alignment=>'LEFT'
 ,p_disable_sort_column=>'N'
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000060008)
+,p_query_column_id=>2
+,p_column_alias=>'SEVERITY'
+,p_column_display_sequence=>2
+,p_column_heading=>'Severity'
+,p_heading_alignment=>'LEFT'
+,p_default_sort_column_sequence=>1
+,p_default_sort_dir=>'desc'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000060002)
+,p_plug_name=>'Search Data Health'
+,p_static_id=>'data-health-search'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>3374665444246510938
+,p_plug_display_sequence=>10
+,p_location=>null
+,p_plug_source_type=>'NATIVE_SMART_FILTERS'
+,p_filtered_region_id=>wwv_flow_imp.id(71000000060001)
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'compact_numbers_threshold', '10000',
+  'more_filters_suggestion_chip', 'N',
+  'show_total_row_count', 'Y')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000060006)
+,p_name=>'P60_F_CHECK_CODE'
+,p_item_sequence=>40
+,p_item_plug_id=>wwv_flow_imp.id(71000000060002)
+,p_prompt=>'Check'
+,p_source=>'CHECK_CODE'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_CHECKBOX'
+,p_lov_sort_direction=>'ASC'
+,p_item_template_options=>'#DEFAULT#'
+,p_fc_show_label=>true
+,p_fc_compute_counts=>true
+,p_fc_show_counts=>true
+,p_fc_zero_count_entries=>'H'
+,p_fc_show_more_count=>7
+,p_fc_filter_values=>false
+,p_fc_sort_by_top_counts=>true
+,p_fc_show_selected_first=>false
+,p_fc_display_as=>'INLINE'
+,p_fc_exclude_allowed=>true
+,p_suggestions_type=>'DYNAMIC'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000060005)
+,p_name=>'P60_F_OBJECT_TYPE'
+,p_item_sequence=>30
+,p_item_plug_id=>wwv_flow_imp.id(71000000060002)
+,p_prompt=>'Type'
+,p_source=>'OBJECT_TYPE'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_CHECKBOX'
+,p_lov_sort_direction=>'ASC'
+,p_item_template_options=>'#DEFAULT#'
+,p_fc_show_label=>true
+,p_fc_compute_counts=>true
+,p_fc_show_counts=>true
+,p_fc_zero_count_entries=>'H'
+,p_fc_show_more_count=>7
+,p_fc_filter_values=>false
+,p_fc_sort_by_top_counts=>true
+,p_fc_show_selected_first=>false
+,p_fc_display_as=>'INLINE'
+,p_fc_exclude_allowed=>true
+,p_suggestions_type=>'DYNAMIC'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000060004)
+,p_name=>'P60_F_SEVERITY'
+,p_item_sequence=>20
+,p_item_plug_id=>wwv_flow_imp.id(71000000060002)
+,p_prompt=>'Severity'
+,p_source=>'SEVERITY'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_CHECKBOX'
+,p_lov_sort_direction=>'ASC'
+,p_item_template_options=>'#DEFAULT#'
+,p_fc_show_label=>true
+,p_fc_compute_counts=>true
+,p_fc_show_counts=>true
+,p_fc_zero_count_entries=>'H'
+,p_fc_show_more_count=>7
+,p_fc_filter_values=>false
+,p_fc_sort_by_top_counts=>true
+,p_fc_show_selected_first=>false
+,p_fc_display_as=>'INLINE'
+,p_fc_exclude_allowed=>true
+,p_suggestions_type=>'DYNAMIC'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000060003)
+,p_name=>'P60_SEARCH'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(71000000060002)
+,p_prompt=>'Search'
+,p_placeholder=>'Search data health'
+,p_source=>'OBJECT_NAME,DETAIL,CHECK_CODE'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_SEARCH'
+,p_item_template_options=>'#DEFAULT#'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'input_field', 'FACET',
+  'search_type', 'ROW')).to_clob
 );
 wwv_flow_imp.component_end;
 end;

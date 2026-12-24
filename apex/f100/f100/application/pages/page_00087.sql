@@ -23,106 +23,6 @@ wwv_flow_imp_page.create_page(
 ,p_help_text=>'Every ended game: who played, what was spawned, what fell, and the notes.'
 ,p_page_component_map=>'17'
 );
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(71000000087002)
-,p_plug_name=>'Search Playtest Log'
-,p_static_id=>'playtest-log-search'
-,p_region_template_options=>'#DEFAULT#'
-,p_plug_template=>3374665444246510938
-,p_plug_display_sequence=>10
-,p_location=>null
-,p_plug_source_type=>'NATIVE_SMART_FILTERS'
-,p_filtered_region_id=>wwv_flow_imp.id(71000000087001)
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'compact_numbers_threshold', '10000',
-  'more_filters_suggestion_chip', 'N',
-  'show_total_row_count', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000087003)
-,p_name=>'P87_SEARCH'
-,p_item_sequence=>10
-,p_item_plug_id=>wwv_flow_imp.id(71000000087002)
-,p_prompt=>'Search'
-,p_placeholder=>'Search games and notes'
-,p_source=>'TITLE,HOST,NOTES'
-,p_source_type=>'FACET_COLUMN'
-,p_display_as=>'NATIVE_SEARCH'
-,p_item_template_options=>'#DEFAULT#'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'input_field', 'FACET',
-  'search_type', 'ROW')).to_clob
-,p_fc_show_chart=>false
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000087004)
-,p_name=>'P87_F_RESULT'
-,p_item_sequence=>20
-,p_item_plug_id=>wwv_flow_imp.id(71000000087002)
-,p_prompt=>'Result'
-,p_source=>'RESULT'
-,p_source_type=>'FACET_COLUMN'
-,p_display_as=>'NATIVE_CHECKBOX'
-,p_lov_sort_direction=>'ASC'
-,p_item_template_options=>'#DEFAULT#'
-,p_fc_show_label=>true
-,p_fc_compute_counts=>true
-,p_fc_show_counts=>true
-,p_fc_zero_count_entries=>'H'
-,p_fc_show_more_count=>7
-,p_fc_filter_values=>false
-,p_fc_sort_by_top_counts=>true
-,p_fc_show_selected_first=>false
-,p_fc_show_chart=>false
-,p_fc_display_as=>'INLINE'
-,p_suggestions_type=>'DYNAMIC'
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000087005)
-,p_name=>'P87_F_FACTION'
-,p_item_sequence=>30
-,p_item_plug_id=>wwv_flow_imp.id(71000000087002)
-,p_prompt=>'Enemy'
-,p_source=>'FACTION'
-,p_source_type=>'FACET_COLUMN'
-,p_display_as=>'NATIVE_CHECKBOX'
-,p_lov_sort_direction=>'ASC'
-,p_item_template_options=>'#DEFAULT#'
-,p_fc_show_label=>true
-,p_fc_compute_counts=>true
-,p_fc_show_counts=>true
-,p_fc_zero_count_entries=>'H'
-,p_fc_show_more_count=>7
-,p_fc_filter_values=>false
-,p_fc_sort_by_top_counts=>true
-,p_fc_show_selected_first=>false
-,p_fc_show_chart=>false
-,p_fc_display_as=>'INLINE'
-,p_suggestions_type=>'DYNAMIC'
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000087006)
-,p_name=>'P87_F_HOST'
-,p_item_sequence=>40
-,p_item_plug_id=>wwv_flow_imp.id(71000000087002)
-,p_prompt=>'Host'
-,p_source=>'HOST'
-,p_source_type=>'FACET_COLUMN'
-,p_display_as=>'NATIVE_CHECKBOX'
-,p_lov_sort_direction=>'ASC'
-,p_item_template_options=>'#DEFAULT#'
-,p_fc_show_label=>true
-,p_fc_compute_counts=>true
-,p_fc_show_counts=>true
-,p_fc_zero_count_entries=>'H'
-,p_fc_show_more_count=>7
-,p_fc_filter_values=>false
-,p_fc_sort_by_top_counts=>true
-,p_fc_show_selected_first=>false
-,p_fc_show_chart=>false
-,p_fc_display_as=>'INLINE'
-,p_suggestions_type=>'DYNAMIC'
-);
 wwv_flow_imp_page.create_report_region(
  p_id=>wwv_flow_imp.id(71000000087001)
 ,p_name=>'Playtest Log'
@@ -162,6 +62,28 @@ wwv_flow_imp_page.create_report_region(
 ,p_plug_query_strip_html=>'N'
 );
 wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000087016)
+,p_query_column_id=>10
+,p_column_alias=>'ENEMIES_SLAIN'
+,p_column_display_sequence=>10
+,p_column_heading=>'Enemies Slain'
+,p_column_alignment=>'CENTER'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000087011)
+,p_query_column_id=>5
+,p_column_alias=>'FACTION'
+,p_column_display_sequence=>5
+,p_column_heading=>'Enemy'
+,p_heading_alignment=>'LEFT'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(71000000087007)
 ,p_query_column_id=>1
 ,p_column_alias=>'GAME_ID'
@@ -170,13 +92,56 @@ wwv_flow_imp_page.create_report_columns(
 ,p_derived_column=>'N'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000087008)
-,p_query_column_id=>2
-,p_column_alias=>'TITLE'
-,p_column_display_sequence=>2
-,p_column_heading=>'Game'
+ p_id=>wwv_flow_imp.id(71000000087019)
+,p_query_column_id=>13
+,p_column_alias=>'GAME_LINK'
+,p_column_display_sequence=>13
+,p_column_heading=>'Board'
+,p_heading_alignment=>'LEFT'
+,p_display_as=>'WITHOUT_MODIFICATION'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000087010)
+,p_query_column_id=>4
+,p_column_alias=>'HOST'
+,p_column_display_sequence=>4
+,p_column_heading=>'Host'
 ,p_heading_alignment=>'LEFT'
 ,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000087013)
+,p_query_column_id=>7
+,p_column_alias=>'KNIGHTS'
+,p_column_display_sequence=>7
+,p_column_heading=>'Knights'
+,p_column_alignment=>'CENTER'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000087014)
+,p_query_column_id=>8
+,p_column_alias=>'KNIGHTS_LOST'
+,p_column_display_sequence=>8
+,p_column_heading=>'Knights Lost'
+,p_column_alignment=>'CENTER'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000087018)
+,p_query_column_id=>12
+,p_column_alias=>'NOTES'
+,p_column_display_sequence=>12
+,p_column_heading=>'Notes'
+,p_heading_alignment=>'LEFT'
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 );
@@ -194,22 +159,11 @@ wwv_flow_imp_page.create_report_columns(
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000087010)
-,p_query_column_id=>4
-,p_column_alias=>'HOST'
-,p_column_display_sequence=>4
-,p_column_heading=>'Host'
-,p_heading_alignment=>'LEFT'
-,p_disable_sort_column=>'N'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000087011)
-,p_query_column_id=>5
-,p_column_alias=>'FACTION'
-,p_column_display_sequence=>5
-,p_column_heading=>'Enemy'
+ p_id=>wwv_flow_imp.id(71000000087017)
+,p_query_column_id=>11
+,p_column_alias=>'RESULT'
+,p_column_display_sequence=>11
+,p_column_heading=>'Result'
 ,p_heading_alignment=>'LEFT'
 ,p_disable_sort_column=>'N'
 ,p_derived_column=>'N'
@@ -222,31 +176,6 @@ wwv_flow_imp_page.create_report_columns(
 ,p_column_display_sequence=>6
 ,p_column_heading=>'Rounds'
 ,p_column_alignment=>'CENTER'
-,p_heading_alignment=>'CENTER'
-,p_disable_sort_column=>'N'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000087013)
-,p_query_column_id=>7
-,p_column_alias=>'KNIGHTS'
-,p_column_display_sequence=>7
-,p_column_heading=>'Knights'
-,p_column_alignment=>'CENTER'
-,p_heading_alignment=>'CENTER'
-,p_disable_sort_column=>'N'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000087014)
-,p_query_column_id=>8
-,p_column_alias=>'KNIGHTS_LOST'
-,p_column_display_sequence=>8
-,p_column_heading=>'Knights Lost'
-,p_column_alignment=>'CENTER'
-,p_heading_alignment=>'CENTER'
 ,p_disable_sort_column=>'N'
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
@@ -258,54 +187,119 @@ wwv_flow_imp_page.create_report_columns(
 ,p_column_display_sequence=>9
 ,p_column_heading=>'Threat Spawned'
 ,p_column_alignment=>'CENTER'
-,p_heading_alignment=>'CENTER'
 ,p_disable_sort_column=>'N'
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000087016)
-,p_query_column_id=>10
-,p_column_alias=>'ENEMIES_SLAIN'
-,p_column_display_sequence=>10
-,p_column_heading=>'Enemies Slain'
-,p_column_alignment=>'CENTER'
-,p_heading_alignment=>'CENTER'
-,p_disable_sort_column=>'N'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000087017)
-,p_query_column_id=>11
-,p_column_alias=>'RESULT'
-,p_column_display_sequence=>11
-,p_column_heading=>'Result'
+ p_id=>wwv_flow_imp.id(71000000087008)
+,p_query_column_id=>2
+,p_column_alias=>'TITLE'
+,p_column_display_sequence=>2
+,p_column_heading=>'Game'
 ,p_heading_alignment=>'LEFT'
 ,p_disable_sort_column=>'N'
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 );
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000087018)
-,p_query_column_id=>12
-,p_column_alias=>'NOTES'
-,p_column_display_sequence=>12
-,p_column_heading=>'Notes'
-,p_heading_alignment=>'LEFT'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000087002)
+,p_plug_name=>'Search Playtest Log'
+,p_static_id=>'playtest-log-search'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>3374665444246510938
+,p_plug_display_sequence=>10
+,p_location=>null
+,p_plug_source_type=>'NATIVE_SMART_FILTERS'
+,p_filtered_region_id=>wwv_flow_imp.id(71000000087001)
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'compact_numbers_threshold', '10000',
+  'more_filters_suggestion_chip', 'N',
+  'show_total_row_count', 'Y')).to_clob
 );
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000087019)
-,p_query_column_id=>13
-,p_column_alias=>'GAME_LINK'
-,p_column_display_sequence=>13
-,p_column_heading=>'Board'
-,p_heading_alignment=>'LEFT'
-,p_display_as=>'WITHOUT_MODIFICATION'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000087005)
+,p_name=>'P87_F_FACTION'
+,p_item_sequence=>30
+,p_item_plug_id=>wwv_flow_imp.id(71000000087002)
+,p_prompt=>'Enemy'
+,p_source=>'FACTION'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_CHECKBOX'
+,p_lov_sort_direction=>'ASC'
+,p_item_template_options=>'#DEFAULT#'
+,p_fc_show_label=>true
+,p_fc_compute_counts=>true
+,p_fc_show_counts=>true
+,p_fc_zero_count_entries=>'H'
+,p_fc_show_more_count=>7
+,p_fc_filter_values=>false
+,p_fc_sort_by_top_counts=>true
+,p_fc_show_selected_first=>false
+,p_fc_display_as=>'INLINE'
+,p_fc_exclude_allowed=>true
+,p_suggestions_type=>'DYNAMIC'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000087006)
+,p_name=>'P87_F_HOST'
+,p_item_sequence=>40
+,p_item_plug_id=>wwv_flow_imp.id(71000000087002)
+,p_prompt=>'Host'
+,p_source=>'HOST'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_CHECKBOX'
+,p_lov_sort_direction=>'ASC'
+,p_item_template_options=>'#DEFAULT#'
+,p_fc_show_label=>true
+,p_fc_compute_counts=>true
+,p_fc_show_counts=>true
+,p_fc_zero_count_entries=>'H'
+,p_fc_show_more_count=>7
+,p_fc_filter_values=>false
+,p_fc_sort_by_top_counts=>true
+,p_fc_show_selected_first=>false
+,p_fc_display_as=>'INLINE'
+,p_fc_exclude_allowed=>true
+,p_suggestions_type=>'DYNAMIC'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000087004)
+,p_name=>'P87_F_RESULT'
+,p_item_sequence=>20
+,p_item_plug_id=>wwv_flow_imp.id(71000000087002)
+,p_prompt=>'Result'
+,p_source=>'RESULT'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_CHECKBOX'
+,p_lov_sort_direction=>'ASC'
+,p_item_template_options=>'#DEFAULT#'
+,p_fc_show_label=>true
+,p_fc_compute_counts=>true
+,p_fc_show_counts=>true
+,p_fc_zero_count_entries=>'H'
+,p_fc_show_more_count=>7
+,p_fc_filter_values=>false
+,p_fc_sort_by_top_counts=>true
+,p_fc_show_selected_first=>false
+,p_fc_display_as=>'INLINE'
+,p_fc_exclude_allowed=>true
+,p_suggestions_type=>'DYNAMIC'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000087003)
+,p_name=>'P87_SEARCH'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(71000000087002)
+,p_prompt=>'Search'
+,p_placeholder=>'Search games and notes'
+,p_source=>'TITLE,HOST,NOTES'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_SEARCH'
+,p_item_template_options=>'#DEFAULT#'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'input_field', 'FACET',
+  'search_type', 'ROW')).to_clob
 );
 wwv_flow_imp.component_end;
 end;
