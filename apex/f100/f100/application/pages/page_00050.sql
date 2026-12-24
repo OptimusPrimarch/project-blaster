@@ -67,6 +67,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_column_alias=>'DESCRIPTION'
 ,p_column_display_sequence=>5
 ,p_column_heading=>'Effect'
+,p_column_html_expression=>'<span class="vw-rtext">#DESCRIPTION#</span>'
 ,p_heading_alignment=>'LEFT'
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'

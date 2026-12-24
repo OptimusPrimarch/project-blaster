@@ -128,3 +128,4 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 7. Weapon swapping in play (Q4)
 8. Powers and attribute review (Q15)
 9. Campaign rules (N11)
+| 2026-12-24 | Rules inside previews | Every rule named in a rule's popup is a link: it opens in the same popup, with a Back button. The Dictionary, Armory and Powers text, the squad builder's gear rules and the game board's condition reminders link their terms too. Matching is in `apex/src/vw-terms.js` (aliases come from `vw_fmt.print_terms_js`). Printed cards stay unlinked. |

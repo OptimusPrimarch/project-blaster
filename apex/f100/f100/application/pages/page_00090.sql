@@ -142,8 +142,6 @@ wwv_flow_imp_page.create_page(
 '.vw-book-table th, .vw-book-table td { padding: 6px 8px; text-align: left; vertical-align: top;',
 '  border-top: 1px solid var(--ut-component-border-color, #ddd); }',
 '.vw-book-table thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; opacity: .75; border-top: 0; }',
-'.vw-term-inline { display: inline; margin: 0; padding: 0; border: 0; border-bottom: 1px dotted currentColor;',
-'  border-radius: 0; background: none; font-size: inherit; line-height: inherit; white-space: normal; }',
 '.vw-link, .vw-edit-sec { margin-left: 8px; padding: 2px 6px; border: 0; background: none; color: inherit; opacity: .45;',
 '  font-size: .8rem; font-weight: 400; text-transform: none; letter-spacing: 0; cursor: pointer; vertical-align: middle; }',
 '.vw-link:hover, .vw-link:focus-visible, .vw-edit-sec:hover { opacity: 1; }',
@@ -202,7 +200,6 @@ wwv_flow_imp_page.create_page(
 '  .vw-sec { break-inside: auto; }',
 '  .vw-book-main h3, .vw-book-main h4 { break-after: avoid; }',
 '  .vw-book-table tr { break-inside: avoid; }',
-'  .vw-term-inline { border: 0; }',
 '}'))
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
