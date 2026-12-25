@@ -32,7 +32,7 @@ How the companion app works, for explaining it at the table. App: https://optimu
    - **Done** ends the activation. PINNED, STUNNED and BLIND each lose 1 token.
    - **React**: spends an OVERWATCH token if the model has one; otherwise READY becomes SPENT. A HORDE model needs a token. A reaction against a STRIKE is free and needs no tap.
    - **Overwatch +N** takes the OVERWATCH action: 2 tokens for a knight, 3 with Order of the Vigilant, 1 for other models, none for a HORDE model without WATCHER. Unused tokens are removed when the model next activates.
-   - **Wounds − / +**. A knight at 0 wounds is DOWNED. Damage while DOWNED makes it a casualty. Healing a DOWNED knight is First Aid: it comes back with 1 wound. Enemy groups lose a model each time the front model runs out of wounds; **Kill** removes the front model at once.
+   - **Wounds − / +**. A knight at 0 wounds is DOWNED. Damage while DOWNED makes it a casualty. The board then marks it **KIA** and names it under Knights. Healing a DOWNED knight is First Aid: it comes back with 1 wound. Enemy groups lose a model each time the front model runs out of wounds; **Kill** removes the front model at once.
    - **Conditions**: add or remove condition tokens (they stack). **Profile**: the model's full card.
    - **↺** sets a model back to Ready, to fix a mistake.
 5. **Undo** appears for 8 seconds after each tap (only for the player who tapped, and only if nobody has changed the board since).

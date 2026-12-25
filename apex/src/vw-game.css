@@ -14,7 +14,10 @@
 .vw-qty { display: inline-block; padding: 0 8px; border-radius: 10px; background: #ff6a13; color: #000; font-size: .85em; }
 .vw-flag { margin-left: auto; padding: 2px 8px; border-radius: 10px; background: #d9822b; color: #000;
   font-size: .75rem; font-weight: 700; text-transform: uppercase; }
-.vw-gbar .vw-flag { margin-left: 0; }
+.vw-gbar .vw-flag, .vw-kialist .vw-flag { margin-left: 0; }
+.vw-flag.vw-kia { background: #b3261e; color: #fff; }
+.vw-kialist { list-style: none; margin: 10px 0 0; padding: 0; }
+.vw-kialist li { padding: 6px 0; }
 .vw-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 6px 0; }
 .vw-ctr { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .vw-lbl { font-size: .75em; text-transform: uppercase; letter-spacing: .04em; opacity: .7; }

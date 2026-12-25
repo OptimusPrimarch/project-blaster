@@ -117,6 +117,7 @@ class Page:
 
         columns: list of (NAME, label, kind), in the same order as the SELECT list.
           kind: text | num | long (text, no sorting) | html (raw HTML) | hidden
+                | rules (long, and the rules terms it names become links: vw-terms.js)
                 | chip (render as a rules-term chip)
         search:  columns the search box looks in. Name plain-text columns, not the HTML ones.
         filters: list of (NAME, label, kind) offered as suggestion chips.
@@ -167,6 +168,9 @@ class Page:
             if kind == 'chip':
                 chip = f'<span class="vw-term" tabindex="0" data-code="#{cname}#">#{cname}#</span>'
                 a.append(f",p_column_html_expression=>{lit(chip)}")
+            if kind == 'rules':
+                text = f'<span class="vw-rtext">#{cname}#</span>'
+                a.append(f",p_column_html_expression=>{lit(text)}")
             if kind == 'num':
                 a.append(",p_column_alignment=>'CENTER'")
             a.append(f",p_heading_alignment=>{lit('CENTER' if kind == 'num' else 'LEFT')}")
@@ -174,7 +178,7 @@ class Page:
                 a.append(f",p_default_sort_column_sequence=>{order[cname][0]}")
                 if order[cname][1] == 'DESC':
                     a.append(",p_default_sort_dir=>'desc'")
-            if sort and kind not in ('html', 'long'):
+            if sort and kind not in ('html', 'long', 'rules'):
                 a.append(",p_disable_sort_column=>'N'")
             if kind == 'html':
                 a.append(",p_display_as=>'WITHOUT_MODIFICATION'")
@@ -288,7 +292,7 @@ select t.term_id,
   from vw_term t
  where t.status = 'ACTIVE'""",
          [('TERM_ID', 'Id', 'hidden'), ('CODE', 'Term', 'chip'), ('TERM_TYPE', 'Type', 'text'),
-          ('DEFINITION', 'Definition', 'long'), ('ALIASES', 'Also Called', 'text')],
+          ('DEFINITION', 'Definition', 'rules'), ('ALIASES', 'Also Called', 'text')],
          search=['CODE', 'ALIASES', 'DEFINITION'], filters=[('TERM_TYPE', 'Type', 'text')],
          placeholder='Search terms and definitions', sort=[('CODE', 'ASC')])
     out.append(p)
@@ -341,7 +345,7 @@ select item_id,
    and item_type <> 'ARMOR'
    and status = 'ACTIVE'""",
          [('ITEM_ID', 'Id', 'hidden'), ('NAME', 'Name', 'text'), ('ITEM_TYPE', 'Type', 'text'),
-          ('SLOT', 'Slot / Kind', 'text'), ('TRAITS_HTML', 'Traits', 'html'), ('RULES_TEXT', 'Rules', 'long'),
+          ('SLOT', 'Slot / Kind', 'text'), ('TRAITS_HTML', 'Traits', 'html'), ('RULES_TEXT', 'Rules', 'rules'),
           ('MUNITION_TYPES', 'Munition Type', 'text'), ('ALLOWED_CLASSES', 'Classes', 'text'),
           ('REQUIRED_ARMOR', 'Armor', 'text'), ('TRAITS', 'Traits', 'hidden'), ('USABLE_BY', 'Class', 'hidden')],
          search=['NAME', 'TRAITS', 'RULES_TEXT', 'MUNITION_TYPES'],
@@ -378,7 +382,7 @@ select power_id, name, strain, decode(sustain, 'Y', 'Yes') sustain, description,
   from vw_power_v
  where status = 'ACTIVE'""",
          [('POWER_ID', 'Id', 'hidden'), ('NAME', 'Power', 'text'), ('STRAIN', 'Strain', 'num'),
-          ('SUSTAIN', 'Sustain', 'text'), ('DESCRIPTION', 'Effect', 'long'), ('ACCESS_LIST', 'Who Can Channel', 'text')],
+          ('SUSTAIN', 'Sustain', 'text'), ('DESCRIPTION', 'Effect', 'rules'), ('ACCESS_LIST', 'Who Can Channel', 'text')],
          search=['NAME', 'DESCRIPTION', 'ACCESS_LIST'],
          filters=[('ACCESS_LIST', 'Who can channel', 'list'), ('STRAIN', 'Strain', 'num'), ('SUSTAIN', 'Sustain', 'text')],
          sort=[('NAME', 'ASC')])

@@ -1290,7 +1290,8 @@ create or replace package body vw_game_api as
       || case when m.models_max > 1 and m.state <> 'CASUALTY' then ' <span class="vw-qty">&times;' || m.models || '</span>' end
       || '</h3><span class="vw-sub">' || l_tag || '</span>'
       || case m.state when 'DOWNED' then '<span class="vw-flag">Downed</span>'
-                      when 'CASUALTY' then '<span class="vw-flag">' || case when m.controller <> 'HORDE' then 'Casualty' else 'Slain' end || '</span>' end
+                      when 'CASUALTY' then case when m.controller <> 'HORDE' then '<span class="vw-flag vw-kia" title="Killed in action: a CASUALTY, out of this game">KIA</span>'
+                                                 else '<span class="vw-flag">Slain</span>' end end
       || '</header>';
 
     -- Wounds (and models, for groups)
@@ -1503,6 +1504,7 @@ create or replace package body vw_game_api as
     l_h_left number;  l_h_all number;
     l_cost   number;
     l_fallen number := 0;
+    l_kia    varchar2(32767);
     l_fac    varchar2(100);
   begin
     select * into g from vw_game where game_id = p_game_id;
@@ -1534,6 +1536,15 @@ create or replace package body vw_game_api as
       l := l || model_card(m, l_edit);
     end loop;
     l := l || ('</div>');
+    -- Knights out of the game (CASUALTY in the rules) are named here, because their cards are in the closed list below.
+    for m in (select label, squad_name, controller from vw_game_model
+               where game_id = p_game_id and controller <> 'HORDE' and state = 'CASUALTY' order by seq, game_model_id) loop
+      l_kia := l_kia || '<li><span class="vw-flag vw-kia">KIA</span> <b>' || vw_fmt.esc(m.label) || '</b> <span class="vw-sub">'
+        || vw_fmt.esc(m.squad_name) || ' &middot; ' || vw_fmt.esc(display_name(m.controller)) || '</span></li>';
+    end loop;
+    if l_kia is not null then
+      l := l || ('<ul class="vw-kialist" aria-label="Knights killed in action">' || l_kia || '</ul>');
+    end if;
     select count(*) into l_cost from vw_game_model where game_id = p_game_id and controller <> 'HORDE';
     if l_cost = 0 then
       l := l || ('<p class="vw-hint">No knights yet. Use <b>Add squad</b> to bring one of your squads.</p>');
@@ -1549,7 +1560,7 @@ create or replace package body vw_game_api as
 
     select count(*) into l_fallen from vw_game_model where game_id = p_game_id and state = 'CASUALTY';
     if l_fallen > 0 then
-      l := l || ('<details class="vw-fallen"><summary>Casualties and slain (' || l_fallen || ')</summary><div class="vw-ggrid">');
+      l := l || ('<details class="vw-fallen"><summary>KIA and slain (' || l_fallen || ')</summary><div class="vw-ggrid">');
       for m in (select gm.* from vw_game_model gm
                  where gm.game_id = p_game_id and gm.state = 'CASUALTY'
                  order by case when gm.controller <> 'HORDE' then 0 else 1 end, gm.seq) loop
