@@ -8,6 +8,7 @@ How the companion app works, for explaining it at the table. App: https://optimu
 |---|---|
 | Home | Start here: links to everything below. |
 | Rulebook | The rules, one chapter at a time, with search. Tap an UPPERCASE term to see its definition. Tables become cards on phones. Admins see **Edit** beside each heading; a changed section shows an **Updated** badge for 30 days. |
+| Quick Reference | Short cards for the rules used most: the round, actions, attacks, reactions, conditions and more. Tap a card to open it. Each card links to the full rule. |
 | Rules Dictionary | Every term and its definition. |
 | Armory, Classes and Armor, Powers, Threats | The catalog: weapons and items, knight classes and armor, Channel powers, enemy units. |
 | My Squads | Build squads. Each knight has a class, armor, weapons, equipment, an ability and an Order. The builder blocks illegal picks. A squad has a share code. |
@@ -15,7 +16,7 @@ How the companion app works, for explaining it at the table. App: https://optimu
 | Games | Your games in progress. Start one, or join a friend's game with its share code or link. |
 | Spawn | Random enemy groups for a Threat Cost budget (knights × 4). From a game, it fills only the room left and adds the groups to the board. |
 | Dice Calculator | Exact odds for 4d10 against a TN, with ADVANTAGE or DISADVANTAGE, against ARM. |
-| Playtest Log | Every ended game: rounds, knights lost, Threat Cost spawned, enemies slain, result, notes. |
+| Playtest Log | **Feedback** from every player (rulings, rule ideas, balance, app problems), then every ended game: rounds, knights lost, Threat Cost spawned, enemies slain, result, notes. Tap **Add feedback** to write an entry. |
 
 ## Running a game on the board
 
@@ -38,7 +39,8 @@ How the companion app works, for explaining it at the table. App: https://optimu
 5. **Undo** appears for 8 seconds after each tap (only for the player who tapped, and only if nobody has changed the board since).
 6. When every model is done, the tracker shows the **end-of-round checklist** and **Start round N+1**. DOWNED knights who were not stabilized become casualties when the next round starts.
 7. **Place smoke** (in the tracker) adds a smoke template with SMOKE X (default 7).
-8. **End game** (host only): record the result and playtest notes. They go to the Playtest Log.
+8. **Add feedback** (any player, at any time): write down a ruling, an idea or a problem. The app fills in the game and the round. Everyone can read it in the Playtest Log. You can change or delete your own; an admin can change any entry and mark it Done.
+9. **End game** (host only): record the result and playtest notes. They go to the Playtest Log.
 
 Every phone in the game sees changes within 4 seconds. Any player in the game can change any model.
 

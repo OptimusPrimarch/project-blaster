@@ -1,0 +1,25 @@
+/* Quick Reference (page 92): one card per topic, closed until tapped.
+   No ampersands in this file: APEX would treat them as substitutions. */
+.vw-qr-intro, .vw-qr-bar { max-width: 72rem; margin: 0 auto 8px; }
+.vw-qr-intro p { margin: 0; opacity: .8; }
+.vw-qr { max-width: 72rem; margin: 0 auto; }
+.vw-qr-card { margin: 0 0 8px; border: 1px solid var(--ut-component-border-color, #d6d6d6); border-radius: 8px;
+  background: var(--ut-component-background-color, #fff); break-inside: avoid; scroll-margin-top: 72px; }
+.vw-qr-card > summary { display: flex; align-items: center; min-height: 48px; padding: 6px 14px; cursor: pointer;
+  list-style: none; font-size: 1.05rem; font-weight: 700; }
+.vw-qr-card > summary::-webkit-details-marker { display: none; }
+.vw-qr-card > summary::after { content: "+"; margin-left: auto; padding-left: 12px; color: #ff6a13; font-size: 1.4rem; line-height: 1; }
+.vw-qr-card[open] > summary::after { content: "\2212"; }
+.vw-qr-card[open] > summary { color: #ff6a13; }
+.vw-qr-body { padding: 0 14px 6px; line-height: 1.5; overflow-wrap: break-word; }
+.vw-qr-body p, .vw-qr-body li { margin: 0 0 6px; font-size: 1rem; line-height: 1.5; }
+.vw-qr-body ul, .vw-qr-body ol { margin: 0 0 10px; padding-left: 1.4em; }
+.vw-qr-body li > ul { margin: 6px 0 0; }
+.vw-qr-body table { width: 100%; margin: 0 0 12px; border-collapse: collapse; font-size: .94rem; line-height: 1.4; }
+.vw-qr-body th, .vw-qr-body td { padding: 6px 10px 6px 0; text-align: left; vertical-align: top;
+  border-top: 1px solid var(--ut-component-border-color, #ddd); }
+.vw-qr-body thead th { border-top: 0; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; opacity: .7; }
+.vw-qr-body td:first-child { font-weight: 600; }
+.vw-draft { margin-left: 8px; padding: 1px 8px; border-radius: 10px; background: #777; color: #fff; font-size: .7rem; }
+@media (min-width: 901px) { .vw-qr { columns: 2; column-gap: 12px; } .vw-qr-body td:first-child { white-space: nowrap; } }
+@media print { .vw-qr-bar, .vw-qr-edit { display: none; } .vw-qr-card > summary::after { content: ""; } }

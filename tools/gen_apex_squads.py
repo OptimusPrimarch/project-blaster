@@ -119,17 +119,21 @@ class FormPage(Page):
                    prompt, required,
                    [('disabled', 'N'), ('submit_when_enter_pressed', 'N'), ('subtype', 'TEXT'), ('trim_spaces', 'BOTH')])
 
-    def textarea(self, region, name, prompt, maxlen=4000, height=4):
+    def textarea(self, region, name, prompt, maxlen=4000, height=4, required=False):
         self._item(region, name, 'NATIVE_TEXTAREA', [",p_cSize=>60", f",p_cMaxlength=>{maxlen}", f",p_cHeight=>{height}"],
-                   prompt, False,
+                   prompt, required,
                    [('auto_height', 'N'), ('character_counter', 'Y'), ('resizable', 'Y'), ('trim_spaces', 'BOTH')])
 
-    def select(self, region, name, prompt, lov_sql, parents=None, null_text='- None -', required=False):
+    def select(self, region, name, prompt, lov_sql, parents=None, null_text='- None -', required=False,
+               when=None):
+        """when: a PL/SQL expression; the field shows only when it is true."""
         extra = [f",p_lov=>{text_block(lov_sql)}", ",p_lov_display_null=>'YES'",
                  f",p_lov_null_text=>{lit(null_text)}", ",p_cHeight=>1"]
         if parents:
             extra += [f",p_lov_cascade_parent_items=>{lit(parents)}",
                       f",p_ajax_items_to_submit=>{lit(parents)}", ",p_ajax_optimize_refresh=>'Y'"]
+        if when:
+            extra += [f",p_display_when=>{lit(when)}", ",p_display_when2=>'PLSQL'", ",p_display_when_type=>'EXPRESSION'"]
         self._item(region, name, 'NATIVE_SELECT_LIST', extra, prompt, required,
                    [('page_action_on_selection', 'NONE')])
 
