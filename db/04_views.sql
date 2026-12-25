@@ -27,7 +27,7 @@ create or replace package vw_fmt as
   function chip (p_code in varchar2, p_label in varchar2 default null) return varchar2 deterministic;
 
   -- Writes <script>window.vwTerms={...}</script> with every active term's
-  -- type and definition (called by a region on the APEX global page).
+  -- type, definition and aliases (called by a region on the APEX global page).
   procedure print_terms_js;
 end vw_fmt;
 /
@@ -85,7 +85,9 @@ create or replace package body vw_fmt as
   begin
     select json_objectagg(key t.code value
              json_object('t' value initcap(replace(t.term_type, '_', ' ')),
-                         'd' value t.definition) returning clob)
+                         'd' value t.definition,
+                         'a' value (select json_arrayagg(a.alias_text) from vw_term_alias a where a.term_id = t.term_id)
+                         absent on null returning clob) returning clob)
       into l_json
       from vw_term t
      where t.status = 'ACTIVE';

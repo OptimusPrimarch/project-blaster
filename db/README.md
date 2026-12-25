@@ -28,6 +28,10 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `46_playtest_prep.sql` | Dictionary gaps before the 2026-12-26 playtest: entries for ARM, SPEED, SIGNATURE, BODY, MIND, WILL, CASUALTY, READY, SPENT (+ SPD, SIG, BOD, MND, WIL), definitions for the 20 empty enemy keywords, and "ARM (armor)" in Section 1.1. No rule changes. Safe to re-run. | Yes |
 | `47_appendix_a.sql` | Appendix A text matches the catalog (decisions Q1, Q3): armor sets attributes, class adds 1, wounds = class + armor, 2 to 12 Knights. Exact-sentence replaces, safe to re-run. The armor table itself is drawn by `08_book.sql`. | Yes |
 | `48_stunned_wording.sql` | STUNNED applies during the model's activation, not "next activation" (dictionary and Section 10 table). Exact-sentence replace, safe to re-run. | Yes |
+| `49_missing_values.sql` | Values for the 11 catalog traits that had none (STUN 1, PINNING 1, SCATTER 6, SCATTER TWICE 6), and FLYER for COMMAND WARRIOR FLYER. Fills only empty values, safe to re-run. | Yes |
+| `50_missions.sql` | Section 15, Missions: mission rules and 3 example PvE missions, and a link to them in Section 0. Adds only missing sections, so app edits are kept. How to remove them is at the top of the file. | Yes |
+| `51_missing_values_text.sql` | STUN 1 in SKYSTRIKE and Creeping Tendrils, PINNING 1 in Psionic Maw. Exact-text replaces, safe to re-run. | Yes |
+| `52_hunkering.sql` | HUNKER clears BURNED tokens and rules out PRONE; HUNKERED ends on any other action; Order of the Stormfront applies when hunkering. Exact-text replaces, safe to re-run. | Yes |
 
 ## Run it in APEX (first time)
 

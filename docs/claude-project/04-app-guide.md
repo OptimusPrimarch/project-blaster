@@ -32,7 +32,7 @@ How the companion app works, for explaining it at the table. App: https://optimu
    - **Done** ends the activation. PINNED, STUNNED and BLIND each lose 1 token.
    - **React**: spends an OVERWATCH token if the model has one; otherwise READY becomes SPENT. A HORDE model needs a token. A reaction against a STRIKE is free and needs no tap.
    - **Overwatch +N** takes the OVERWATCH action: 2 tokens for a knight, 3 with Order of the Vigilant, 1 for other models, none for a HORDE model without WATCHER. Unused tokens are removed when the model next activates.
-   - **Wounds − / +**. A knight at 0 wounds is DOWNED. Damage while DOWNED makes it a casualty. Healing a DOWNED knight is First Aid: it comes back with 1 wound. Enemy groups lose a model each time the front model runs out of wounds; **Kill** removes the front model at once.
+   - **Wounds − / +**. A knight at 0 wounds is DOWNED. Damage while DOWNED makes it a casualty. The board then marks it **KIA** and names it under Knights. Healing a DOWNED knight is First Aid: it comes back with 1 wound. Enemy groups lose a model each time the front model runs out of wounds; **Kill** removes the front model at once.
    - **Conditions**: add or remove condition tokens (they stack). **Profile**: the model's full card.
    - **↺** sets a model back to Ready, to fix a mistake.
 5. **Undo** appears for 8 seconds after each tap (only for the player who tapped, and only if nobody has changed the board since).
@@ -41,3 +41,13 @@ How the companion app works, for explaining it at the table. App: https://optimu
 8. **End game** (host only): record the result and playtest notes. They go to the Playtest Log.
 
 Every phone in the game sees changes within 4 seconds. Any player in the game can change any model.
+
+## Playing a mission
+
+The missions are in the Rulebook, Section 15. Example for 6 Knights (Threat Cost budget 24, reinforcement limit 12):
+
+1. Pick a mission and set up its markers and the Knights. Start the game on the board and add the squads.
+2. Open **Spawn** from the game. The budget is already 4 for each Knight. Tap **Generate**, then add the groups to the board.
+3. From round 2, after you tap **Start round N**, open **Spawn** from the game again. Change the budget to the reinforcement limit and tap **Generate**. The app counts the enemies on the table and fills only the room left. If the app says that the table is at its budget, no reinforcements arrive.
+4. Keep the reinforcement limit from the start of the game, even if Knights are lost.
+5. The board does not track mission markers. Use a die for the beacon's charge and for the vault's successes.

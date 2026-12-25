@@ -196,9 +196,29 @@ create or replace package body vw_squad_api as
     update vw_squad set name = trim(p_name), notes = p_notes where squad_id = p_squad_id;
   end update_squad;
 
+  -- A knight on the board of a game in progress cannot be deleted: the board needs its profile.
+  -- A game that nobody has changed for 2 days does not count.
+  procedure assert_not_in_game (p_squad_id in number, p_knight_id in number default null) is
+    l_codes varchar2(400);
+  begin
+    select listagg(distinct g.share_code, ', ') into l_codes
+      from vw_knight k
+      join vw_game_model m on m.knight_id = k.knight_id
+      join vw_game g on g.game_id = m.game_id
+     where k.squad_id = p_squad_id
+       and (p_knight_id is null or k.knight_id = p_knight_id)
+       and g.status <> 'ENDED'
+       and g.updated_at > systimestamp - interval '2' day;
+    if l_codes is not null then
+      raise_application_error(-20203, case when p_knight_id is null then 'This squad' else 'This knight' end
+        || ' is in a game in progress (code ' || l_codes || '). End that game first.');
+    end if;
+  end assert_not_in_game;
+
   procedure delete_squad (p_squad_id in number) is
   begin
     assert_owner(p_squad_id);
+    assert_not_in_game(p_squad_id);
     delete from vw_squad where squad_id = p_squad_id;  -- knights and gear cascade
   end delete_squad;
 
@@ -426,6 +446,7 @@ create or replace package body vw_squad_api as
   begin
     select squad_id into l_squad from vw_knight where knight_id = p_knight_id;
     assert_owner(l_squad);
+    assert_not_in_game(l_squad, p_knight_id);
     delete from vw_knight where knight_id = p_knight_id;
   end delete_knight;
 

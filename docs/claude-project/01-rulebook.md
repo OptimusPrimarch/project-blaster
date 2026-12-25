@@ -1,6 +1,6 @@
 # Voidwatch rulebook
 
-_Exported from the live Voidwatch TacNET database on 2026-12-24. Every published section, in order, with the live tables filled in. The app is the source of truth: if this file and the app disagree, the app wins._
+_Exported from the live Voidwatch TacNET database on 2026-12-25. Every published section, in order, with the live tables filled in. The app is the source of truth: if this file and the app disagree, the app wins._
 
 ## Contents
 
@@ -80,6 +80,11 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Every published
   - 13.2 Horde Activations
   - 13.3 Horde Behavior
 - 14 Token Reference
+- 15 Missions
+  - 15.1 Mission Rules
+  - 15.2 Hold the Beacon
+  - 15.3 Burn the Nests
+  - 15.4 Recover the Core
 - Appendix A: Void Knight Armor Tiers
 - Quick Reference
   - Attack Sequence
@@ -94,7 +99,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Every published
 
 ## 0 Game Setup
 
-A game lasts the number of rounds that the mission sets. A round ends when every model has activated and all actions are resolved.
+A game lasts the number of rounds that the mission sets (Section 15). A round ends when every model has activated and all actions are resolved.
 
 **READY TOKENS.** At the start of each round, give each model a READY token. The token shows that the model has not activated this round. Remove the READY token when the model activates or reacts. A model that reacts while READY gets a SPENT token (Section 7.2).
 
@@ -570,11 +575,11 @@ Tokens on the model's base track its conditions. A model can have more than one 
 
 | Condition | Effect | Applied by | Removed by |
 |---|---|---|---|
-| BURNED | On activation, make a BODY test. Fail: 1 wound per BURNED token (bypasses ARM). Pass: no wounds. Remove one token after the test either way. | Incendiary weapons, BURN (X) | REPOSITION (1 AP) clears all remaining BURNED tokens. |
+| BURNED | On activation, make a BODY test. Fail: 1 wound per BURNED token (bypasses ARM). Pass: no wounds. Remove one token after the test either way. | Incendiary weapons, BURN (X) | REPOSITION or hunkering (1 AP) clears all remaining BURNED tokens. |
 | PINNED | Cannot take Movement actions (including INTERACT). May still take Attack and Channel actions. | Suppressive weapons, PINNING (X), abilities | Remove one PINNED token at the end of activation. |
 | STUNNED | Can take Movement actions. Cannot take Attack or Channel actions during its activation. | Concussive weapons, some melee, STUN (X) | Remove one STUNNED token at the end of activation. |
 | PRONE | Lying flat. For LoS, this model's volume is only as tall as its base, so low terrain can hide it. It cannot ADVANCE or DODGE. It moves with REPOSITION, which can also make it stand up. | REPOSITION | REPOSITION |
-| HUNKERED | Dug in behind its armor (HUNKER, taken in place of REPOSITION). It moves at half SPEED and its height does not change, but it treats its ARM as 1 higher. | HUNKER | Moving or taking another action |
+| HUNKERED | Dug in behind its armor (HUNKER, taken in place of REPOSITION). It treats its ARM as 1 higher, and its height does not change. | HUNKER | Taking any other action |
 | BLIND | Cannot make ranged attacks. | Flashbangs, gas, abilities, blinding weapons | Remove one BLIND token at the end of activation. |
 | DOWNED | Cannot activate, react, or be affected by conditions. May be targeted: any damage makes it a CASUALTY. | Reduced to 0 wounds | First Aid (INTERACT by a friendly model). Otherwise it becomes a CASUALTY at the end of the round. |
 | INSPIRED | ADVANTAGE 1 on WILL tests and WILL contests made to resist effects (fear, suppression, psychic powers). Does not apply to Channel rolls. | INSPIRING (X) | Leaving the INSPIRING range |
@@ -706,6 +711,109 @@ Place each token on or next to its model's base, so that it is clear which model
 | PRONE, HUNKERED, INSPIRED, SHROUD | See Section 10. |
 | DOWNED | The model is at 0 wounds. See Section 6.5. |
 | Impact marker | Marks where a BLAST weapon lands during scatter. See Section 9. |
+
+## 15 Missions
+
+A mission sets the number of rounds, the deployment, the objectives, and how the players win. Choose a mission, or roll 1d10:
+
+| 1d10 | Mission | The players must | Rounds |
+|---|---|---|---|
+| 1–4 | Hold the Beacon (Section 15.2) | Defend the center of the table | 5 |
+| 5–7 | Burn the Nests (Section 15.3) | Destroy 3 nests | 6 |
+| 8–10 | Recover the Core (Section 15.4) | Open a vault and carry the core out | 6 |
+
+> **Playtest note:** These are example missions for PvE. They are new and untested. Their numbers can change after playtests.
+
+### 15.1 Mission Rules
+
+These rules apply to every mission in this chapter. If a mission has a different rule, use the mission's rule.
+
+**ONE TEAM.** The players win or lose together. Each player brings 2 or 3 Knights.
+
+**SETUP.** Use these steps instead of Section 0.2.
+
+1. Set up the table (Section 0.1).
+2. Place the mission's markers.
+3. Set up the Knights.
+4. Generate the Horde on the app's Spawn page. The budget is 4 Threat Cost for each Knight.
+5. Set up the enemy groups.
+
+**ENEMY GROUPS.** A group is all the enemy models with the same profile that spawn together. Set up each model within 2" of another model in its group. Set up every enemy model more than 8" from every Knight. If there is no such position, set up the model as far from the Knights as possible.
+
+**REINFORCEMENTS.** The reinforcement limit is 2 Threat Cost for each Knight that started the game. Do these steps at the start of each round, from round 2:
+
+1. Add the Threat Cost of all enemy models on the table.
+2. If the total is below the limit, spawn new groups to fill the difference. In the app, open Spawn from the game and set the budget to the limit.
+3. Set up the new groups where the mission says. They can activate in this round.
+
+**RANDOM TABLE EDGE.** Roll a d10 at the center of the table and use it as a pointer. Use the table edge that it points at.
+
+**MARKERS.** Each marker is 40mm across. A marker does not block movement or LoS. Models cannot attack it.
+
+**LOSING.** The players lose at once if every Knight is DOWNED or a CASUALTY. Each mission also lists how the players win. If the last round ends and they have not won, they lose.
+
+> **Playtest note:** If a mission is too hard, change the reinforcement limit to 1 Threat Cost for each Knight. If it is too easy, change it to 3.
+
+### 15.2 Hold the Beacon
+
+*A beacon guides the last evacuation ships through the dark. The Swarm comes to put it out.*
+
+**ROUNDS.** 5.
+
+**MARKERS.** Place the beacon at the center of the table. Put a die next to it to track its charge. The beacon starts with 3 charge.
+
+**KNIGHTS.** Set up every Knight within 6" of the beacon.
+
+**ENEMIES.** Roll for a random table edge for each group (Section 15.1). Set up the group within 3" of that edge. Do the same for reinforcements.
+
+**ENEMY BEHAVIOR.** If an enemy unit cannot attack a Knight in its activation, it moves toward the beacon.
+
+**THE BEACON.** At the end of each round, count the Knights and the enemy models within 3" of the beacon. Do not count DOWNED Knights. If there are more enemy models than Knights, the beacon loses 1 charge.
+
+**WINNING.** The players win if the beacon has at least 1 charge at the end of round 5. They lose at once if it has 0 charge.
+
+### 15.3 Burn the Nests
+
+*Three nests feed the Swarm in this sector. Burn them all before the next brood wakes.*
+
+**ROUNDS.** 6.
+
+**MARKERS.** The players choose a short table edge as their edge. On a square table, choose any edge. Then place 3 nests:
+
+- 1 nest at the center of the table.
+- 1 nest in each of the 2 corners opposite the players' edge, 8" from both table edges.
+
+**KNIGHTS.** Set up every Knight within 6" of the players' edge.
+
+**ENEMIES.** Divide the groups between the nests as equally as possible. Set up each group within 6" of its nest.
+
+**REINFORCEMENTS.** Set up each new group within 6" of the nest that is nearest to a Knight. If the group cannot be more than 8" from every Knight there, use the next nearest nest.
+
+**DESTROYING A NEST.** A Knight can take the INTERACT action to destroy a nest. The Knight makes a MIND test that needs 2 successes. If the test passes, remove the nest. If it fails, any Knight can try again with a new INTERACT action.
+
+**WINNING.** The players win at once when they remove the last nest.
+
+### 15.4 Recover the Core
+
+*The outpost is lost, but its data core is still in the vault. Get it out.*
+
+**ROUNDS.** 6.
+
+**MARKERS.** The players choose a short table edge as their edge. On a square table, choose any edge. The area within 6" of that edge is the extraction zone. Place the vault 8" from the center of the opposite edge.
+
+**KNIGHTS.** Set up every Knight in the extraction zone.
+
+**ENEMIES.** Set up each group within 12" of the vault.
+
+**REINFORCEMENTS.** Until a Knight picks up the core, set up each new group within 3" of the edge opposite the players' edge. After that, roll for a random table edge for each new group (Section 15.1). Set up the group within 3" of that edge.
+
+**OPENING THE VAULT.** A Knight can take the INTERACT action to work on the vault. The Knight makes a skill test with TN 5. Add its successes to a total that all Knights share. When the total is 5 or more, the vault opens. Replace the vault with the core.
+
+**CARRYING THE CORE.** A Knight can take the INTERACT action to pick up the core, or to take it from another Knight. No test is needed. The Knight that carries the core has 2" less SPEED. If that Knight becomes DOWNED or a CASUALTY, place the core where the Knight is. Enemy models cannot pick up the core.
+
+**ENEMY BEHAVIOR.** If an enemy unit can attack the Knight that carries the core, it attacks that Knight first.
+
+**WINNING.** The players win at once when the Knight that carries the core ends its activation in the extraction zone.
 
 ## Appendix A: Void Knight Armor Tiers
 

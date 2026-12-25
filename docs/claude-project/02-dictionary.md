@@ -1,6 +1,6 @@
 # Voidwatch dictionary
 
-_Exported from the live Voidwatch TacNET database on 2026-12-24. Every rules term (UPPERCASE in the rulebook) with its definition. Aliases are other spellings that mean the same term; LEGACY aliases are old names. The app is the source of truth: if this file and the app disagree, the app wins._
+_Exported from the live Voidwatch TacNET database on 2026-12-25. Every rules term (UPPERCASE in the rulebook) with its definition. Aliases are other spellings that mean the same term; LEGACY aliases are old names. The app is the source of truth: if this file and the app disagree, the app wins._
 
 
 ## Actions
@@ -45,7 +45,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Every rules ter
 | BURNED | On activation, make a BODY test. Fail: 1 wound per BURNED token (bypasses ARM). Pass: no wounds. Remove one token after the test either way. |  |
 | DOWNED | Cannot activate, react, or be affected by conditions. May be targeted: any damage makes it a CASUALTY. |  |
 | HACKED | Must pass a MIND test or become BLIND and PINNED. Only affects models with the HACKABLE keyword. |  |
-| HUNKERED | Dug in behind its armor (HUNKER, taken in place of REPOSITION). It moves at half SPEED and its height does not change, but it treats its ARM as 1 higher. |  |
+| HUNKERED | Dug in behind its armor (HUNKER, taken in place of REPOSITION). It treats its ARM as 1 higher, and its height does not change. |  |
 | INSPIRED | ADVANTAGE 1 on WILL tests and WILL contests made to resist effects (fear, suppression, psychic powers). Does not apply to Channel rolls. |  |
 | JAMMED | Must pass a MIND test or become BLIND and STUNNED. Only affects models with the HACKABLE keyword. |  |
 | PINNED | Cannot take Movement actions (including INTERACT). May still take Attack and Channel actions. | PIN (legacy) |
@@ -130,7 +130,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Every rules ter
 | HEADSHOT | Each critical with this weapon scores 4 hits instead of 2. Every critical in the attack counts. |  |
 | HEALING (X) | The wielder can make INTERACT tests using MIND to restore wounds to X targets. Each success restores 1 wound. It can also heal a DOWNED model: 1 wound per success, minimum 1. |  |
 | HEAVY | Unless the bearer has STRONG, it must take the BRACE action before attacking with this weapon. |  |
-| HUNKER | This model cannot take the REPOSITION action. Instead, it can hunker: it moves at half SPEED, its height does not change, and it treats its ARM as 1 higher while HUNKERED. |  |
+| HUNKER | This model cannot take the REPOSITION action or become PRONE. Instead, it can hunker (1 AP, Movement). It removes all of its BURNED tokens, moves up to half its SPEED, and becomes HUNKERED. |  |
 | IMBUED | As a 1 AP action, the wielder can imbue this weapon with a channeled power. The weapon gains one of these: BRUTAL 1, BURN 1 or +1 PEN. |  |
 | IMMUNITY (X) | This model ignores X effects. If it would gain X tokens, it discards them. | IMMUNE (X) (legacy) |
 | INDIRECT | No LoS to the target is needed, but an attack without LoS has DISADVANTAGE 2. |  |
@@ -152,7 +152,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Every rules ter
 | SHADOW | When this model loses SHROUD, it may immediately move up to 3" to the nearest cover. |  |
 | SHIELD | This model's ARM is 1 higher against attacks from its front arc. |  |
 | SILENT | Firing this weapon does not break SHROUD, and its attacks cannot trigger reactions (including OVERWATCH). |  |
-| SKYSTRIKE | As a 1 AP action, remove this model from the table and place it in any legal position within twice its SPEED. Then resolve this effect at its new position, against every model except this one: BLAST 3, STUN, TEMPLATE (B). |  |
+| SKYSTRIKE | As a 1 AP action, remove this model from the table and place it in any legal position within twice its SPEED. Then resolve this effect at its new position, against every model except this one: BLAST 3, STUN 1, TEMPLATE (B). |  |
 | SMOKE (X) | Smoke blocks all LoS into, out of and through it. Models inside smoke have DISADVANTAGE 1 on Attack and Interact actions. X is the starting persistence TN: at the start of each round, roll 1d10. On the current TN or less, the smoke stays and the TN drops by 1; otherwise remove it (rulebook 4.5). | SMOKE (legacy) |
 | STEALTH | This model deploys with SHROUD, and can regain SHROUD after it loses it (see SHROUD). |  |
 | STRONG | This model ignores the HEAVY weapon trait. |  |

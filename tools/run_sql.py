@@ -36,7 +36,7 @@ def run(sql, label):
             for row in it['resultSet']['items']:
                 print('  ' + ' | '.join(str(v) for v in row.values()))
         for line in it.get('response', []):
-            if line.strip() and ('rror' in line or 'ORA-' in line):
+            if line.strip() and ('rror' in line or 'ORA-' in line or 'Substitution cancelled' in line):
                 errs += 1; print('  ' + line.strip()[:300])
             elif VERBOSE and line.strip() and 'successfully completed' not in line:
                 print(line.rstrip())

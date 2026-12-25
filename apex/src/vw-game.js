@@ -4,12 +4,17 @@
    for a few seconds; it calls the UNDO process. New round runs the same way (ROUND process). Every 4 seconds the page asks the
    BOARD process whether the game changed (another player tapped); if so it redraws.
    Open panels (Conditions, Profile) are remembered per model so a redraw does not close them.
+   If a request fails, the bar at the top says why: signed out, or no connection. A tap the app refuses
+   (a rule, or a round already started) shows the app's own message, and the board is fetched again.
    No ampersand characters in this file: APEX would treat them as substitution strings. */
 var vwGame = (function () {
   var open = {};
   var busy = false;
   var undoTimer = null;
   var UNDO_SECONDS = 8;
+  var POLL_TIMEOUT = 15000;
+  var taps = 0;        /* taps sent so far: a poll answer older than the latest tap is thrown away */
+  var misses = 0;      /* polls in a row that did not reach the server */
 
   function board() { return document.getElementById('vw-board'); }
 
@@ -39,7 +44,7 @@ var vwGame = (function () {
     if (data.gone) { location.reload(); return; }
     if (data.error) {
       apex.message.clearErrors();
-      apex.message.showErrors([{ type: 'error', location: 'page', message: data.error, unsafe: false }]);
+      apex.message.showErrors([{ type: 'error', location: 'page', message: data.error, unsafe: true }]);
     }
     if (b) {
       if (typeof data.html === 'string') {
@@ -70,11 +75,7 @@ var vwGame = (function () {
       bar.querySelector('button').addEventListener('click', function () {
         var id = bar.getAttribute('data-id');
         hideUndo();
-        busy = true;
-        apex.server.process('UNDO', { x01: id }, { dataType: 'json' })
-          .done(apply)
-          .fail(function () { apex.message.alert('Could not reach the server. Check your connection and try again.'); })
-          .always(function () { busy = false; });
+        call('UNDO', { x01: id }, true);
       });
     }
     bar.setAttribute('data-id', undo.id);
@@ -88,33 +89,87 @@ var vwGame = (function () {
     undoTimer = setTimeout(hideUndo, UNDO_SECONDS * 1000);
   }
 
+  /* A bar at the top of the screen while this phone is not in step with the game. */
+  function showStatus(text, signIn) {
+    var bar = document.getElementById('vw-offline');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'vw-offline';
+      bar.setAttribute('role', 'alert');
+      bar.innerHTML = '<span></span><button type="button" class="vw-b">Sign in again</button>';
+      document.body.appendChild(bar);
+      bar.querySelector('button').addEventListener('click', function () { location.reload(); });
+    }
+    if (bar.querySelector('span').textContent !== text) { bar.querySelector('span').textContent = text; }
+    bar.querySelector('button').style.display = signIn ? '' : 'none';
+    bar.classList.add('is-open');
+  }
+
+  function hideStatus() {
+    var bar = document.getElementById('vw-offline');
+    if (bar) { bar.classList.remove('is-open'); }
+  }
+
+  /* APEX answers an expired session with its sign-in page and an error header. */
+  function signedOut(xhr) {
+    var code = xhr.getResponseHeader ? xhr.getResponseHeader('APEX-Error-Code') || '' : '';
+    var text = xhr.getResponseHeader ? xhr.getResponseHeader('APEX-Error') || '' : '';
+    return code.indexOf('APEX.SESSION') === 0 ? true : /session/i.test(text);
+  }
+
+  /* Every call to the server. APEX sends a reply with an "error" to this error handler, not to done().
+     Giving our own handler also stops APEX from showing its technical message. */
+  function call(process, data, isTap) {
+    var mine;
+    if (isTap) { taps += 1; }
+    mine = taps;
+    busy = true;
+    return apex.server.process(process, data, {
+      dataType: 'json',
+      timeout: isTap ? 0 : POLL_TIMEOUT,
+      error: function (xhr, status, message) {
+        if (signedOut(xhr)) {
+          showStatus('You are signed out, so this board no longer updates.', true);
+        } else if (status === 'APEX') {
+          misses = 0;
+          hideStatus();
+          apply({ error: message });
+          if (isTap) { setTimeout(poll, 0); }
+        } else if (isTap) {
+          showStatus('No connection. Your last tap may not be saved: check the board when it is back.', false);
+        } else {
+          misses += 1;
+          /* One missed poll is normal on a phone; two in a row means the board is out of date. */
+          if (misses > 1) { showStatus('No connection. This board may be out of date.', false); }
+        }
+      }
+    }).done(function (reply) {
+      misses = 0;
+      hideStatus();
+      if (mine === taps) { apply(reply); }
+    }).always(function () {
+      if (mine === taps) { busy = false; }
+    });
+  }
+
   function newRound() {
+    var shown = board() ? board().querySelector('[data-round]') : null;
+    var from = shown ? shown.getAttribute('data-round') : '';
     apex.message.confirm('Start the next round? Every model becomes Ready. Downed knights who were not '
       + 'stabilized become casualties (rulebook 6.5).', function (ok) {
       if (!ok) { return; }
-      busy = true;
-      apex.server.process('ROUND', {}, { dataType: 'json' })
-        .done(apply)
-        .fail(function () { apex.message.alert('Could not reach the server. Check your connection and try again.'); })
-        .always(function () { busy = false; });
+      call('ROUND', { x01: from }, true);
     });
   }
 
   function poll() {
     if (busy || document.hidden || !board()) { return; }
-    busy = true;
-    apex.server.process('BOARD', { x01: version() }, { dataType: 'json' })
-      .done(apply)
-      .always(function () { busy = false; });
+    call('BOARD', { x01: version() }, false);
   }
 
   function send(btn, process, data) {
-    busy = true;
     btn.disabled = true;
-    apex.server.process(process, data, { dataType: 'json' })
-      .done(apply)
-      .fail(function () { apex.message.alert('Could not reach the server. Check your connection and try again.'); })
-      .always(function () { busy = false; btn.disabled = false; });
+    call(process, data, true).always(function () { btn.disabled = false; });
   }
 
   /* A model tap. The model is the button's own data-id (turn tracker), else its card's. */

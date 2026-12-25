@@ -163,7 +163,7 @@ exception when others then
 end;""", point='ON_DEMAND', error_text=False)
     p.process('ROUND', 30, """
 begin
-  vw_game_api.new_round(:P81_GAME_ID);
+  vw_game_api.new_round(:P81_GAME_ID, to_number(apex_application.g_x01));
   vw_game_api.print_board_json(:P81_GAME_ID, null);
 exception when others then
   rollback;
@@ -364,10 +364,10 @@ select share_code into :P85_GAME_CODE from vw_game where game_id = :P85_GAME_ID;
 select g.game_id, g.title, to_char(g.started_at, 'YYYY-MM-DD') played,
        nvl((select pl.display_name from vw_player pl where pl.username = g.host), regexp_replace(g.host, '@.*$')) host,
        f.name faction, g.round_no rounds,
-       (select count(*) from vw_game_model m where m.game_id = g.game_id and m.knight_id is not null) knights,
-       (select count(*) from vw_game_model m where m.game_id = g.game_id and m.knight_id is not null and m.state = 'CASUALTY') knights_lost,
+       (select count(*) from vw_game_model m where m.game_id = g.game_id and m.controller <> 'HORDE') knights,
+       (select count(*) from vw_game_model m where m.game_id = g.game_id and m.controller <> 'HORDE' and m.state = 'CASUALTY') knights_lost,
        g.threat_budget threat_spawned,
-       (select nvl(sum(m.models_max - m.models), 0) from vw_game_model m where m.game_id = g.game_id and m.unit_id is not null) enemies_slain,
+       (select nvl(sum(m.models_max - m.models), 0) from vw_game_model m where m.game_id = g.game_id and m.controller = 'HORDE') enemies_slain,
        initcap(g.result) result,
        dbms_lob.substr(g.notes, 4000, 1) notes,
        '<a href="' || apex_escape.html_attribute(apex_page.get_url(p_page => 81, p_items => 'P81_CODE', p_values => g.share_code))
