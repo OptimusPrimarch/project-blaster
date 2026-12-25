@@ -11,7 +11,7 @@
   88  Feedback       modal: add, change or delete one feedback entry (author or admin)
 
 All game rules live in the database package vw_game_api (db/07_game.sql); feedback in vw_feedback_api
-(db/53_playtest_feedback.sql).
+(db/55_playtest_feedback.sql).
 """
 from gen_apex_pages import text_block, T_REGION_BLANK_NO_GRID
 from gen_apex_squads import FormPage, src, T_REGION_BUTTONS
