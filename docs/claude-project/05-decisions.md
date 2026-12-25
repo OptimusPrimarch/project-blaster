@@ -123,6 +123,7 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 | 2026-12-25 | Game board fixes | Before the first playtest: a refused tap shows only the app's reason, and a red bar says when a phone is signed out or offline; a round can't be started twice; taps run one after another, so Undo can't erase a teammate's tap; the BURNED test counts BODY +(X) (Cybernetic Limb). A knight or squad in a game in progress can't be deleted. A knight that becomes a CASUALTY is shown as **KIA** and named under Knights for the rest of the game. |
 | 2026-12-25 | Missing values in rules text | SKYSTRIKE and Creeping Tendrils get STUN 1, and Psionic Maw gets PINNING 1. Applied in `db/51_missing_values_text.sql`. |
 | 2026-12-25 | Hunkering | Knights cannot go PRONE; this is the design intent, because every armor has HUNKER. Hunkering costs 1 AP (Movement): the model removes all of its BURNED tokens, moves up to half its SPEED, and becomes HUNKERED (+1 ARM until it takes any other action). Order of the Stormfront hunkers at full SPEED. The 5 HORDE units with HUNKER can also clear BURNED this way. This replaces the 2026-12-17 HUNKERED text. Applied in `db/52_hunkering.sql`. |
+| 2026-12-25 | HUNKERED and reactions | A reaction does not end HUNKERED unless the model moves as part of that reaction. So a SHOOT or STRIKE reaction keeps the +1 ARM, and a DODGE that moves the model ends it. Applied in `db/53_hunkered_reactions.sql`. |
 
 ## Brainstorm queue (open)
 1. Combi-weapons / weapon composition (A13)
