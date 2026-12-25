@@ -33,6 +33,7 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `51_missing_values_text.sql` | STUN 1 in SKYSTRIKE and Creeping Tendrils, PINNING 1 in Psionic Maw. Exact-text replaces, safe to re-run. | Yes |
 | `52_hunkering.sql` | HUNKER clears BURNED tokens and rules out PRONE; HUNKERED ends on any other action; Order of the Stormfront applies when hunkering. Exact-text replaces, safe to re-run. | Yes |
 | `53_hunkered_reactions.sql` | A reaction removes HUNKERED only if the model moves as part of it. Exact-text replace, safe to re-run. | Yes |
+| `54_quick_reference.sql` | Rewrites the Quick Reference chapter as 16 short cards (shown on page 92). Adds missing cards and replaces the old one-line texts only if unchanged, so app edits are kept. | Yes |
 
 ## Run it in APEX (first time)
 

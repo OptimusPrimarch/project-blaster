@@ -124,6 +124,7 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 | 2026-12-25 | Missing values in rules text | SKYSTRIKE and Creeping Tendrils get STUN 1, and Psionic Maw gets PINNING 1. Applied in `db/51_missing_values_text.sql`. |
 | 2026-12-25 | Hunkering | Knights cannot go PRONE; this is the design intent, because every armor has HUNKER. Hunkering costs 1 AP (Movement): the model removes all of its BURNED tokens, moves up to half its SPEED, and becomes HUNKERED (+1 ARM until it takes any other action). Order of the Stormfront hunkers at full SPEED. The 5 HORDE units with HUNKER can also clear BURNED this way. This replaces the 2026-12-17 HUNKERED text. Applied in `db/52_hunkering.sql`. |
 | 2026-12-25 | HUNKERED and reactions | A reaction does not end HUNKERED unless the model moves as part of that reaction. So a SHOOT or STRIKE reaction keeps the +1 ARM, and a DODGE that moves the model ends it. Applied in `db/53_hunkered_reactions.sql`. |
+| 2026-12-25 | Quick Reference | New page 92, **Quick Reference**: 16 short cards with the rules used most, closed until tapped, for a phone at the table. The cards are the rulebook's Quick Reference chapter, rewritten in short sentences, so there is one text to maintain and admins edit it like any section. Sustain is now part of the Channeling card. If a card and the full rule disagree, the full rule wins. Applied in `db/54_quick_reference.sql` and `db/08_book.sql`. |
 
 ## Brainstorm queue (open)
 1. Combi-weapons / weapon composition (A13)

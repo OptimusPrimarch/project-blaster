@@ -8,6 +8,7 @@ How the companion app works, for explaining it at the table. App: https://optimu
 |---|---|
 | Home | Start here: links to everything below. |
 | Rulebook | The rules, one chapter at a time, with search. Tap an UPPERCASE term to see its definition. Tables become cards on phones. Admins see **Edit** beside each heading; a changed section shows an **Updated** badge for 30 days. |
+| Quick Reference | Short cards for the rules used most: the round, actions, attacks, reactions, conditions and more. Tap a card to open it. Each card links to the full rule. |
 | Rules Dictionary | Every term and its definition. |
 | Armory, Classes and Armor, Powers, Threats | The catalog: weapons and items, knight classes and armor, Channel powers, enemy units. |
 | My Squads | Build squads. Each knight has a class, armor, weapons, equipment, an ability and an Order. The builder blocks illegal picks. A squad has a share code. |
