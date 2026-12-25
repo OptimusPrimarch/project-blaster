@@ -120,6 +120,7 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 | 2026-12-24 | Missing values | The 11 weapons, munitions and equipment with no value get one: STUN 1 (8 entries), PINNING 1 (Suppression Cannon), SCATTER 6 (SALVO SPITTER), SCATTER TWICE 6 (ANNIHILATION VENOM CANNON). COMMAND WARRIOR FLYER gets FLYER, which was an oversight. Applied in `db/49_missing_values.sql`. |
 | 2026-12-24 | Example missions | New Section 15, Missions, with 3 example PvE missions as **playtest content**: Hold the Beacon, Burn the Nests, Recover the Core. The start budget is 4 Threat Cost for each Knight. **Provisional, to confirm in playtest:** reinforcements fill the table up to 2 Threat Cost for each Knight that started, from round 2. Applied in `db/50_missions.sql`. |
 | 2026-12-25 | Missing values in rules text | SKYSTRIKE and Creeping Tendrils get STUN 1, and Psionic Maw gets PINNING 1. Applied in `db/51_missing_values_text.sql`. |
+| 2026-12-25 | Hunkering | Knights cannot go PRONE; this is the design intent, because every armor has HUNKER. Hunkering costs 1 AP (Movement): the model removes all of its BURNED tokens, moves up to half its SPEED, and becomes HUNKERED (+1 ARM until it takes any other action). Order of the Stormfront hunkers at full SPEED. The 5 HORDE units with HUNKER can also clear BURNED this way. This replaces the 2026-12-17 HUNKERED text. Applied in `db/52_hunkering.sql`. |
 
 ## Brainstorm queue (open)
 1. Combi-weapons / weapon composition (A13)
