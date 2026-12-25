@@ -31,6 +31,7 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `49_missing_values.sql` | Values for the 11 catalog traits that had none (STUN 1, PINNING 1, SCATTER 6, SCATTER TWICE 6), and FLYER for COMMAND WARRIOR FLYER. Fills only empty values, safe to re-run. | Yes |
 | `50_missions.sql` | Section 15, Missions: mission rules and 3 example PvE missions, and a link to them in Section 0. Adds only missing sections, so app edits are kept. How to remove them is at the top of the file. | Yes |
 | `51_missing_values_text.sql` | STUN 1 in SKYSTRIKE and Creeping Tendrils, PINNING 1 in Psionic Maw. Exact-text replaces, safe to re-run. | Yes |
+| `52_hunkering.sql` | HUNKER clears BURNED tokens and rules out PRONE; HUNKERED ends on any other action; Order of the Stormfront applies when hunkering. Exact-text replaces, safe to re-run. | Yes |
 
 ## Run it in APEX (first time)
 

@@ -575,11 +575,11 @@ Tokens on the model's base track its conditions. A model can have more than one 
 
 | Condition | Effect | Applied by | Removed by |
 |---|---|---|---|
-| BURNED | On activation, make a BODY test. Fail: 1 wound per BURNED token (bypasses ARM). Pass: no wounds. Remove one token after the test either way. | Incendiary weapons, BURN (X) | REPOSITION (1 AP) clears all remaining BURNED tokens. |
+| BURNED | On activation, make a BODY test. Fail: 1 wound per BURNED token (bypasses ARM). Pass: no wounds. Remove one token after the test either way. | Incendiary weapons, BURN (X) | REPOSITION or hunkering (1 AP) clears all remaining BURNED tokens. |
 | PINNED | Cannot take Movement actions (including INTERACT). May still take Attack and Channel actions. | Suppressive weapons, PINNING (X), abilities | Remove one PINNED token at the end of activation. |
 | STUNNED | Can take Movement actions. Cannot take Attack or Channel actions during its activation. | Concussive weapons, some melee, STUN (X) | Remove one STUNNED token at the end of activation. |
 | PRONE | Lying flat. For LoS, this model's volume is only as tall as its base, so low terrain can hide it. It cannot ADVANCE or DODGE. It moves with REPOSITION, which can also make it stand up. | REPOSITION | REPOSITION |
-| HUNKERED | Dug in behind its armor (HUNKER, taken in place of REPOSITION). It moves at half SPEED and its height does not change, but it treats its ARM as 1 higher. | HUNKER | Moving or taking another action |
+| HUNKERED | Dug in behind its armor (HUNKER, taken in place of REPOSITION). It treats its ARM as 1 higher, and its height does not change. | HUNKER | Taking any other action |
 | BLIND | Cannot make ranged attacks. | Flashbangs, gas, abilities, blinding weapons | Remove one BLIND token at the end of activation. |
 | DOWNED | Cannot activate, react, or be affected by conditions. May be targeted: any damage makes it a CASUALTY. | Reduced to 0 wounds | First Aid (INTERACT by a friendly model). Otherwise it becomes a CASUALTY at the end of the round. |
 | INSPIRED | ADVANTAGE 1 on WILL tests and WILL contests made to resist effects (fear, suppression, psychic powers). Does not apply to Channel rolls. | INSPIRING (X) | Leaving the INSPIRING range |

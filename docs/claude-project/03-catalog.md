@@ -179,7 +179,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-25. Knight classes,
 | Order of the Iron Path | Voidwatch | ORDER |  | The first time this model would drop to 0 wounds, it only drops to 1 instead. | Any | Any |
 | Order of the Predators | Voidwatch | ORDER | TRUESIGHT | This model gains TRUESIGHT out to 18". | Any | Any |
 | Order of the Stalwart | Voidwatch | ORDER |  | This model gains +2ARM from cover instead of +1. When attacking from cover, gain ADVANTAGE 1 on the attack. | Any | Any |
-| Order of the Stormfront | Voidwatch | ORDER |  | This model uses its full SPEED when it repositions and adds 2" to all DODGE distances. | Any | Any |
+| Order of the Stormfront | Voidwatch | ORDER |  | This model uses its full SPEED when it hunkers and adds 2" to all DODGE distances. | Any | Any |
 | Order of the Vigilant | Voidwatch | ORDER |  | This model gains 3 tokens when it takes the OVERWATCH action, instead of 2. | Any | Any |
 | Order of the Watchful | Voidwatch | ORDER | MUNITIONS (CUSTOM AMMO) | This model may use CUSTOM AMMO in any HAMR weapon. | Any | Any |
 | Order of the Whisper | Voidwatch | ORDER | SILENT, STEALTH | This model has STEALTH and all of its weapons are SILENT. | Any | Any |
