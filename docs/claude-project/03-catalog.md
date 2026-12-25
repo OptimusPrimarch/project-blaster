@@ -1,6 +1,6 @@
 # Voidwatch catalog
 
-_Exported from the live Voidwatch TacNET database on 2026-12-24. Knight classes, armor, the items knights can take, enemy factions and units, spawn rules and the game settings. The app is the source of truth: if this file and the app disagree, the app wins._
+_Exported from the live Voidwatch TacNET database on 2026-12-25. Knight classes, armor, the items knights can take, enemy factions and units, spawn rules and the game settings. The app is the source of truth: if this file and the app disagree, the app wins._
 
 
 ## Game settings

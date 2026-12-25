@@ -1,6 +1,6 @@
 # Voidwatch dictionary
 
-_Exported from the live Voidwatch TacNET database on 2026-12-24. Every rules term (UPPERCASE in the rulebook) with its definition. Aliases are other spellings that mean the same term; LEGACY aliases are old names. The app is the source of truth: if this file and the app disagree, the app wins._
+_Exported from the live Voidwatch TacNET database on 2026-12-25. Every rules term (UPPERCASE in the rulebook) with its definition. Aliases are other spellings that mean the same term; LEGACY aliases are old names. The app is the source of truth: if this file and the app disagree, the app wins._
 
 
 ## Actions
@@ -152,7 +152,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-24. Every rules ter
 | SHADOW | When this model loses SHROUD, it may immediately move up to 3" to the nearest cover. |  |
 | SHIELD | This model's ARM is 1 higher against attacks from its front arc. |  |
 | SILENT | Firing this weapon does not break SHROUD, and its attacks cannot trigger reactions (including OVERWATCH). |  |
-| SKYSTRIKE | As a 1 AP action, remove this model from the table and place it in any legal position within twice its SPEED. Then resolve this effect at its new position, against every model except this one: BLAST 3, STUN, TEMPLATE (B). |  |
+| SKYSTRIKE | As a 1 AP action, remove this model from the table and place it in any legal position within twice its SPEED. Then resolve this effect at its new position, against every model except this one: BLAST 3, STUN 1, TEMPLATE (B). |  |
 | SMOKE (X) | Smoke blocks all LoS into, out of and through it. Models inside smoke have DISADVANTAGE 1 on Attack and Interact actions. X is the starting persistence TN: at the start of each round, roll 1d10. On the current TN or less, the smoke stays and the TN drops by 1; otherwise remove it (rulebook 4.5). | SMOKE (legacy) |
 | STEALTH | This model deploys with SHROUD, and can regain SHROUD after it loses it (see SHROUD). |  |
 | STRONG | This model ignores the HEAVY weapon trait. |  |

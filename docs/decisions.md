@@ -121,6 +121,7 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 | 2026-12-24 | Example missions | New Section 15, Missions, with 3 example PvE missions as **playtest content**: Hold the Beacon, Burn the Nests, Recover the Core. The start budget is 4 Threat Cost for each Knight. **Provisional, to confirm in playtest:** reinforcements fill the table up to 2 Threat Cost for each Knight that started, from round 2. Applied in `db/50_missions.sql`. |
 | 2026-12-24 | Rules inside previews | Every rule named in a rule's popup is a link: it opens in the same popup, with a Back button. The Dictionary, Armory and Powers text, the squad builder's gear rules and the game board's condition reminders link their terms too. Matching is in `apex/src/vw-terms.js` (aliases come from `vw_fmt.print_terms_js`). Printed cards stay unlinked. |
 | 2026-12-25 | Game board fixes | Before the first playtest: a refused tap shows only the app's reason, and a red bar says when a phone is signed out or offline; a round can't be started twice; taps run one after another, so Undo can't erase a teammate's tap; the BURNED test counts BODY +(X) (Cybernetic Limb). A knight or squad in a game in progress can't be deleted. A knight that becomes a CASUALTY is shown as **KIA** and named under Knights for the rest of the game. |
+| 2026-12-25 | Missing values in rules text | SKYSTRIKE and Creeping Tendrils get STUN 1, and Psionic Maw gets PINNING 1. Applied in `db/51_missing_values_text.sql`. |
 
 ## Brainstorm queue (open)
 1. Combi-weapons / weapon composition (A13)
