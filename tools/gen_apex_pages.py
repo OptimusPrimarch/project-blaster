@@ -444,6 +444,7 @@ PRIVACY_HTML = """
 
 NAV = [  # page, label, icon, static id, admin
     (90, 'Rulebook', 'fa-file-text-o', 'rulebook', False),
+    (92, 'Quick Reference', 'fa-table', 'quick-reference', False),
     (10, 'Rules Dictionary', 'fa-book', 'rules', False),
     (20, 'Threats', 'fa-bug', 'threats', False),
     (30, 'Armory', 'fa-shield', 'armory', False),
@@ -456,7 +457,7 @@ NAV = [  # page, label, icon, static id, admin
     (86, 'Dice Calculator', 'fa-calculator', 'dice', False),
     (87, 'Playtest Log', 'fa-list-alt', 'playtests', False),
 ]
-NAV_SEQ = {70: 5, 80: 6, 85: 7, 86: 8, 90: 9}  # menu order when it differs from page * 10 (play pages first)
+NAV_SEQ = {70: 5, 80: 6, 85: 7, 86: 8, 92: 9, 90: 9}  # menu order when it differs from page * 10 (play pages first)
 
 
 def patch_nav():

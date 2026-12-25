@@ -1,5 +1,6 @@
 """Rulebook pages for app 100. Called by tools/gen_apex_pages.py (run that, not this).
   90  Rulebook       contents, one chapter at a time, search (?p90_section=cover, ?p90_q=smoke)
+  92  Quick Reference  the cards of the last rulebook chapter, for a phone at the table (quick-reference#downed opens one)
   91  Edit Section   modal, admins: title, number, place in the book, Markdown text
 The text lives in VW_BOOK_SECTION; rendering, search and saving are in vw_book_api (db/08_book.sql).
 Also the print page:
@@ -28,6 +29,16 @@ def book_pages():
                  plsql='vw_book_api.print_reader(:P90_SECTION, :P90_Q, :P90_HL);')
     for it in ('P90_SECTION', 'P90_Q', 'P90_HL'):
         p.hidden(r, it, protected=False)
+    out.append(p)
+
+    # 92 Quick Reference ----------------------------------------------------------
+    p = FormPage(92, 'Quick Reference', 'QUICK-REFERENCE', title='Quick Reference', protection='N',
+                 css=src('vw-quickref.css'), js=src('vw-quickref.js'), js_onload='vwQuickRef.init();\n' + RELOAD_ON_DIALOG,
+                 help_text='Short versions of the rules that come up most often. Tap a card to open it, '
+                           'and tap any underlined rules term for its definition.')
+    p.page()
+    p.region('Quick Reference', 10, template=T_REGION_BLANK_NO_GRID, static_id='quick-reference',
+             plsql='vw_book_api.print_quick_reference;')
     out.append(p)
 
     # 91 Edit section (admins) ----------------------------------------------------------
