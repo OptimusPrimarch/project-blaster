@@ -108,7 +108,7 @@ erDiagram
 |---|---|---|
 | `VW_BOOK_SECTION` | section_id, parent_id, seq, slug, title, body_md, status (DRAFT / PUBLISHED) | Numbering generated (no hand-typed "Section 10"). Cross-references written as `{{sec:channeling}}`, rendered as links. |
 | `VW_BOOK_RELEASE` | release_id, version_label, released_at, pdf_blob, notes | The served PDF (generated, or uploaded from Affinity) |
-| `VW_COMMENT` | comment_id, author, target_type, target_key, body, status (OPEN / RESOLVED) | Commenter role (N9) |
+| `VW_COMMENT` | comment_id, created_by (author), target_type, target_id, kind, round_no, body, status (OPEN / RESOLVED / WONTFIX) | Playtest feedback: any player, about a game or in general (page 88). Comments on rules and units (N9) are not built yet. |
 | `VW_CHANGE_LOG` | change_id, table_name, row_key, column_name, old_value, new_value, changed_by, changed_at | Filled by triggers; drives errata pages (N3) |
 
 ## 4. Things this design fixes for free

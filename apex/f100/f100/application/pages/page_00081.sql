@@ -446,7 +446,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_icon_css_classes=>'fa-flag'
 );
 wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000081015)
+ p_id=>wwv_flow_imp.id(71000000081016)
 ,p_button_sequence=>60
 ,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
 ,p_button_name=>'DELETE_GAME'
@@ -464,7 +464,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
 );
 wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000081014)
+ p_id=>wwv_flow_imp.id(71000000081015)
 ,p_button_sequence=>50
 ,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
 ,p_button_name=>'END_GAME'
@@ -481,6 +481,24 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_condition2=>'Y'
 ,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
 ,p_icon_css_classes=>'fa-flag-checkered'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000081014)
+,p_button_sequence=>47
+,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
+,p_button_name=>'FEEDBACK'
+,p_static_id=>'feedback'
+,p_show_as_disabled=>false
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'Add feedback'
+,p_button_position=>'NEXT'
+,p_button_redirect_url=>'f?p=&APP_ID.:88:&APP_SESSION.::&DEBUG.:88:P88_GAME_ID:&P81_GAME_ID.'
+,p_button_execute_validations=>'N'
+,p_button_condition=>'P81_GAME_ID'
+,p_button_condition_type=>'ITEM_IS_NOT_NULL'
+,p_icon_css_classes=>'fa-comment-o'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(71000000081009)
@@ -501,7 +519,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_icon_css_classes=>'fa-sign-in'
 );
 wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000081016)
+ p_id=>wwv_flow_imp.id(71000000081017)
 ,p_button_sequence=>5
 ,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
 ,p_button_name=>'MY_GAMES'
@@ -571,15 +589,15 @@ wwv_flow_imp_page.create_page_button(
 ,p_icon_css_classes=>'fa-random'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(71000000081020)
+ p_id=>wwv_flow_imp.id(71000000081021)
 ,p_branch_action=>'f?p=&APP_ID.:80:&APP_SESSION.::&DEBUG.:::&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
 ,p_branch_type=>'REDIRECT_URL'
-,p_branch_when_button_id=>wwv_flow_imp.id(71000000081015)
+,p_branch_when_button_id=>wwv_flow_imp.id(71000000081016)
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(71000000081021)
+ p_id=>wwv_flow_imp.id(71000000081022)
 ,p_branch_action=>'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.::P81_CODE:&P81_CODE.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
 ,p_branch_type=>'REDIRECT_URL'
@@ -657,7 +675,7 @@ wwv_flow_imp_page.create_page_item(
   'value_protected', 'Y')).to_clob
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081022)
+ p_id=>wwv_flow_imp.id(71000000081023)
 ,p_process_sequence=>10
 ,p_process_point=>'ON_DEMAND'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -673,10 +691,10 @@ wwv_flow_imp_page.create_page_process(
 '  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000081022
+,p_internal_uid=>71000000081023
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081026)
+ p_id=>wwv_flow_imp.id(71000000081027)
 ,p_process_sequence=>20
 ,p_process_point=>'ON_DEMAND'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -684,10 +702,10 @@ wwv_flow_imp_page.create_page_process(
 ,p_static_id=>'board'
 ,p_process_sql_clob=>'vw_game_api.print_board_json(:P81_GAME_ID, to_number(apex_application.g_x01));'
 ,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000081026
+,p_internal_uid=>71000000081027
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081019)
+ p_id=>wwv_flow_imp.id(71000000081020)
 ,p_process_sequence=>30
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -700,10 +718,10 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_when=>'DELETE_GAME'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
 ,p_process_success_message=>'Game deleted.'
-,p_internal_uid=>71000000081019
+,p_internal_uid=>71000000081020
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081025)
+ p_id=>wwv_flow_imp.id(71000000081026)
 ,p_process_sequence=>15
 ,p_process_point=>'ON_DEMAND'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -719,10 +737,10 @@ wwv_flow_imp_page.create_page_process(
 '  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000081025
+,p_internal_uid=>71000000081026
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081018)
+ p_id=>wwv_flow_imp.id(71000000081019)
 ,p_process_sequence=>10
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -735,10 +753,10 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_when=>'JOIN'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
 ,p_process_success_message=>'You joined the game.'
-,p_internal_uid=>71000000081018
+,p_internal_uid=>71000000081019
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081017)
+ p_id=>wwv_flow_imp.id(71000000081018)
 ,p_process_sequence=>10
 ,p_process_point=>'BEFORE_HEADER'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -761,10 +779,10 @@ wwv_flow_imp_page.create_page_process(
 '  end if;',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000081017
+,p_internal_uid=>71000000081018
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081023)
+ p_id=>wwv_flow_imp.id(71000000081024)
 ,p_process_sequence=>30
 ,p_process_point=>'ON_DEMAND'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -779,10 +797,10 @@ wwv_flow_imp_page.create_page_process(
 '  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000081023
+,p_internal_uid=>71000000081024
 );
 wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081024)
+ p_id=>wwv_flow_imp.id(71000000081025)
 ,p_process_sequence=>40
 ,p_process_point=>'ON_DEMAND'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -797,7 +815,7 @@ wwv_flow_imp_page.create_page_process(
 '  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000081024
+,p_internal_uid=>71000000081025
 );
 wwv_flow_imp.component_end;
 end;

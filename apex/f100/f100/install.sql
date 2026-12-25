@@ -84,6 +84,7 @@ prompt --install
 @@application/pages/page_00085.sql
 @@application/pages/page_00086.sql
 @@application/pages/page_00087.sql
+@@application/pages/page_00088.sql
 @@application/pages/page_00090.sql
 @@application/pages/page_00091.sql
 @@application/pages/page_09000.sql

@@ -184,6 +184,7 @@ class Page:
                 a.append(",p_display_as=>'WITHOUT_MODIFICATION'")
             a += [",p_derived_column=>'N'", ",p_include_in_export=>'Y'", ");"]
             self.out.append('\n'.join(a))
+        return rid
 
     def _smart_filters(self, name, sid, report_id, search, filters, seq, placeholder):
         """One search box; typing or tapping a suggestion chip refreshes only the report."""

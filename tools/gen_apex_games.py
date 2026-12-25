@@ -7,9 +7,11 @@
   84  End Game       modal: result and playtest notes (host)
   85  Spawn          random encounter for a Threat Cost budget; add it to a game
   86  Dice           odds calculator for the standard roll
-  87  Playtest Log   every ended game, with results and notes
+  87  Playtest Log   feedback from every player, and every ended game with results and notes
+  88  Feedback       modal: add, change or delete one feedback entry (author or admin)
 
-All game rules live in the database package vw_game_api (db/07_game.sql).
+All game rules live in the database package vw_game_api (db/07_game.sql); feedback in vw_feedback_api
+(db/53_playtest_feedback.sql).
 """
 from gen_apex_pages import text_block, T_REGION_BLANK_NO_GRID
 from gen_apex_squads import FormPage, src, T_REGION_BUTTONS
@@ -29,6 +31,21 @@ select f.name d, f.faction_id r
  where f.is_player_side = 'N' and f.status = 'ACTIVE'
    and exists (select 1 from vw_unit u where u.faction_id = f.faction_id and u.status = 'ACTIVE')
  order by f.sort_order, f.name"""
+
+FEEDBACK_KINDS = [('RULING', 'Rules question or ruling'), ('RULE', 'Rule change idea'),
+                  ('BALANCE', 'Balance (unit, item, Threat Cost)'), ('APP', 'App problem'), ('OTHER', 'Something else')]
+FEEDBACK_STATUSES = [('OPEN', 'Open'), ('RESOLVED', 'Done'), ('WONTFIX', 'No change')]
+
+
+def static_lov(pairs):
+    return ('select d, r from (\n'
+            + ' union all\n'.join(f"  select '{d}' d, '{r}' r, {i} s from dual" for i, (r, d) in enumerate(pairs, 1))
+            + ')\n order by s')
+
+
+def label_case(column, pairs):
+    return f"case {column} " + ' '.join(f"when '{r}' then '{d}'" for r, d in pairs) + ' end'
+
 
 DICE_CSS = """
 .vw-dice-form { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 12px; }
@@ -124,6 +141,9 @@ end if;""")
              url='javascript:vwGame.newRound();', **when('P81_CAN_PLAY'))
     p.button(btns, 'PRINT', 'Print', 45, action='REDIRECT_PAGE', icon='fa-print',
              url='f?p=&APP_ID.:75:&APP_SESSION.::&DEBUG.:75:P75_GAME:&P81_CODE.')
+    p.button(btns, 'FEEDBACK', 'Add feedback', 47, action='REDIRECT_PAGE', icon='fa-comment-o',
+             url='f?p=&APP_ID.:88:&APP_SESSION.::&DEBUG.:88:P88_GAME_ID:&P81_GAME_ID.',
+             cond_item='P81_GAME_ID', cond_type='ITEM_IS_NOT_NULL')
     p.button(btns, 'END_GAME', 'End game', 50, action='REDIRECT_PAGE', icon='fa-flag-checkered',
              url='f?p=&APP_ID.:84:&APP_SESSION.::&DEBUG.:84:P84_GAME_ID:&P81_GAME_ID.', **when('P81_IS_HOST'))
     delete = p.button(btns, 'DELETE_GAME', 'Delete game', 60, danger=True,
@@ -357,10 +377,36 @@ select share_code into :P85_GAME_CODE from vw_game where game_id = :P85_GAME_ID;
     out.append(p)
 
     # 87 Playtest log ------------------------------------------------------------
-    p = FormPage(87, 'Playtest Log', 'PLAYTESTS', title='Playtest Log',
-                 help_text='Every ended game: who played, what was spawned, what fell, and the notes.')
+    p = FormPage(87, 'Playtest Log', 'PLAYTESTS', title='Playtest Log', js_onload=RELOAD_ON_DIALOG,
+                 help_text='Feedback from every player, then every ended game: who played, what was spawned, what fell, '
+                           'and the notes. Anyone can add feedback. You can change or delete your own.')
     p.page()
-    p.smart_report('Playtest Log', """
+    # No search bar here: APEX does not say that 2 Smart Filters bars work on one page, and the games have one.
+    # The dialog link names the document as its trigger, so the close event reaches RELOAD_ON_DIALOG.
+    r = p.smart_report('Feedback', f"""
+select c.comment_id,
+       c.body,
+       {label_case('c.kind', FEEDBACK_KINDS)} kind,
+       {label_case('c.status', FEEDBACK_STATUSES)} status,
+       case when c.target_type = 'GAME' then nvl(g.title, 'Deleted game')
+            || case when c.round_no is not null then ', round ' || c.round_no end end game,
+       nvl((select pl.display_name from vw_player pl where pl.username = c.created_by), 'Unknown player') author,
+       to_char(c.created_at, 'YYYY-MM-DD') added,
+       case when vw_feedback_api.can_edit(c.comment_id) = 'Y' then
+         '<a href="' || apex_escape.html_attribute(apex_page.get_url(p_page => 88, p_clear_cache => '88',
+            p_items => 'P88_COMMENT_ID', p_values => c.comment_id, p_triggering_element => 'document'))
+         || '">Edit</a>' end edit_link
+  from vw_comment c
+  left join vw_game g on g.game_id = c.target_id and c.target_type = 'GAME'
+ where c.target_type in ('GAME', 'GENERAL')""",
+         [('COMMENT_ID', 'No.', 'num'), ('BODY', 'Feedback', 'long'), ('KIND', 'About', 'text'),
+          ('STATUS', 'Status', 'text'), ('GAME', 'Game', 'text'), ('AUTHOR', 'From', 'text'), ('ADDED', 'Added', 'text'),
+          ('EDIT_LINK', 'Change', 'html')],
+         seq=0, header=True, rows=15, no_data='No feedback yet. Tap Add feedback to write the first one.',
+         sort=[('COMMENT_ID', 'DESC')])
+    p.button(r, 'ADD_FEEDBACK', 'Add feedback', 10, action='REDIRECT_PAGE', hot=True, icon='fa-plus',
+             url='f?p=&APP_ID.:88:&APP_SESSION.::&DEBUG.:88::')
+    p.smart_report('Ended Games', """
 select g.game_id, g.title, to_char(g.started_at, 'YYYY-MM-DD') played,
        nvl((select pl.display_name from vw_player pl where pl.username = g.host), regexp_replace(g.host, '@.*$')) host,
        f.name faction, g.round_no rounds,
@@ -382,7 +428,49 @@ select g.game_id, g.title, to_char(g.started_at, 'YYYY-MM-DD') played,
           ('RESULT', 'Result', 'text'), ('NOTES', 'Notes', 'long'), ('GAME_LINK', 'Board', 'html')],
          search=['TITLE', 'HOST', 'NOTES'],
          filters=[('RESULT', 'Result', 'text'), ('FACTION', 'Enemy', 'text'), ('HOST', 'Host', 'text')],
-         placeholder='Search games and notes', no_data='No games found.',
+         placeholder='Search games and notes', no_data='No games found.', header=True,
          sort=[('PLAYED', 'DESC')])
+    out.append(p)
+
+    # 88 Feedback dialog ---------------------------------------------------------
+    p = FormPage(88, 'Playtest Feedback', 'PLAYTEST-FEEDBACK', title='Playtest Feedback', modal=True, width='640',
+                 help_text='Write down a ruling, an idea or a problem. Every player can read it in the Playtest Log.')
+    p.page()
+    f = p.region('Feedback', 10, template=T_REGION_BLANK_NO_GRID, static_id='feedback-form')
+    b = p.region('Buttons', 20, template=T_REGION_BUTTONS, point='REGION_POSITION_03', static_id='buttons')
+    p.hidden(f, 'P88_COMMENT_ID')
+    p.select(f, 'P88_KIND', 'What is it about?', static_lov(FEEDBACK_KINDS), required=True, null_text='- Pick one -')
+    p.textarea(f, 'P88_BODY', 'Feedback', maxlen=2000, height=6, required=True)
+    p.select(f, 'P88_GAME_ID', 'Game', """
+select g.title || ' (' || to_char(g.started_at, 'DD Mon') || ')' d, g.game_id r
+  from vw_game g
+ where g.status = 'ENDED'
+    or vw_game_api.is_player(g.game_id) = 'Y'
+    or g.game_id = :P88_GAME_ID
+ order by g.started_at desc""", null_text='- No game in particular -')
+    p.select(f, 'P88_STATUS', 'Status (admin)', static_lov(FEEDBACK_STATUSES), null_text='- Keep as it is -',
+             when="vw_feedback_api.is_admin = 'Y' and :P88_COMMENT_ID is not null")
+    p.cancel_button(b)
+    p.button(b, 'DELETE', 'Delete', 20, position='PREVIOUS', danger=True, confirm='Delete this feedback?',
+             cond_item='P88_COMMENT_ID', cond_type='ITEM_IS_NOT_NULL')
+    p.button(b, 'SAVE', 'Save', 30, hot=True)
+    p.process('Load feedback', 10, """
+if :P88_COMMENT_ID is not null then
+  if vw_feedback_api.can_edit(:P88_COMMENT_ID) = 'N' then
+    raise_application_error(-20300, 'Only the person who wrote this feedback, or an admin, can change it.');
+  end if;
+  select kind, body, case when target_type = 'GAME' then target_id end, status
+    into :P88_KIND, :P88_BODY, :P88_GAME_ID, :P88_STATUS
+    from vw_comment where comment_id = :P88_COMMENT_ID;
+end if;""", point='BEFORE_HEADER')
+    p.process('Save feedback', 10, """
+declare
+  l_id number := :P88_COMMENT_ID;
+begin
+  vw_feedback_api.save_feedback(l_id, :P88_KIND, :P88_BODY, :P88_GAME_ID, :P88_STATUS);
+end;""", when_requests='SAVE', success='Feedback saved.')
+    p.process('Delete feedback', 20, 'vw_feedback_api.delete_feedback(:P88_COMMENT_ID);', when_requests='DELETE',
+              success='Feedback deleted.')
+    p.close_dialog(30, 'SAVE,DELETE')
     out.append(p)
     return out
