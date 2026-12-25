@@ -101,6 +101,15 @@ wwv_flow_imp_shared.create_list_item(
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
 wwv_flow_imp_shared.create_list_item(
+ p_id=>wwv_flow_imp.id(71000000900192)
+,p_list_item_display_sequence=>9
+,p_list_item_link_text=>'Quick Reference'
+,p_static_id=>'quick-reference'
+,p_list_item_link_target=>'f?p=&APP_ID.:92:&APP_SESSION.::&DEBUG.:::'
+,p_list_item_icon=>'fa-table'
+,p_list_item_current_type=>'TARGET_PAGE'
+);
+wwv_flow_imp_shared.create_list_item(
  p_id=>wwv_flow_imp.id(71000000900000)
 ,p_list_item_display_sequence=>9
 ,p_list_item_link_text=>'Rulebook'

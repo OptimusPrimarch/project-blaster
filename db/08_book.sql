@@ -30,6 +30,9 @@ create or replace package vw_book_api as
   -- The page: contents (no section), a chapter (p_section = any section in it), or search results (p_q).
   procedure print_reader (p_section in varchar2, p_q in varchar2, p_hl in varchar2 default null);
 
+  -- Page 92: every card of the Quick Reference chapter, closed until tapped.
+  procedure print_quick_reference;
+
   function is_editor return varchar2;
   -- 'DRAFT' for admins (they see drafts too), else 'PUBLISHED'. Public so SQL can call it.
   function visible_status return varchar2;
@@ -544,6 +547,40 @@ create or replace package body vw_book_api as
       print_chapter(chapter_slug(l_id), p_hl);
     end if;
   end print_reader;
+
+  procedure print_quick_reference is
+    l_edit boolean := is_editor = 'Y';
+    l_n    number := 0;
+  begin
+    for r in (select s.section_id, s.slug, s.title, s.status, s.body_md, level lvl
+                from vw_book_section s
+               where s.status in ('PUBLISHED', visible_status) and level <= 2
+               start with s.slug = 'quick-reference'
+             connect by prior s.section_id = s.parent_id
+               order siblings by s.seq, s.section_id) loop
+      if r.lvl = 1 then
+        htp.p('<div class="vw-qr-intro">');
+        print_clob(render(r.body_md));
+        htp.p('</div><p class="vw-qr-bar"><button type="button" class="t-Button t-Button--small vw-qr-all">Open all</button></p><div class="vw-qr">');
+        l_n := 1;
+      else
+        htp.p('<details class="vw-qr-card" id="' || r.slug || '"><summary>' || vw_fmt.esc(r.title)
+           || case when r.status = 'DRAFT' then ' <span class="vw-draft">Draft</span>' end || '</summary><div class="vw-qr-body">');
+        print_clob(render(r.body_md));
+        if l_edit then
+          htp.p('<p><a class="vw-qr-edit" href="' || apex_escape.html_attribute(
+             apex_page.get_url(p_page => 91, p_clear_cache => '91', p_items => 'P91_SECTION_ID', p_values => r.section_id))
+             || '">Edit this card</a></p>');
+        end if;
+        htp.p('</div></details>');
+      end if;
+    end loop;
+    if l_n = 1 then
+      htp.p('</div>');
+    else
+      htp.p('<p class="vw-hint">The Quick Reference chapter is not published.</p>');
+    end if;
+  end print_quick_reference;
 
   ------------------------------------------------------------------------------
   -- Editing
