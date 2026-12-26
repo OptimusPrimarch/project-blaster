@@ -1,6 +1,6 @@
 # Voidwatch rulebook
 
-_Exported from the live Voidwatch TacNET database on 2026-12-25. Every published section, in order, with the live tables filled in. The app is the source of truth: if this file and the app disagree, the app wins._
+_Exported from the live Voidwatch TacNET database on 2026-12-26. Every published section, in order, with the live tables filled in. The app is the source of truth: if this file and the app disagree, the app wins._
 
 ## Contents
 
@@ -461,6 +461,8 @@ At the end of each round, every model that is still DOWNED becomes a CASUALTY.
 
 **AGAINST A STRIKE.** Any model that is the target of a STRIKE can react with a STRIKE or a DODGE. This includes HORDE models. The reaction is free: it needs no READY or OVERWATCH token, and it costs no AP. The arc rules still apply (Section 5.2).
 
+**AGAINST A GROUP ATTACK.** The target can make only 1 reaction against a GROUP ATTACK (Section 13.2).
+
 **OTHER REACTIONS.** A model that is READY or has an OVERWATCH token can declare a reaction when:
 
 - it sees an enemy model take an action in its front arc,
@@ -683,6 +685,8 @@ An aura is a passive trait with a listed range. Every friendly model within that
 ### 13.2 Horde Activations
 
 Most enemy units have 2 AP. The Horde activates its units in order of threat value, highest first. A unit's threat value is its Threat Cost; on a tie, the players choose. The Horde alternates activations with the players, as if it were a player. When the players have no activations left, the Horde makes its remaining activations one after another (Section 0). SWARM units with the same profile activate together as one group, and resolve their actions at the same time.
+
+**GROUP ATTACK.** When 2 or more models in a group attack the same target with the same weapon, make 1 attack roll for all of them. Roll 2 more dice for each attacker after the first. All the dice count, in a contest and for hits. The target can make only 1 reaction against a GROUP ATTACK. Subtract ARM once. Do not use this rule for BLAST weapons.
 
 ### 13.3 Horde Behavior
 
@@ -1051,6 +1055,7 @@ Only models with STEALTH can have SHROUD. They deploy with it.
 - **Ranged enemies** move to get a Knight in range, and stay in cover where they can.
 - Enemies avoid hazards, but they do not avoid mines.
 - HORDE models react only to a STRIKE, or with an OVERWATCH token.
+- **GROUP ATTACK:** SWARM models in a group that attack the same target with the same weapon make 1 attack roll. Roll 2 more dice for each attacker after the first. All the dice count. The target can make only 1 reaction. Subtract ARM once. Not for BLAST weapons.
 
 *Full rules: Section 13.*
 

@@ -1,6 +1,6 @@
 # Voidwatch dictionary
 
-_Exported from the live Voidwatch TacNET database on 2026-12-25. Every rules term (UPPERCASE in the rulebook) with its definition. Aliases are other spellings that mean the same term; LEGACY aliases are old names. The app is the source of truth: if this file and the app disagree, the app wins._
+_Exported from the live Voidwatch TacNET database on 2026-12-26. Every rules term (UPPERCASE in the rulebook) with its definition. Aliases are other spellings that mean the same term; LEGACY aliases are old names. The app is the source of truth: if this file and the app disagree, the app wins._
 
 
 ## Actions
@@ -27,6 +27,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-25. Every rules ter
 | BODY | Attribute (BOD): physical toughness. The TN for tests to resist BURNED damage and harsh environments, and for feats of strength. Also the scatter TN for LOBBED weapons. (Section 1.2) | BOD (abbrev) |
 | CASUALTY | A model removed from play. A DOWNED model becomes a CASUALTY when it takes any damage, or at the end of the round if it is still DOWNED. An enemy model at 0 wounds becomes a CASUALTY at once: enemy models are never DOWNED. (Section 6.5, 13.1) |  |
 | DISADVANTAGE (X) | Roll X extra dice along with the standard 4, then remove X dice: criticals first, then single successes, then failed dice. Count successes from the rest. ADVANTAGE and DISADVANTAGE on the same roll cancel one for one. |  |
+| GROUP ATTACK | 1 attack roll for 2 or more models in a SWARM group that attack the same target with the same weapon. Roll 2 more dice for each attacker after the first. All the dice count, in a contest and for hits. The target can make only 1 reaction. Subtract ARM once. Not for BLAST weapons. (Section 13.2) |  |
 | MIND | Attribute (MND): mental and electronic skill. The TN for tests to resist hacking, jamming and sensor disruption (TARGETED, HACKED, JAMMED), and for awareness tests. The channeling TN for hacking, tech abilities and studied arcane powers. (Section 1.2) | MND (abbrev) |
 | READY | Token: the model has not activated this round. Every model gets one at the start of each round. Remove it when the model activates or reacts. (Section 0) |  |
 | SIGNATURE | Combat stat (SIG): the TN for attacks against this model. It is the only stat where lower is better: a model with SIG 3 is far harder to hit than a model with SIG 7. (Section 1.1) | SIG (abbrev) |
