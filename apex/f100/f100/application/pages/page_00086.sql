@@ -122,7 +122,7 @@ wwv_flow_imp_page.create_page(
 ,p_page_template_options=>'#DEFAULT#'
 ,p_protection_level=>'C'
 ,p_help_text=>'Exact odds for the standard roll, with advantage or disadvantage, against a target ARM.'
-,p_page_component_map=>'17'
+,p_page_component_map=>'11'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000086001)

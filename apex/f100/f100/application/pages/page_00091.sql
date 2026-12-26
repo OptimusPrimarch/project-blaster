@@ -29,7 +29,7 @@ wwv_flow_imp_page.create_page(
 'Markdown: a blank line starts a new paragraph; **bold**, *italic*; lines starting "- " or "1. " make lists;',
 '| Head | Head | rows make a table. Live tables, each on its own line: {{conditions}}, {{armor}},',
 '{{terms:BLAST (X)|PEN (X)}} (each keyword with its current definition). UPPERCASE rules terms get popups by themselves.'))
-,p_page_component_map=>'17'
+,p_page_component_map=>'16'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000091002)

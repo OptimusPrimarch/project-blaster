@@ -21,7 +21,7 @@ wwv_flow_imp_page.create_page(
 ,p_page_template_options=>'#DEFAULT#'
 ,p_protection_level=>'C'
 ,p_help_text=>'Every rules term: traits, keywords, conditions, actions, munition types and core concepts.'
-,p_page_component_map=>'18'
+,p_page_component_map=>'24'
 );
 wwv_flow_imp_page.create_report_region(
  p_id=>wwv_flow_imp.id(71000000010001)

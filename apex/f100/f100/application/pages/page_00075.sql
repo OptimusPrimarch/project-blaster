@@ -139,7 +139,7 @@ wwv_flow_imp_page.create_page(
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
 ,p_help_text=>'Print cards (tarot size, 70 x 120 mm, four to a sheet) or a compact list. Open it from a squad, a game, a spawn result or the Threats page.'
-,p_page_component_map=>'17'
+,p_page_component_map=>'10'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000075001)

@@ -25,7 +25,7 @@ wwv_flow_imp_page.create_page(
 ,p_dialog_resizable=>'Y'
 ,p_protection_level=>'C'
 ,p_help_text=>'Record the result and anything worth remembering. The game moves to the playtest log.'
-,p_page_component_map=>'17'
+,p_page_component_map=>'16'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000084002)

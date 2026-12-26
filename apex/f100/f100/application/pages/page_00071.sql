@@ -67,7 +67,7 @@ wwv_flow_imp_page.create_page(
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
 ,p_help_text=>'A squad and its knights. Anyone signed in can open a squad from its share link; only the owner can change it.'
-,p_page_component_map=>'17'
+,p_page_component_map=>'10'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000071001)

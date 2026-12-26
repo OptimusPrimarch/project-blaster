@@ -331,7 +331,7 @@ wwv_flow_imp_page.create_page(
 ,p_protection_level=>'C'
 ,p_help_text=>'Random threats for a Threat Cost budget (4 per knight by default). Each profile appears once; cheap units come in groups. With a game picked, the knights and faction come from that game and the spawn only fills the room left: threats already on the t'
 ||'able count against the budget and are not picked again.'
-,p_page_component_map=>'17'
+,p_page_component_map=>'10'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000085002)

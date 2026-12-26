@@ -25,7 +25,7 @@ wwv_flow_imp_page.create_page(
 ,p_dialog_resizable=>'Y'
 ,p_protection_level=>'C'
 ,p_help_text=>'Bring one of your squads. To bring a friend''s squad, open its share link and copy it to your squads first.'
-,p_page_component_map=>'17'
+,p_page_component_map=>'16'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000083002)

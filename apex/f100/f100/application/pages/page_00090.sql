@@ -204,7 +204,7 @@ wwv_flow_imp_page.create_page(
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
 ,p_help_text=>'The core rules. Pick a chapter from the contents, or search. Tap any highlighted rules term for its definition; the link button next to a heading copies a link to that section.'
-,p_page_component_map=>'17'
+,p_page_component_map=>'10'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000090001)
