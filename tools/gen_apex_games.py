@@ -25,11 +25,26 @@ JOIN_CODE_CSS = """
 .vw-joincode b { margin-left: 4px; font: 700 1.9rem/1.1 monospace; letter-spacing: .14em; color: #ff6a13; }
 .vw-joincode input { flex: none; }"""
 
-MY_SQUADS_LOV = """
-select s.name || ' (' || (select count(*) from vw_knight k where k.squad_id = s.squad_id) || ' knights)' d, s.squad_id r
-  from vw_squad s
- where s.owner = vw_game_api.me
- order by s.name"""
+# Your squads, plus a way in without a squad (0). It is a real value, so "no squad" is not taken for "not chosen yet".
+JOIN_SQUADS_LOV = """
+select d, r from (
+  select s.name || ' (' || (select count(*) from vw_knight k where k.squad_id = s.squad_id) || ' knights)' d, s.squad_id r, 1 o
+    from vw_squad s
+   where s.owner = vw_game_api.me
+  union all
+  select 'No squad for now', 0, 2 from dual{when})
+ order by o, d"""
+
+# Offer the player's latest squad, unless they already chose one that still exists (or chose none).
+DEFAULT_SQUAD = """
+declare
+  l_n number;
+begin
+  select count(*) into l_n from vw_squad where squad_id = :{item} and owner = vw_game_api.me;
+  if l_n = 0 and nvl(:{item}, -1) <> 0 then
+    :{item} := vw_game_api.default_squad;
+  end if;
+end;"""
 
 ENEMY_FACTION_LOV = """
 select f.name d, f.faction_id r
@@ -107,7 +122,9 @@ def game_pages():
     p.text(j, 'P80_CODE', 'Game code (large, at the top of your friend\'s board)', 12, submit_on_enter=True,
            tag_attrs='autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" '
                      'enterkeyhint="go" style="text-transform:uppercase"')
+    p.select(j, 'P80_SQUAD_ID', 'Bring your squad', JOIN_SQUADS_LOV.format(when=''), null_text=None)
     p.button(j, 'JOIN', 'Join game', 10, hot=True, icon='fa-sign-in')
+    p.process('Default squad', 5, DEFAULT_SQUAD.format(item='P80_SQUAD_ID'), point='BEFORE_HEADER')
     # Join straight away, so nobody has to tap Join again on the board. An ended game opens to read only.
     p.process('Join with code', 10, """
 declare
@@ -121,10 +138,10 @@ begin
   end if;
   select share_code, status into :P80_CODE, l_status from vw_game where game_id = l_id;
   if l_status <> 'ENDED' then
-    vw_game_api.join_game(l_id);
+    vw_game_api.join_with_squad(l_id, :P80_SQUAD_ID);
   end if;
 end;""", when_requests='JOIN,P80_CODE')
-    p.branch(10, 'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.:81:P81_CODE:&P80_CODE.')
+    p.branch(10, 'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.:80,81:P81_CODE:&P80_CODE.')
     out.append(p)
 
     # 81 Game board -------------------------------------------------------------
@@ -151,7 +168,9 @@ end if;""")
     def when(item):
         return dict(cond_item=item, cond_value='Y', cond_type='VAL_OF_ITEM_IN_COND_EQ_COND2')
 
-    join = p.button(btns, 'JOIN', 'Join game', 10, hot=True, icon='fa-sign-in', **when('P81_CAN_JOIN'))
+    # For players who come by link: the dialog asks which squad they bring, then joins.
+    p.button(btns, 'JOIN', 'Join game', 10, action='REDIRECT_PAGE', hot=True, icon='fa-sign-in',
+             url='f?p=&APP_ID.:83:&APP_SESSION.::&DEBUG.:83:P83_GAME_ID:&P81_GAME_ID.', **when('P81_CAN_JOIN'))
     p.button(btns, 'ADD_SQUAD', 'Add squad', 20, action='REDIRECT_PAGE', icon='fa-flag',
              url='f?p=&APP_ID.:83:&APP_SESSION.::&DEBUG.:83:P83_GAME_ID:&P81_GAME_ID.', **when('P81_CAN_PLAY'))
     p.button(btns, 'SPAWN', 'Spawn', 30, action='REDIRECT_PAGE', icon='fa-random',
@@ -186,7 +205,6 @@ begin
     :P81_CAN_JOIN := case when l_status <> 'ENDED' and vw_game_api.is_player(:P81_GAME_ID) = 'N' then 'Y' else 'N' end;
   end if;
 end;""", point='BEFORE_HEADER', error_text=False)
-    p.process('Join game', 10, 'vw_game_api.join_game(:P81_GAME_ID);', when_requests='JOIN', success='You joined the game.')
     p.process('Delete game', 30, 'vw_game_api.delete_game(:P81_GAME_ID);', when_requests='DELETE_GAME',
               success='Game deleted.')
     p.branch(10, 'f?p=&APP_ID.:80:&APP_SESSION.::&DEBUG.:::&success_msg=#SUCCESS_MSG#', delete)
@@ -237,7 +255,7 @@ end;""", point='ON_DEMAND', error_text=False)
     f = p.region('New Game', 10, static_id='new-game')
     p.text(f, 'P82_TITLE', 'Game name', 80, required=True)
     p.select(f, 'P82_FACTION_ID', 'Enemy faction', ENEMY_FACTION_LOV, required=True, null_text='- Pick a faction -')
-    p.select(f, 'P82_SQUAD_ID', 'Bring a squad', MY_SQUADS_LOV, null_text='- Not now -')
+    p.select(f, 'P82_SQUAD_ID', 'Bring your squad', JOIN_SQUADS_LOV.format(when=''), null_text=None)
     p.hidden(f, 'P82_CODE')
     p.button(f, 'CANCEL', 'Cancel', 10, action='REDIRECT_PAGE', position='PREVIOUS',
              url='f?p=&APP_ID.:80:&APP_SESSION.::&DEBUG.:::')
@@ -245,26 +263,34 @@ end;""", point='ON_DEMAND', error_text=False)
     p.process('Defaults', 10, """
 :P82_TITLE := nvl(:P82_TITLE, 'Game ' || to_char(sysdate, 'DD Mon'));
 :P82_FACTION_ID := nvl(:P82_FACTION_ID, vw_catalog.faction_id('SWARM'));""", point='BEFORE_HEADER')
+    p.process('Default squad', 20, DEFAULT_SQUAD.format(item='P82_SQUAD_ID'), point='BEFORE_HEADER')
     p.process('Create game', 10, """
 :P82_CODE := vw_game_api.create_game(:P82_TITLE, :P82_FACTION_ID);
-if :P82_SQUAD_ID is not null then
-  vw_game_api.add_squad(vw_game_api.game_id_for(:P82_CODE), :P82_SQUAD_ID);
-end if;""", when_requests='CREATE')
+vw_game_api.join_with_squad(vw_game_api.game_id_for(:P82_CODE), :P82_SQUAD_ID);""", when_requests='CREATE')
     p.branch(10, 'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.:81:P81_CODE:&P82_CODE.', create)
     out.append(p)
 
     # 83 Add squad dialog --------------------------------------------------------
-    p = FormPage(83, 'Add Squad', 'ADD-SQUAD', title='Add Squad', modal=True, width='560',
+    p = FormPage(83, 'Add Squad', 'ADD-SQUAD', title='Bring a Squad', modal=True, width='560',
                  help_text='Bring one of your squads. To bring a friend\'s squad, open its share link and copy it to your squads first.')
     p.page()
     f = p.region('Squad', 10, template=T_REGION_BLANK_NO_GRID, static_id='squad-pick')
     b = p.region('Buttons', 20, template=T_REGION_BUTTONS, point='REGION_POSITION_03', static_id='buttons')
     p.hidden(f, 'P83_GAME_ID')
-    p.select(f, 'P83_SQUAD_ID', 'Squad', MY_SQUADS_LOV, required=True, null_text='- Pick a squad -')
+    p.hidden(f, 'P83_JOINING')
+    p.select(f, 'P83_SQUAD_ID', 'Bring your squad', JOIN_SQUADS_LOV.format(when=" where :P83_JOINING = 'Y'"),
+             required=True, null_text='- Pick a squad -')
+    p.process('Joining or adding', 10, """
+:P83_JOINING := case when vw_game_api.is_player(:P83_GAME_ID) = 'Y' then 'N' else 'Y' end;
+if :P83_JOINING = 'Y' then
+  :P83_SQUAD_ID := nvl(:P83_SQUAD_ID, vw_game_api.default_squad);
+end if;""", point='BEFORE_HEADER')
     p.cancel_button(b)
-    p.button(b, 'ADD', 'Add to game', 20, hot=True)
+    p.button(b, 'JOIN', 'Join game', 20, hot=True, cond_item='P83_JOINING', cond_value='Y', cond_type='VAL_OF_ITEM_IN_COND_EQ_COND2')
+    p.button(b, 'ADD', 'Add to game', 30, hot=True, cond_item='P83_JOINING', cond_value='N', cond_type='VAL_OF_ITEM_IN_COND_EQ_COND2')
     p.process('Add squad', 10, 'vw_game_api.add_squad(:P83_GAME_ID, :P83_SQUAD_ID);', when_requests='ADD', success='Squad added to the game.')
-    p.close_dialog(20, 'ADD')
+    p.process('Join game', 15, 'vw_game_api.join_with_squad(:P83_GAME_ID, :P83_SQUAD_ID);', when_requests='JOIN', success='You joined the game.')
+    p.close_dialog(20, 'ADD,JOIN')
     out.append(p)
 
     # 84 End game dialog ---------------------------------------------------------
