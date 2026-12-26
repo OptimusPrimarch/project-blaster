@@ -111,13 +111,15 @@ class FormPage(Page):
         self._item(region, name, 'NATIVE_HIDDEN', [",p_protection_level=>'S'" if protected else ",p_protection_level=>'N'"],
                    attrs=[('value_protected', 'Y' if protected else 'N')])
 
-    def text(self, region, name, prompt, maxlen=60, required=False, tag_attrs=None):
+    def text(self, region, name, prompt, maxlen=60, required=False, tag_attrs=None, submit_on_enter=False):
+        """submit_on_enter: Enter (Go on a phone) submits the page; the request is then the item name."""
         extra = [",p_cSize=>40", f",p_cMaxlength=>{maxlen}"]
         if tag_attrs:
             extra.append(f",p_tag_attributes=>{lit(tag_attrs)}")
         self._item(region, name, 'NATIVE_TEXT_FIELD', extra,
                    prompt, required,
-                   [('disabled', 'N'), ('submit_when_enter_pressed', 'N'), ('subtype', 'TEXT'), ('trim_spaces', 'BOTH')])
+                   [('disabled', 'N'), ('submit_when_enter_pressed', 'Y' if submit_on_enter else 'N'),
+                    ('subtype', 'TEXT'), ('trim_spaces', 'BOTH')])
 
     def textarea(self, region, name, prompt, maxlen=4000, height=4, required=False):
         self._item(region, name, 'NATIVE_TEXTAREA', [",p_cSize=>60", f",p_cMaxlength=>{maxlen}", f",p_cHeight=>{height}"],

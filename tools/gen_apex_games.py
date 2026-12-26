@@ -19,6 +19,12 @@ from gen_apex_squads import FormPage, src, T_REGION_BUTTONS
 RELOAD_ON_DIALOG = "$(document).on('apexafterclosedialog', function () { location.reload(); });"
 SHORT_LINK = 'https://optimusprimarch.github.io/project-blaster/game?p81_code='
 
+# The code is what players read out, so it is the biggest thing at the top of the board.
+JOIN_CODE_CSS = """
+.vw-joincode { position: relative; gap: 4px 14px; }
+.vw-joincode b { margin-left: 4px; font: 700 1.9rem/1.1 monospace; letter-spacing: .14em; color: #ff6a13; }
+.vw-joincode input { flex: none; }"""
+
 MY_SQUADS_LOV = """
 select s.name || ' (' || (select count(*) from vw_knight k where k.squad_id = s.squad_id) || ' knights)' d, s.squad_id r
   from vw_squad s
@@ -90,7 +96,7 @@ def game_pages():
 
     # 80 Games -----------------------------------------------------------------
     p = FormPage(80, 'Games', 'GAMES', title='Games', css=css,
-                 help_text='Games you are playing. Start a game, or join a friend\'s game with its share code.')
+                 help_text='Games you are playing. Start a game, or type the code from a friend\'s board to join theirs.')
     p.page()
     r = p.region('Your Games', 10, plsql='vw_game_api.print_my_games;', static_id='your-games')
     p.button(r, 'NEW_GAME', 'New game', 10, action='REDIRECT_PAGE', hot=True, icon='fa-plus',
@@ -98,27 +104,41 @@ def game_pages():
     p.button(r, 'PLAYTEST_LOG', 'Playtest log', 10, action='REDIRECT_PAGE', position='PREVIOUS', icon='fa-list-alt',
              url='f?p=&APP_ID.:87:&APP_SESSION.::&DEBUG.:::')
     j = p.region('Join a Game', 20, static_id='join-game')
-    p.text(j, 'P80_CODE', 'Share code', 8, tag_attrs='autocapitalize="characters" autocomplete="off"')
-    join = p.button(j, 'JOIN', 'Open game', 10, icon='fa-sign-in')
-    p.process('Check code', 10, """
-:P80_CODE := upper(trim(:P80_CODE));
-if vw_game_api.game_id_for(:P80_CODE) is null then
-  raise_application_error(-20300, 'No game has the code ' || nvl(:P80_CODE, '(blank)') || '.');
-end if;""", when_requests='JOIN')
-    p.branch(10, 'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.:81:P81_CODE:&P80_CODE.', join)
+    p.text(j, 'P80_CODE', 'Game code (large, at the top of your friend\'s board)', 12, submit_on_enter=True,
+           tag_attrs='autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" '
+                     'enterkeyhint="go" style="text-transform:uppercase"')
+    p.button(j, 'JOIN', 'Join game', 10, hot=True, icon='fa-sign-in')
+    # Join straight away, so nobody has to tap Join again on the board. An ended game opens to read only.
+    p.process('Join with code', 10, """
+declare
+  l_id     number := vw_game_api.game_id_for(:P80_CODE);
+  l_status vw_game.status%type;
+begin
+  if trim(:P80_CODE) is null then
+    raise_application_error(-20300, 'Type the game code first. It is at the top of your friend''s board.');
+  elsif l_id is null then
+    raise_application_error(-20300, 'No game has the code ' || upper(trim(:P80_CODE)) || '. Check it on your friend''s board.');
+  end if;
+  select share_code, status into :P80_CODE, l_status from vw_game where game_id = l_id;
+  if l_status <> 'ENDED' then
+    vw_game_api.join_game(l_id);
+  end if;
+end;""", when_requests='JOIN,P80_CODE')
+    p.branch(10, 'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.:81:P81_CODE:&P80_CODE.')
     out.append(p)
 
     # 81 Game board -------------------------------------------------------------
-    p = FormPage(81, 'Game', 'GAME', title='&P81_TITLE.', protection='N', css=css,
+    p = FormPage(81, 'Game', 'GAME', title='&P81_TITLE.', protection='N', css=css + JOIN_CODE_CSS,
                  js=src('vw-game.js'), js_onload='vwGame.init();\n' + RELOAD_ON_DIALOG,
                  help_text='The shared board. Everyone in the game sees the same models; tap to change wounds, '
                            'activation, Overwatch tokens and conditions. The board updates by itself every few seconds.')
     p.page()
     share = p.region('Share', 5, template=T_REGION_BLANK_NO_GRID, static_id='share', plsql=f"""
 if :P81_GAME_ID is not null then
-  htp.p('<div class="vw-share"><span>Share code <b>' || apex_escape.html(:P81_CODE) || '</b></span>'
-     || '<input type="text" id="vw-game-link" readonly aria-label="Game link" value="{SHORT_LINK}'
-     || apex_escape.html_attribute(:P81_CODE) || '" onclick="this.select()">'
+  htp.p('<div class="vw-share vw-joincode"><span>Game code <b>' || apex_escape.html(:P81_CODE) || '</b></span>'
+     || '<span class="vw-sub">To join: open Games on the other phone and type this code.</span>'
+     || '<input type="text" id="vw-game-link" class="u-VisuallyHidden" readonly tabindex="-1" aria-hidden="true" value="{SHORT_LINK}'
+     || apex_escape.html_attribute(:P81_CODE) || '">'
      || '<button type="button" class="t-Button t-Button--small" onclick="vwCopyText(''vw-game-link'', this)">Copy link</button></div>');
 end if;""")
     btns = p.region('Board', 10, title='&P81_TITLE.', static_id='board',
@@ -155,13 +175,12 @@ end if;""")
 declare
   l_status vw_game.status%type;
 begin
-  :P81_CODE    := upper(trim(:P81_CODE));
   :P81_GAME_ID := vw_game_api.game_id_for(:P81_CODE);
   if :P81_GAME_ID is null then
     :P81_TITLE := 'Game not found';
     :P81_CAN_PLAY := 'N'; :P81_CAN_JOIN := 'N'; :P81_IS_HOST := 'N';
   else
-    select title, status into :P81_TITLE, l_status from vw_game where game_id = :P81_GAME_ID;
+    select share_code, title, status into :P81_CODE, :P81_TITLE, l_status from vw_game where game_id = :P81_GAME_ID;
     :P81_IS_HOST  := case when l_status <> 'ENDED' then vw_game_api.is_host(:P81_GAME_ID) else 'N' end;
     :P81_CAN_PLAY := case when l_status <> 'ENDED' and vw_game_api.is_player(:P81_GAME_ID) = 'Y' then 'Y' else 'N' end;
     :P81_CAN_JOIN := case when l_status <> 'ENDED' and vw_game_api.is_player(:P81_GAME_ID) = 'N' then 'Y' else 'N' end;
@@ -213,7 +232,7 @@ end;""", point='ON_DEMAND', error_text=False)
 
     # 82 New game ----------------------------------------------------------------
     p = FormPage(82, 'New Game', 'NEW-GAME', title='New Game',
-                 help_text='Start a game. Friends join with the share code on the board.')
+                 help_text='Start a game. Friends join with the 4-letter code at the top of the board.')
     p.page()
     f = p.region('New Game', 10, static_id='new-game')
     p.text(f, 'P82_TITLE', 'Game name', 80, required=True)

@@ -13,14 +13,14 @@ How the companion app works, for explaining it at the table. App: https://optimu
 | Armory, Classes and Armor, Powers, Threats | The catalog: weapons and items, knight classes and armor, Channel powers, enemy units. |
 | My Squads | Build squads. Each knight has a class, armor, weapons, equipment, an ability and an Order. The builder blocks illegal picks. A squad has a share code. |
 | Print | Tarot-style cards, lists and a rules sheet for a squad, a game, a spawn or an enemy faction. |
-| Games | Your games in progress. Start one, or join a friend's game with its share code or link. |
+| Games | Your games in progress. Start one, or type the 4-letter code from a friend's board and tap **Join game**. |
 | Spawn | Random enemy groups for a Threat Cost budget (knights × 4). From a game, it fills only the room left and adds the groups to the board. |
 | Dice Calculator | Exact odds for 4d10 against a TN, with ADVANTAGE or DISADVANTAGE, against ARM. |
 | Playtest Log | **Feedback** from every player (rulings, rule ideas, balance, app problems), then every ended game: rounds, knights lost, Threat Cost spawned, enemies slain, result, notes. Tap **Add feedback** to write an entry. |
 
 ## Running a game on the board
 
-1. **Games → New game**: give it a title and pick the enemy faction. Share the code or the link so other players can join.
+1. **Games → New game**: give it a title and pick the enemy faction. Read out the 4-letter code at the top of the board. Other players open **Games**, type the code and tap **Join game**. (**Copy link** still works for players who are not beside you.)
 2. **Add squad**: each player brings a squad. **Spawn**: generate the Horde and add it.
 3. The **turn tracker** (orange box at the top) runs the round:
    - **Smoke persistence** (start of a round): for each smoke template, tap **Roll d10**, or roll at the table and tap **Stays** or **Gone**. Smoke that stays has its TN drop by 1.
