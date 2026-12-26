@@ -154,6 +154,11 @@ create or replace package vw_game_api as
   function  create_game (p_title in varchar2, p_faction_id in number) return varchar2;  -- share code
   procedure join_game (p_game_id in number);
   procedure add_squad (p_game_id in number, p_squad_id in number);
+  -- Join and bring a squad in one step. No squad (null or 0) only joins. A player who already has knights on this
+  -- board brings nothing more, so typing the code again does not double the squad (use add_squad for a second one).
+  procedure join_with_squad (p_game_id in number, p_squad_id in number);
+  -- The squad to offer first: my most recently changed squad that has knights; 0 when there is none.
+  function  default_squad return number;
   procedure add_spawn (p_game_id in number, p_result in varchar2);
   -- p_from_round: the round the player saw when they asked. If the game has moved on, nothing changes (two players
   -- confirming at once must not skip a round). Null skips the check.
@@ -582,6 +587,28 @@ create or replace package body vw_game_api as
     touch(p_game_id);
   exception when no_data_found then fail('Squad not found.');
   end add_squad;
+
+  procedure join_with_squad (p_game_id in number, p_squad_id in number) is
+    l_n number;
+  begin
+    lock_game(p_game_id);
+    join_game(p_game_id);
+    select count(*) into l_n from vw_game_model where game_id = p_game_id and controller = me;
+    if nvl(p_squad_id, 0) <> 0 and l_n = 0 then
+      add_squad(p_game_id, p_squad_id);
+    end if;
+  end join_with_squad;
+
+  function default_squad return number is
+    l number;
+  begin
+    select max(s.squad_id) keep (dense_rank last order by greatest(s.updated_at,
+             (select max(k.updated_at) from vw_knight k where k.squad_id = s.squad_id)))
+      into l
+      from vw_squad s
+     where s.owner = me and exists (select 1 from vw_knight k where k.squad_id = s.squad_id);
+    return nvl(l, 0);
+  end default_squad;
 
   procedure add_spawn (p_game_id in number, p_result in varchar2) is
     l_spent  number := 0;

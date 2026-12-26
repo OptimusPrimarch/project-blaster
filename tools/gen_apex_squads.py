@@ -128,9 +128,11 @@ class FormPage(Page):
 
     def select(self, region, name, prompt, lov_sql, parents=None, null_text='- None -', required=False,
                when=None):
-        """when: a PL/SQL expression; the field shows only when it is true."""
-        extra = [f",p_lov=>{text_block(lov_sql)}", ",p_lov_display_null=>'YES'",
-                 f",p_lov_null_text=>{lit(null_text)}", ",p_cHeight=>1"]
+        """when: a PL/SQL expression; the field shows only when it is true. null_text=None: no empty choice."""
+        extra = [f",p_lov=>{text_block(lov_sql)}"]
+        if null_text is not None:
+            extra += [",p_lov_display_null=>'YES'", f",p_lov_null_text=>{lit(null_text)}"]
+        extra.append(",p_cHeight=>1")
         if parents:
             extra += [f",p_lov_cascade_parent_items=>{lit(parents)}",
                       f",p_ajax_items_to_submit=>{lit(parents)}", ",p_ajax_optimize_refresh=>'Y'"]

@@ -84,15 +84,16 @@ wwv_flow_imp_page.create_page_item(
 ,p_name=>'P82_SQUAD_ID'
 ,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_imp.id(71000000082001)
-,p_prompt=>'Bring a squad'
+,p_prompt=>'Bring your squad'
 ,p_display_as=>'NATIVE_SELECT_LIST'
 ,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'select s.name || '' ('' || (select count(*) from vw_knight k where k.squad_id = s.squad_id) || '' knights)'' d, s.squad_id r',
-'  from vw_squad s',
-' where s.owner = vw_game_api.me',
-' order by s.name'))
-,p_lov_display_null=>'YES'
-,p_lov_null_text=>'- Not now -'
+'select d, r from (',
+'  select s.name || '' ('' || (select count(*) from vw_knight k where k.squad_id = s.squad_id) || '' knights)'' d, s.squad_id r, 1 o',
+'    from vw_squad s',
+'   where s.owner = vw_game_api.me',
+'  union all',
+'  select ''No squad for now'', 0, 2 from dual)',
+' order by o, d'))
 ,p_cHeight=>1
 ,p_field_template=>1612549609962752680
 ,p_item_template_options=>'#DEFAULT#'
@@ -157,6 +158,27 @@ wwv_flow_imp_page.create_page_process(
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(71000000082009)
+,p_process_sequence=>20
+,p_process_point=>'BEFORE_HEADER'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Default squad'
+,p_static_id=>'default-squad'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_n number;',
+'begin',
+'  select count(*) into l_n from vw_squad where squad_id = :P82_SQUAD_ID and owner = vw_game_api.me;',
+'  if l_n = 0 and nvl(:P82_SQUAD_ID, -1) <> 0 then',
+'    :P82_SQUAD_ID := vw_game_api.default_squad;',
+'  end if;',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_process_error_message=>'#SQLERRM_TEXT#'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_internal_uid=>71000000082009
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000082010)
 ,p_process_sequence=>10
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
@@ -164,18 +186,16 @@ wwv_flow_imp_page.create_page_process(
 ,p_static_id=>'create-game'
 ,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
 ':P82_CODE := vw_game_api.create_game(:P82_TITLE, :P82_FACTION_ID);',
-'if :P82_SQUAD_ID is not null then',
-'  vw_game_api.add_squad(vw_game_api.game_id_for(:P82_CODE), :P82_SQUAD_ID);',
-'end if;'))
+'vw_game_api.join_with_squad(vw_game_api.game_id_for(:P82_CODE), :P82_SQUAD_ID);'))
 ,p_process_clob_language=>'PLSQL'
 ,p_process_error_message=>'#SQLERRM_TEXT#'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'CREATE'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
-,p_internal_uid=>71000000082009
+,p_internal_uid=>71000000082010
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(71000000082010)
+ p_id=>wwv_flow_imp.id(71000000082011)
 ,p_branch_action=>'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.:81:P81_CODE:&P82_CODE.'
 ,p_branch_point=>'AFTER_PROCESSING'
 ,p_branch_type=>'REDIRECT_URL'
