@@ -85,8 +85,8 @@ _Exported from the live Voidwatch TacNET database on 2026-12-26. Knight classes,
 | HAMR Carbine | Voidwatch | PRIMARY | BRUTAL 1, SWEEP 2" |  | Scout, Sharpshooter, Commander | Recon, Tactical |
 | HAMR D.M.R. | Voidwatch | PRIMARY | BRUTAL 1, HEADSHOT |  | Gunfighter, Sharpshooter, Commander | Tactical |
 | HAMR H.M.G. | Voidwatch | PRIMARY | ANTI-INFANTRY, BRUTAL 1, COMBO, SWEEP 3" |  | Heavy Gunner | Breacher, Reinforced |
-| HAMR Heavy Pistol | Voidwatch | SECONDARY | BRUTAL 1, PEN 1 |  | Close Assault, Guardian, Medic, Zealot | Recon, Tactical |
-| HAMR Pistol | Voidwatch | SECONDARY | ACCURATE 1, BRUTAL 1 |  | Any | Recon, Reinforced, Tactical |
+| HAMR Heavy Pistol | Voidwatch | SECONDARY | BRUTAL 1, PEN 1, RANGE 12" |  | Close Assault, Guardian, Medic, Zealot | Recon, Tactical |
+| HAMR Pistol | Voidwatch | SECONDARY | ACCURATE 1, BRUTAL 1, RANGE 12" |  | Any | Recon, Reinforced, Tactical |
 | HAMR Precision Rifle | Voidwatch | PRIMARY | ACCURATE 1, ANTI-BEAST, ANTI-INFANTRY, BRUTAL 1, HEADSHOT |  | Sharpshooter | Recon |
 | HAMR Rifle | Voidwatch | PRIMARY | ACCURATE 1, BRUTAL 1, COMBO |  | Gunfighter, Commander | Tactical |
 | HAMR Scoped Carbine | Voidwatch | PRIMARY | ACCURATE 1, BRUTAL 1 |  | Scout, Sharpshooter, Commander | Recon |
