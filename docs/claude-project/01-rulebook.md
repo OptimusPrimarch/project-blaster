@@ -532,7 +532,7 @@ A ranged weapon can list a minimum range, a maximum range, or both. The weapon c
 | BLAST (X) | Affected models immediately suffer X hits. |
 | BRUTAL (X) | If at least 1 hit gets through ARM, add X wounds. |
 | BURN (X) | If the attack scores at least 1 success, the target gains X BURNED tokens. |
-| CLEAVE (X) | Melee attacks made with this weapon may also affect visible enemies within X" of the original target. |
+| CLEAVE (X) | When you make a melee attack with this weapon, make 1 attack roll. The hits also apply to each visible enemy within X" of the original target. Subtract each model's own ARM. |
 | COMBO | Up to two weapons with COMBO count as a single weapon for loadout requirements, and COMBO weapons ignore CUMBERSOME. A model may attack with each of its COMBO weapons in the same activation, but never both in the same action: the second of those attacks is made with DISADVANTAGE 1. |
 | CUMBERSOME | Occupies one hand at all times, but still requires two hands to attack with. |
 | GUIDED | Attacks with this weapon against a TARGETED model ignore all DISADVANTAGE and need no line of sight. |
@@ -553,7 +553,7 @@ A ranged weapon can list a minimum range, a maximum range, or both. The weapon c
 | SILENT | Firing this weapon does not break SHROUD, and its attacks cannot trigger reactions (including OVERWATCH). |
 | SMOKE (X) | Smoke blocks all LoS into, out of and through it. Models inside smoke have DISADVANTAGE 1 on Attack and Interact actions. X is the starting persistence TN: at the start of each round, roll 1d10. On the current TN or less, the smoke stays and the TN drops by 1; otherwise remove it (rulebook 4.5). |
 | STUN (X) | If the attack scores at least 1 success, the target gains X STUNNED tokens. |
-| SWEEP (X) | Ranged attacks made with this weapon may also affect visible enemies within X" of the declared target. |
+| SWEEP (X) | When you make a ranged attack with this weapon, make 1 attack roll. The hits also apply to each visible enemy within X" of the declared target. Subtract each model's own ARM. |
 | TEMPLATE (B) | This weapon uses a Blast Template to determine its targets. |
 | TEMPLATE (L) | This weapon uses a Large Teardrop Template to determine its targets. |
 | TEMPLATE (S) | This weapon uses a Small Teardrop Template to determine its targets. |
@@ -686,7 +686,7 @@ An aura is a passive trait with a listed range. Every friendly model within that
 
 Most enemy units have 2 AP. The Horde activates its units in order of threat value, highest first. A unit's threat value is its Threat Cost; on a tie, the players choose. The Horde alternates activations with the players, as if it were a player. When the players have no activations left, the Horde makes its remaining activations one after another (Section 0). SWARM units with the same profile activate together as one group, and resolve their actions at the same time.
 
-**GROUP ATTACK.** When 2 or more models in a group attack the same target with the same weapon, make 1 attack roll for all of them. Roll 2 more dice for each attacker after the first. All the dice count, in a contest and for hits. The target can make only 1 reaction against a GROUP ATTACK. Subtract ARM once. Do not use this rule for BLAST weapons.
+**GROUP ATTACK.** When 2 or more models in a group attack the same target with the same weapon, make 1 attack roll for all of them. Roll 2 more dice for each attacker after the first. All the dice count, in a contest and for hits. The target can make only 1 reaction against a GROUP ATTACK. If the target wins the contest with a STRIKE, remove the 2 worst dice from the group's roll for each attacker that becomes a CASUALTY. The other attackers still attack. If the target wins with a DODGE, the attack misses only if the target leaves the range of every attacker. Subtract ARM once. Do not use this rule for BLAST weapons.
 
 ### 13.3 Horde Behavior
 
@@ -1068,11 +1068,11 @@ Only models with STEALTH can have SHROUD. They deploy with it.
 | BLAST (X) | Affected models immediately suffer X hits. |
 | BRUTAL (X) | If at least 1 hit gets through ARM, add X wounds. |
 | BURN (X) | If the attack scores at least 1 success, the target gains X BURNED tokens. |
-| CLEAVE (X) | Melee attacks made with this weapon may also affect visible enemies within X" of the original target. |
+| CLEAVE (X) | When you make a melee attack with this weapon, make 1 attack roll. The hits also apply to each visible enemy within X" of the original target. Subtract each model's own ARM. |
 | HEAVY | Unless the bearer has STRONG, it must take the BRACE action before attacking with this weapon. |
 | PEN (X) | Reduce the target's ARM by X before applying any hits. |
 | PINNING (X) | If at least one hit is scored, the target gains X PINNED tokens, even if no wounds are dealt. |
 | STUN (X) | If the attack scores at least 1 success, the target gains X STUNNED tokens. |
-| SWEEP (X) | Ranged attacks made with this weapon may also affect visible enemies within X" of the declared target. |
+| SWEEP (X) | When you make a ranged attack with this weapon, make 1 attack roll. The hits also apply to each visible enemy within X" of the declared target. Subtract each model's own ARM. |
 
 *All keywords: Section 8.2.*
