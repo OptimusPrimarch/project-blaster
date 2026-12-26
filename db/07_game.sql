@@ -192,7 +192,10 @@ end vw_game_api;
 
 create or replace package body vw_game_api as
 
-  c_codeset constant varchar2(32) := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  -- Join codes are 4 letters, easy to read out and type on a phone. No vowels (no accidental words) and no Y.
+  -- Older games keep their 6-character codes: any code in VW_GAME.SHARE_CODE works.
+  c_codeset constant varchar2(20) := 'BCDFGHJKLMNPQRSTVWXZ';
+  c_codelen constant pls_integer  := 4;
   g_undo_id    number;          -- set by snapshot(), sent back to the board once by print_board_json
   g_undo_label varchar2(200);
 
@@ -465,7 +468,7 @@ create or replace package body vw_game_api as
   function game_id_for (p_share_code in varchar2) return number is
     l number;
   begin
-    select game_id into l from vw_game where share_code = upper(trim(p_share_code));
+    select game_id into l from vw_game where share_code = regexp_replace(upper(p_share_code), '[^A-Z0-9]');  -- typed "bk tr" or "bk-tr" works
     return l;
   exception when no_data_found then return null;
   end game_id_for;
@@ -524,8 +527,8 @@ create or replace package body vw_game_api as
   begin
     loop
       l_code := null;
-      for i in 1 .. 6 loop
-        l_code := l_code || substr(c_codeset, trunc(dbms_random.value(1, 33)), 1);
+      for i in 1 .. c_codelen loop
+        l_code := l_code || substr(c_codeset, trunc(dbms_random.value(1, length(c_codeset) + 1)), 1);
       end loop;
       select count(*) into l_n from vw_game where share_code = l_code;
       exit when l_n = 0;

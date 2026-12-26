@@ -66,7 +66,10 @@ wwv_flow_imp_page.create_page(
 '.vw-qty { display: inline-block; padding: 0 8px; border-radius: 10px; background: #ff6a13; color: #000; font-size: .85em; }',
 '.vw-flag { margin-left: auto; padding: 2px 8px; border-radius: 10px; background: #d9822b; color: #000;',
 '  font-size: .75rem; font-weight: 700; text-transform: uppercase; }',
-'.vw-gbar .vw-flag { margin-left: 0; }',
+'.vw-gbar .vw-flag, .vw-kialist .vw-flag { margin-left: 0; }',
+'.vw-flag.vw-kia { background: #b3261e; color: #fff; }',
+'.vw-kialist { list-style: none; margin: 10px 0 0; padding: 0; }',
+'.vw-kialist li { padding: 6px 0; }',
 '.vw-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 6px 0; }',
 '.vw-ctr { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }',
 '.vw-lbl { font-size: .75em; text-transform: uppercase; letter-spacing: .04em; opacity: .7; }',
@@ -106,25 +109,41 @@ wwv_flow_imp_page.create_page(
 '#vw-undo .vw-undo-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
 '#vw-undo .vw-b { border-color: #ff6a13; color: #ff6a13; font-weight: 700; }',
 '#vw-undo .vw-undo-time { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #ff6a13; }',
-'@keyframes vw-undo-count { from { width: 100%; } to { width: 0; } }'))
+'/* Shown while this phone is signed out or offline. */',
+'#vw-offline { position: fixed; left: 0; right: 0; top: 0; z-index: 1000; display: none; align-items: center; justify-content: center;',
+'  flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; background: #b3261e; color: #fff; font-weight: 600; }',
+'#vw-offline.is-open { display: flex; }',
+'#vw-offline .vw-b { border-color: #fff; color: #fff; }',
+'@keyframes vw-undo-count { from { width: 100%; } to { width: 0; } }',
+'/* Activation flow: the model activating now, its tests, and the turn and round tracker. */',
+'.vw-act-active { background: #ff6a13; border-color: #ff6a13; color: #000; }',
+'.vw-gm.is-active { border-color: #ff6a13; border-left-color: #ff6a13; box-shadow: 0 0 0 2px rgba(255,106,19,.35); }',
+'.vw-go { border-color: #ff6a13; color: #ff6a13; font-weight: 700; font-size: .95rem; }',
+'.vw-go:hover, .vw-go:focus-visible { background: #ff6a13; color: #000; }',
+'.vw-reset { min-width: 34px; font-size: 1rem; opacity: .75; }',
+'.vw-prompts { margin: 6px 0; padding: 0; list-style: none; }',
+'.vw-prompts li { padding: 6px 0; border-top: 1px solid var(--ut-component-border-color, #e6e6e6); font-size: .9rem; line-height: 1.4; }',
+'.vw-prompts li:first-child { border-top: 0; }',
+'.vw-prompt { border-left: 3px solid #ff6a13; padding-left: 8px !important; }',
+'.vw-prompt.is-done { border-left-color: #1f6f43; opacity: .7; }',
+'.vw-pbtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }',
+'.vw-pbtns .vw-b, .vw-trow .vw-b { min-height: 36px; font-size: .9rem; }',
+'.vw-roll { border-color: #4f8fd6; color: #8ec1ff; font-weight: 700; }',
+'.vw-turn { padding: 8px 12px; margin-bottom: 8px; border: 1px solid #ff6a13; border-radius: 8px;',
+'  background: var(--ut-component-background-color, #fff); }',
+'.vw-th { margin: 0 0 4px; font-size: 1rem; }',
+'.vw-trow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 4px 0; }',
+'.vw-smk { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 10px; border-radius: 14px;',
+'  background: rgba(127,127,127,.18); }',
+'.vw-x { min-width: 30px; min-height: 30px; padding: 2px 6px; }',
+'.vw-smk-add { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }',
+'.vw-smk-add input { width: 4em; min-height: 36px; padding: 4px 6px; border: 1px solid var(--ut-component-border-color, #bbb);',
+'  border-radius: 6px; background: transparent; color: inherit; font-size: 1rem; }'))
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
 ,p_protection_level=>'C'
-,p_help_text=>'Games you are playing. Start a game, or join a friend''s game with its share code.'
-,p_page_component_map=>'10'
-);
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(71000000080004)
-,p_plug_name=>'Join a Game'
-,p_static_id=>'join-game'
-,p_region_template_options=>'#DEFAULT#'
-,p_escape_on_http_output=>'Y'
-,p_plug_template=>4075786578761660127
-,p_plug_display_sequence=>20
-,p_plug_item_display_point=>'ABOVE'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'expand_shortcuts', 'N',
-  'output_as', 'HTML')).to_clob
+,p_help_text=>'Games you are playing. Start a game, or type the code from a friend''s board to join theirs.'
+,p_page_component_map=>'17'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000080001)
@@ -134,23 +153,11 @@ wwv_flow_imp_page.create_page_plug(
 ,p_escape_on_http_output=>'Y'
 ,p_plug_template=>4075786578761660127
 ,p_plug_display_sequence=>10
+,p_plug_display_point=>'BODY'
 ,p_plug_item_display_point=>'ABOVE'
-,p_plug_source=>'vw_game_api.print_my_games;'
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'vw_game_api.print_my_games;'))
 ,p_plug_source_type=>'NATIVE_PLSQL'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000080006)
-,p_button_sequence=>10
-,p_button_plug_id=>wwv_flow_imp.id(71000000080004)
-,p_button_name=>'JOIN'
-,p_static_id=>'join'
-,p_show_as_disabled=>false
-,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
-,p_button_template_id=>4075790603270660137
-,p_button_image_alt=>'Open game'
-,p_button_position=>'NEXT'
-,p_icon_css_classes=>'fa-sign-in'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(71000000080002)
@@ -165,9 +172,9 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'New game'
 ,p_button_position=>'NEXT'
-,p_button_redirect_url=>'f?p=&APP_ID.:82:&APP_SESSION.::&DEBUG.:82::'
-,p_button_execute_validations=>'N'
 ,p_icon_css_classes=>'fa-plus'
+,p_button_execute_validations=>'N'
+,p_button_redirect_url=>'f?p=&APP_ID.:82:&APP_SESSION.::&DEBUG.:82::'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(71000000080003)
@@ -181,56 +188,93 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_template_id=>4075790603270660137
 ,p_button_image_alt=>'Playtest log'
 ,p_button_position=>'PREVIOUS'
-,p_button_redirect_url=>'f?p=&APP_ID.:87:&APP_SESSION.::&DEBUG.:::'
-,p_button_execute_validations=>'N'
 ,p_icon_css_classes=>'fa-list-alt'
+,p_button_execute_validations=>'N'
+,p_button_redirect_url=>'f?p=&APP_ID.:87:&APP_SESSION.::&DEBUG.:::'
 );
-wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(71000000080008)
-,p_branch_action=>'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.:81:P81_CODE:&P80_CODE.'
-,p_branch_point=>'AFTER_PROCESSING'
-,p_branch_type=>'REDIRECT_URL'
-,p_branch_when_button_id=>wwv_flow_imp.id(71000000080006)
-,p_branch_sequence=>10
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000080004)
+,p_plug_name=>'Join a Game'
+,p_static_id=>'join-game'
+,p_region_template_options=>'#DEFAULT#'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>4075786578761660127
+,p_plug_display_sequence=>20
+,p_plug_display_point=>'BODY'
+,p_plug_item_display_point=>'ABOVE'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'expand_shortcuts', 'N',
+  'output_as', 'HTML')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(71000000080005)
 ,p_name=>'P80_CODE'
 ,p_item_sequence=>10
 ,p_item_plug_id=>wwv_flow_imp.id(71000000080004)
-,p_prompt=>'Share code'
-,p_source_type=>'ALWAYS_NULL'
+,p_prompt=>'Game code (large, at the top of your friend''s board)'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>40
-,p_cMaxlength=>8
-,p_tag_attributes=>'autocapitalize="characters" autocomplete="off"'
+,p_cMaxlength=>12
+,p_tag_attributes=>'autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" style="text-transform:uppercase"'
 ,p_field_template=>1612549609962752680
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'disabled', 'N',
-  'submit_when_enter_pressed', 'N',
+  'submit_when_enter_pressed', 'Y',
   'subtype', 'TEXT',
   'trim_spaces', 'BOTH')).to_clob
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000080006)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(71000000080004)
+,p_button_name=>'JOIN'
+,p_static_id=>'join'
+,p_show_as_disabled=>false
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'Join game'
+,p_button_position=>'NEXT'
+,p_icon_css_classes=>'fa-sign-in'
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(71000000080007)
 ,p_process_sequence=>10
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'Check code'
-,p_static_id=>'check-code'
+,p_process_name=>'Join with code'
+,p_static_id=>'join-with-code'
 ,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
-':P80_CODE := upper(trim(:P80_CODE));',
-'if vw_game_api.game_id_for(:P80_CODE) is null then',
-'  raise_application_error(-20300, ''No game has the code '' || nvl(:P80_CODE, ''(blank)'') || ''.'');',
-'end if;'))
+'declare',
+'  l_id     number := vw_game_api.game_id_for(:P80_CODE);',
+'  l_status vw_game.status%type;',
+'begin',
+'  if trim(:P80_CODE) is null then',
+'    raise_application_error(-20300, ''Type the game code first. It is at the top of your friend''''s board.'');',
+'  elsif l_id is null then',
+'    raise_application_error(-20300, ''No game has the code '' || upper(trim(:P80_CODE)) || ''. Check it on your friend''''s board.'');',
+'  end if;',
+'  select share_code, status into :P80_CODE, l_status from vw_game where game_id = l_id;',
+'  if l_status <> ''ENDED'' then',
+'    vw_game_api.join_game(l_id);',
+'  end if;',
+'end;'))
 ,p_process_clob_language=>'PLSQL'
 ,p_process_error_message=>'#SQLERRM_TEXT#'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>'JOIN'
+,p_process_when=>'JOIN,P80_CODE'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
 ,p_internal_uid=>71000000080007
+);
+wwv_flow_imp_page.create_page_branch(
+ p_id=>wwv_flow_imp.id(71000000080008)
+,p_branch_action=>'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.:81:P81_CODE:&P80_CODE.'
+,p_branch_point=>'AFTER_PROCESSING'
+,p_branch_type=>'REDIRECT_URL'
+,p_branch_sequence=>10
 );
 wwv_flow_imp.component_end;
 end;
