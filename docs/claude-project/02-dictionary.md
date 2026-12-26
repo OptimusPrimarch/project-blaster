@@ -164,7 +164,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-26. Every rules ter
 | TEMPLATE (S) | This weapon uses a Small Teardrop Template to determine its targets. |  |
 | TRUESIGHT | This model ignores SHROUD and SMOKE when it chooses targets for its attacks. |  |
 | VANISH | Once per activation this model may ignore other models and terrain pieces while moving. |  |
-| VOLATILE | Immediately after an attack with this weapon, the wielder makes a MIND test. Each failed die deals 1 wound to the wielder. Nothing can prevent these wounds. |  |
+| VOLATILE | Immediately after an attack with this weapon, count the 10s rolled in the attack roll. Count every die, even dice that ADVANTAGE or DISADVANTAGE removes. If there is one 10, the wielder takes 1 wound. If there are 2 or more, the wielder takes 1d5 wounds instead. Nothing can prevent these wounds. |  |
 | WALLCRAWLER | This model may move along vertical surfaces as if they were normal ground. If it would end its activation on a wall, it simply drops straight down. |  |
 | WATCHER | This model can take the OVERWATCH action, even if it is a HORDE model. A Knight with this trait gains ADVANTAGE 2 on attacks it makes with OVERWATCH tokens. | WATCHFUL (legacy) |
 | WILL +(X) | Treat this model's WILL as X higher for tests made using this item. |  |
