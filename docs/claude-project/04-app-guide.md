@@ -6,7 +6,7 @@ How the companion app works, for explaining it at the table. App: https://optimu
 
 | Page | What it is for |
 |---|---|
-| Home | Start here: links to everything below. |
+| Home | Start here: cards for My Squads, Games, Quick Reference and Rulebook. Every other page is in the menu. |
 | Rulebook | The rules, one chapter at a time, with search. Tap an UPPERCASE term to see its definition. Tables become cards on phones. Admins see **Edit** beside each heading; a changed section shows an **Updated** badge for 30 days. |
 | Quick Reference | Short cards for the rules used most: the round, actions, attacks, reactions, conditions and more. Tap a card to open it. Each card links to the full rule. |
 | Rules Dictionary | Every term and its definition. |
