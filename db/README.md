@@ -35,6 +35,8 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `53_hunkered_reactions.sql` | A reaction removes HUNKERED only if the model moves as part of it. Exact-text replace, safe to re-run. | Yes |
 | `54_quick_reference.sql` | Rewrites the Quick Reference chapter as 16 short cards (shown on page 92). Adds missing cards and replaces the old one-line texts only if unchanged, so app edits are kept. | Yes |
 | `55_playtest_feedback.sql` | Package `VW_FEEDBACK_API` and 2 columns on `VW_COMMENT`: players add feedback to the Playtest Log. Authors change their own entries; admins change any and set the status. | Yes |
+| `56_group_attack.sql` | GROUP ATTACK: a SWARM group makes 1 attack roll against a target (Sections 13.2 and 7.1, the Horde card, dictionary entry). Skips text that already has the rule, safe to re-run. | Yes |
+| `57_cleave_sweep_group_contest.sql` | CLEAVE and SWEEP use 1 attack roll; what happens when the target of a GROUP ATTACK wins the contest (Section 13.2, dictionary). Exact-text replaces, safe to re-run. | Yes |
 
 ## Run it in APEX (first time)
 

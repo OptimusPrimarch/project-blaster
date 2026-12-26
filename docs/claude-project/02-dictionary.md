@@ -1,6 +1,6 @@
 # Voidwatch dictionary
 
-_Exported from the live Voidwatch TacNET database on 2026-12-25. Every rules term (UPPERCASE in the rulebook) with its definition. Aliases are other spellings that mean the same term; LEGACY aliases are old names. The app is the source of truth: if this file and the app disagree, the app wins._
+_Exported from the live Voidwatch TacNET database on 2026-12-26. Every rules term (UPPERCASE in the rulebook) with its definition. Aliases are other spellings that mean the same term; LEGACY aliases are old names. The app is the source of truth: if this file and the app disagree, the app wins._
 
 
 ## Actions
@@ -27,6 +27,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-25. Every rules ter
 | BODY | Attribute (BOD): physical toughness. The TN for tests to resist BURNED damage and harsh environments, and for feats of strength. Also the scatter TN for LOBBED weapons. (Section 1.2) | BOD (abbrev) |
 | CASUALTY | A model removed from play. A DOWNED model becomes a CASUALTY when it takes any damage, or at the end of the round if it is still DOWNED. An enemy model at 0 wounds becomes a CASUALTY at once: enemy models are never DOWNED. (Section 6.5, 13.1) |  |
 | DISADVANTAGE (X) | Roll X extra dice along with the standard 4, then remove X dice: criticals first, then single successes, then failed dice. Count successes from the rest. ADVANTAGE and DISADVANTAGE on the same roll cancel one for one. |  |
+| GROUP ATTACK | 1 attack roll for 2 or more models in a SWARM group that attack the same target with the same weapon. Roll 2 more dice for each attacker after the first. All the dice count, in a contest and for hits. The target can make only 1 reaction. If it wins the contest with a STRIKE, remove the 2 worst dice from the group's roll for each attacker that becomes a CASUALTY; the others still attack. If it wins with a DODGE, the attack misses only if it leaves the range of every attacker. Subtract ARM once. Not for BLAST weapons. (Section 13.2) |  |
 | MIND | Attribute (MND): mental and electronic skill. The TN for tests to resist hacking, jamming and sensor disruption (TARGETED, HACKED, JAMMED), and for awareness tests. The channeling TN for hacking, tech abilities and studied arcane powers. (Section 1.2) | MND (abbrev) |
 | READY | Token: the model has not activated this round. Every model gets one at the start of each round. Remove it when the model activates or reacts. (Section 0) |  |
 | SIGNATURE | Combat stat (SIG): the TN for attacks against this model. It is the only stat where lower is better: a model with SIG 3 is far harder to hit than a model with SIG 7. (Section 1.1) | SIG (abbrev) |
@@ -115,7 +116,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-25. Every rules ter
 | BURN (X) | If the attack scores at least 1 success, the target gains X BURNED tokens. | BURNING (X) (legacy) |
 | BURROW | This model cannot take the REPOSITION action. Instead, it can burrow: remove it from the table. It cannot emerge in the round in which it burrows. When it emerges, place an impact marker and scatter it, with the model's BODY as the TN. Place the model at the new point. If needed, move other models the minimum distance to make room. |  |
 | CHANNEL (X) | This model can manifest powers that use attribute X (WILL or MIND). Each power names its attribute and its STRAIN. |  |
-| CLEAVE (X) | Melee attacks made with this weapon may also affect visible enemies within X" of the original target. |  |
+| CLEAVE (X) | When you make a melee attack with this weapon, make 1 attack roll. The hits also apply to each visible enemy within X" of the original target. Subtract each model's own ARM. |  |
 | COMBO | Up to two weapons with COMBO count as a single weapon for loadout requirements, and COMBO weapons ignore CUMBERSOME. A model may attack with each of its COMBO weapons in the same activation, but never both in the same action: the second of those attacks is made with DISADVANTAGE 1. |  |
 | CONSUME | When this model makes an enemy a CASUALTY, it regains 1d5 lost wounds. |  |
 | CUMBERSOME | Occupies one hand at all times, but still requires two hands to attack with. |  |
@@ -157,7 +158,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-25. Every rules ter
 | STEALTH | This model deploys with SHROUD, and can regain SHROUD after it loses it (see SHROUD). |  |
 | STRONG | This model ignores the HEAVY weapon trait. |  |
 | STUN (X) | If the attack scores at least 1 success, the target gains X STUNNED tokens. |  |
-| SWEEP (X) | Ranged attacks made with this weapon may also affect visible enemies within X" of the declared target. |  |
+| SWEEP (X) | When you make a ranged attack with this weapon, make 1 attack roll. The hits also apply to each visible enemy within X" of the declared target. Subtract each model's own ARM. |  |
 | TEMPLATE (B) | This weapon uses a Blast Template to determine its targets. |  |
 | TEMPLATE (L) | This weapon uses a Large Teardrop Template to determine its targets. |  |
 | TEMPLATE (S) | This weapon uses a Small Teardrop Template to determine its targets. |  |
