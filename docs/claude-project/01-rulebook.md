@@ -557,7 +557,7 @@ A ranged weapon can list a minimum range, a maximum range, or both. The weapon c
 | TEMPLATE (B) | This weapon uses a Blast Template to determine its targets. |
 | TEMPLATE (L) | This weapon uses a Large Teardrop Template to determine its targets. |
 | TEMPLATE (S) | This weapon uses a Small Teardrop Template to determine its targets. |
-| VOLATILE | Immediately after an attack with this weapon, the wielder makes a MIND test. Each failed die deals 1 wound to the wielder. Nothing can prevent these wounds. |
+| VOLATILE | Immediately after an attack with this weapon, count the 10s rolled in the attack roll. Count every die, even dice that ADVANTAGE or DISADVANTAGE removes. If there is one 10, the wielder takes 1 wound. If there are 2 or more, the wielder takes 1d5 wounds instead. Nothing can prevent these wounds. |
 
 ## 9 Blast & Scatter
 

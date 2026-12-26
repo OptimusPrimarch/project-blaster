@@ -38,6 +38,7 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `56_group_attack.sql` | GROUP ATTACK: a SWARM group makes 1 attack roll against a target (Sections 13.2 and 7.1, the Horde card, dictionary entry). Skips text that already has the rule, safe to re-run. | Yes |
 | `57_cleave_sweep_group_contest.sql` | CLEAVE and SWEEP use 1 attack roll; what happens when the target of a GROUP ATTACK wins the contest (Section 13.2, dictionary). Exact-text replaces, safe to re-run. | Yes |
 | `58_pistol_ranges.sql` | RANGE 12" for HAMR Pistol and HAMR Heavy Pistol. Adds it only where missing, safe to re-run. | Yes |
+| `59_volatile_overheat.sql` | VOLATILE overheats on a 10 instead of a MIND test; Twin Plasma Blitzers get VOLATILE. Exact-text match, safe to re-run. | Yes |
 
 ## Run it in APEX (first time)
 

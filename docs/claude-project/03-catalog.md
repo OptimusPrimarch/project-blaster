@@ -120,7 +120,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-26. Knight classes,
 | Twin Flame Blitzers | Voidwatch | PRIMARY | ANTI-SWARM, BURN 2, TEMPLATE (L) |  | Close Assault | Reinforced |
 | Twin HAMR Blitzers | Voidwatch | PRIMARY | ANTI-INFANTRY, BRUTAL 1, RANGE 18", SWEEP 3" |  | Close Assault, Heavy Gunner | Reinforced |
 | Twin Meteor Gauntlets | Voidwatch | MELEE | ANTI-ALL, BRUTAL 2, PEN 2, STUN 1 |  | Close Assault | Reinforced |
-| Twin Plasma Blitzers | Voidwatch | PRIMARY | PEN 2, RANGE 18", SWEEP 3" |  | Heavy Gunner | Reinforced |
+| Twin Plasma Blitzers | Voidwatch | PRIMARY | PEN 2, RANGE 18", SWEEP 3", VOLATILE |  | Heavy Gunner | Reinforced |
 | Twin Plasma Claws | Voidwatch | MELEE | ANTI-BEAST, ANTI-INFANTRY, BRUTAL 1, CUMBERSOME, PARRY, PEN 3 |  | Close Assault | Breacher, Tactical |
 
 ## Munitions
