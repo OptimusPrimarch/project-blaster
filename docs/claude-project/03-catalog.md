@@ -74,7 +74,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Knight classes,
 | Combat Blade | Voidwatch | MELEE | ACCURATE 1, PARRY |  | Gunfighter, Close Assault, Scout, Sharpshooter | Recon, Tactical |
 | Energy Axe | Voidwatch | MELEE | CLEAVE 2", PEN 3 |  | Gunfighter, Close Assault, Scout, Guardian | Breacher, Recon, Tactical |
 | Energy Sword | Voidwatch | MELEE | PARRY, PEN 3 |  | Gunfighter, Close Assault, Scout, Guardian | Any |
-| Execution Pistol | Voidwatch | SECONDARY | ANTI-SWARM, BRUTAL 3, PEN 3, RANGE 12" |  | Medic | Recon, Reinforced, Tactical |
+| Execution Pistol | Voidwatch | SECONDARY | ANTI-SWARM, BRUTAL 2, PEN 2, RANGE 12" |  | Medic | Reinforced, Tactical |
 | Fists | Voidwatch | MELEE | STUN 1 |  | Heavy Gunner | Reinforced |
 | Flamethrower | Voidwatch | PRIMARY | ANTI-SWARM, BLAST 3, BURN 2, COMBO, TEMPLATE (S) |  | Gunfighter, Scout, Engineer, Commander | Tactical |
 | Flamethrower Pistol | Voidwatch | SECONDARY | ANTI-BEAST, ANTI-INFANTRY, BLAST 2, BURN 2, TEMPLATE (S) |  | Any | Recon, Reinforced, Tactical |
@@ -87,16 +87,16 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Knight classes,
 | HAMR H.M.G. | Voidwatch | PRIMARY | ANTI-INFANTRY, BRUTAL 1, COMBO, SWEEP 3" |  | Heavy Gunner | Breacher, Reinforced |
 | HAMR Heavy Pistol | Voidwatch | SECONDARY | BRUTAL 1, PEN 1, RANGE 12" |  | Close Assault, Guardian, Medic, Zealot | Recon, Tactical |
 | HAMR Pistol | Voidwatch | SECONDARY | ACCURATE 1, BRUTAL 1, RANGE 12" |  | Any | Recon, Reinforced, Tactical |
-| HAMR Precision Rifle | Voidwatch | PRIMARY | ACCURATE 1, ANTI-BEAST, ANTI-INFANTRY, BRUTAL 1, HEADSHOT |  | Sharpshooter | Recon |
+| HAMR Precision Rifle | Voidwatch | PRIMARY | ACCURATE 1, ANTI-BEAST, ANTI-INFANTRY, BRUTAL 1, HEADSHOT, HEAVY |  | Sharpshooter | Recon |
 | HAMR Rifle | Voidwatch | PRIMARY | ACCURATE 1, BRUTAL 1, COMBO |  | Gunfighter, Commander | Tactical |
-| HAMR Scoped Carbine | Voidwatch | PRIMARY | ACCURATE 1, BRUTAL 1 |  | Scout, Sharpshooter, Commander | Recon |
+| HAMR Scoped Carbine | Voidwatch | PRIMARY | ACCURATE 1, BRUTAL 1 |  | Scout, Sharpshooter, Medic, Commander | Recon |
 | HAMR Spitfire | Voidwatch | PRIMARY | ANTI-INFANTRY, BRUTAL 1 |  | Gunfighter, Warlock, Medic, Zealot, Commander | Breacher |
 | Heavy Combat Blade | Voidwatch | MELEE | BRUTAL 1, PARRY |  | Close Assault, Scout, Sharpshooter, Medic | Recon |
 | Heavy Flamethrower | Voidwatch | PRIMARY | ANTI-SWARM, BLAST 3, BURN 2, COMBO, TEMPLATE (L) |  | Heavy Gunner | Breacher, Reinforced |
 | Heavy Fusion Cannon | Voidwatch | PRIMARY | ANTI-ARMOR, ANTI-MONSTER, BLAST 4, PEN 5, TEMPLATE (L) |  | Heavy Gunner | Breacher, Reinforced |
 | Heavy HAMR Rifle | Voidwatch | PRIMARY | BRUTAL 1, PEN 1 |  | Gunfighter, Engineer, Commander | Reinforced, Tactical |
 | Judgment Mace | Voidwatch | MELEE | ANTI-SWARM, BRUTAL 3, STUN 1 |  | Zealot | Breacher, Tactical |
-| Laser Executor | Voidwatch | PRIMARY | ACCURATE 1, ANTI-ARMOR, ANTI-MONSTER, HEADSHOT, PEN 3 |  | Sharpshooter | Recon |
+| Laser Executor | Voidwatch | PRIMARY | ACCURATE 1, ANTI-ARMOR, ANTI-MONSTER, HEADSHOT, HEAVY, PEN 3 |  | Sharpshooter | Recon |
 | Laser Pistol | Voidwatch | SECONDARY | ACCURATE 1, PEN 1 |  | Any | Recon, Reinforced, Tactical |
 | Medical Drill | Voidwatch | MELEE | ANTI-ALL, PEN 3 |  | Medic | Any |
 | Meteor Gauntlet | Voidwatch | MELEE | ANTI-BEAST, ANTI-MONSTER, PEN 2, STUN 1 |  | Gunfighter, Close Assault, Guardian, Heavy Gunner, Medic, Zealot, Commander | Breacher, Tactical |

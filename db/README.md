@@ -41,6 +41,7 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `59_volatile_overheat.sql` | VOLATILE overheats on a 10 instead of a MIND test; Twin Plasma Blitzers get VOLATILE. Exact-text match, safe to re-run. | Yes |
 | `61_single_target_damage.sql` | All the wounds of an attack go to its target and extra wounds are lost; a Knight always goes DOWNED before it is a CASUALTY (Sections 6.1, 6.4, 6.5, 2 Quick Reference cards, dictionary). Exact-text replaces, safe to re-run. | Yes |
 | `62_flame_blast.sql` | BLAST values for the 7 flame and fusion weapons; ANTI-(X), BLAST (X) and teardrop TEMPLATE rules, and the sections and Quick Reference cards that assumed an attack roll or a DODGE contest. Exact-text replaces, safe to re-run. | Yes |
+| `63_sniper_medic_weapons.sql` | HEAVY on the HAMR Precision Rifle and Laser Executor; Execution Pistol to BRUTAL 2, PEN 2 and no Recon armor; HAMR Scoped Carbine for Recon Medics (Changes 22 to 24). Safe to re-run. | Yes |
 
 ## Run it in APEX (first time)
 
