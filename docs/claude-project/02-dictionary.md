@@ -10,7 +10,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | ADVANCE | Action (1 AP). Move up to SPEED in inches. Difficult terrain and climbing cost double. The model cannot move through other models or impassable terrain unless it is a FLYER. |  |
 | BRACE | Action (1 AP). Until it moves, this model can attack with HEAVY weapons even without STRONG. |  |
 | CHANNEL | Action (1 AP). Manifest a power this model can channel: roll against the attribute that the power names (WILL or MIND). The power takes effect if the successes reach its STRAIN. |  |
-| DODGE | Action (1 AP), also a reaction. Make a BODY test and move up to 1" per success. As a reaction it is a contest: if the dodger wins, it moves before the attack resolves and may escape it; otherwise the attack resolves first and the model moves afterwards if it survives. |  |
+| DODGE | Action (1 AP), also a reaction. Make a BODY test and move up to 1" per success. Against TEMPLATE (S) or TEMPLATE (L), a DODGE reaction has no contest: the model moves, then the hits apply if it is still under the template. Any other DODGE reaction is a contest: if the dodger wins, it moves before the attack resolves and may escape it; otherwise the attack resolves first and the model moves afterwards if it survives. |  |
 | INTERACT | Action (1 AP). Covers First Aid, hacking, operating objectives and picking up items. The model must be within 1" of its target, not within 1" of an enemy (unless that enemy is the target), and able to take Movement actions. |  |
 | OVERWATCH | Action (1 AP). Place OVERWATCH tokens by this model: 2 for a Knight, 1 for any other model, unless a rule says otherwise. Spend 1 token to make 1 reaction (SHOOT, STRIKE or DODGE) outside the normal activation order. A model can hold more than one token. Unused tokens are removed at the start of the model's next activation. A HORDE model needs WATCHER to take this action. |  |
 | REPOSITION | Action (1 AP). Change stance to standing or PRONE, then move up to half SPEED. |  |
@@ -61,9 +61,9 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 |---|---|---|
 | ALL | Every model counts as having this keyword (used by ANTI-ALL). |  |
 | APEX | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
-| ARMOR | Unit keyword: heavily armored models. No rules of its own. Weapons with ANTI-ARMOR roll 6 dice instead of 4 against it (ANTI-(X)). |  |
+| ARMOR | Unit keyword: heavily armored models. No rules of its own. Weapons with ANTI-ARMOR roll 6 dice instead of 4 against it, or deal 1 more hit if they have BLAST (ANTI-(X)). |  |
 | ARTILLERY | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
-| BEAST | Unit keyword: animal-like creatures. No rules of its own. Weapons with ANTI-BEAST roll 6 dice instead of 4 against it (ANTI-(X)). |  |
+| BEAST | Unit keyword: animal-like creatures. No rules of its own. Weapons with ANTI-BEAST roll 6 dice instead of 4 against it, or deal 1 more hit if they have BLAST (ANTI-(X)). |  |
 | BREACHER | Wears Breacher armor. |  |
 | COMMAND | Two uses, to be split later. (1) The COMMAND action (1 AP; Command and Movement tags): change which aura is active, or issue orders (Section 3.2, 12). (2) A unit keyword for leader units; as a keyword it has no rules of its own yet. |  |
 | DEVOURER | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
@@ -74,12 +74,12 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | HACKABLE | Can be HACKED or JAMMED. High-end equipment may grant this keyword as a tradeoff. |  |
 | HORDE | Enemy keyword for rank-and-file units. A HORDE model cannot take the OVERWATCH action unless it has WATCHER. It reacts only against a STRIKE (free) or by spending an OVERWATCH token. Like every enemy model, it is never DOWNED: at 0 wounds it is a CASUALTY. (Section 13.1) |  |
 | HYBRID | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
-| INFANTRY | Unit keyword: models on foot. No rules of its own. Weapons with ANTI-INFANTRY roll 6 dice instead of 4 against it (ANTI-(X)). |  |
+| INFANTRY | Unit keyword: models on foot. No rules of its own. Weapons with ANTI-INFANTRY roll 6 dice instead of 4 against it, or deal 1 more hit if they have BLAST (ANTI-(X)). |  |
 | INORGANIC | A machine or construct (used by HEALING (X)). |  |
 | KNIGHT | A Voidwatch knight (a player model). |  |
 | LEAPER | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
 | MINELAYER | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
-| MONSTER | Unit keyword: large creatures. No rules of its own. Weapons with ANTI-MONSTER roll 6 dice instead of 4 against it (ANTI-(X)). |  |
+| MONSTER | Unit keyword: large creatures. No rules of its own. Weapons with ANTI-MONSTER roll 6 dice instead of 4 against it, or deal 1 more hit if they have BLAST (ANTI-(X)). |  |
 | ORGANIC | A living target (used by HEALING (X)). |  |
 | PSIONIC | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
 | RECON | Wears Recon armor. |  |
@@ -108,9 +108,9 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | ACCURATE (X) | Attacks with this weapon gain ADVANTAGE X. |  |
 | AGGRESSIVE | When this model activates, it may immediately move up to half its SPEED. |  |
 | AMBUSH | While this model has STEALTH, its attacks gain ADVANTAGE 2. |  |
-| ANTI-(X) | When attacking targets with the X keyword, roll with 6 dice instead of 4. | ANTI-INF (abbrev), ANTI-X (legacy) |
+| ANTI-(X) | When attacking targets with the X keyword, roll with 6 dice instead of 4. A BLAST weapon deals 1 more hit to them instead. | ANTI-INF (abbrev), ANTI-X (legacy) |
 | AURA (X) | Friendly models within 8" of this model gain trait X, unless the aura lists a different range. Only one aura can be active at a time: swap it with the COMMAND action. |  |
-| BLAST (X) | Affected models immediately suffer X hits. | ENGULF (X) (synonym) |
+| BLAST (X) | Do not make an attack roll. Each affected model takes X hits. These hits count as successes for BURN, STUN and contests. | ENGULF (X) (synonym) |
 | BODY +(X) | Treat this model's BODY as X higher for BODY tests, such as throwing a LOBBED profile or resisting BURNED. |  |
 | BRUTAL (X) | If at least 1 hit gets through ARM, add X wounds. |  |
 | BURN (X) | If the attack scores at least 1 success, the target gains X BURNED tokens. | BURNING (X) (legacy) |
@@ -160,8 +160,8 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | STUN (X) | If the attack scores at least 1 success, the target gains X STUNNED tokens. |  |
 | SWEEP (X) | When you make a ranged attack with this weapon, make 1 attack roll. The hits also apply to each visible enemy within X" of the declared target. Subtract each model's own ARM. |  |
 | TEMPLATE (B) | This weapon uses a Blast Template to determine its targets. |  |
-| TEMPLATE (L) | This weapon uses a Large Teardrop Template to determine its targets. |  |
-| TEMPLATE (S) | This weapon uses a Small Teardrop Template to determine its targets. |  |
+| TEMPLATE (L) | This weapon uses a Large Teardrop Template to determine its targets. Place the narrow end in contact with the attacker's base, pointing into its front arc. Every model under the template that the attacker can see is affected, friendly models too. A model that reacts with a DODGE does not make a contest: it rolls 4d10 against its BODY and moves up to 1" per success. Then the hits apply to every model still under the template. A mine places its template from the mine instead. |  |
+| TEMPLATE (S) | This weapon uses a Small Teardrop Template to determine its targets. Place the narrow end in contact with the attacker's base, pointing into its front arc. Every model under the template that the attacker can see is affected, friendly models too. A model that reacts with a DODGE does not make a contest: it rolls 4d10 against its BODY and moves up to 1" per success. Then the hits apply to every model still under the template. A mine places its template from the mine instead. |  |
 | TRUESIGHT | This model ignores SHROUD and SMOKE when it chooses targets for its attacks. |  |
 | VANISH | Once per activation this model may ignore other models and terrain pieces while moving. |  |
 | VOLATILE | Immediately after an attack with this weapon, count the 10s rolled in the attack roll. Count every die, even dice that ADVANTAGE or DISADVANTAGE removes. If there is one 10, the wielder takes 1 wound. If there are 2 or more, the wielder takes 1d5 wounds instead. Nothing can prevent these wounds. |  |

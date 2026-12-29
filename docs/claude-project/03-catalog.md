@@ -76,10 +76,10 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Knight classes,
 | Energy Sword | Voidwatch | MELEE | PARRY, PEN 3 |  | Gunfighter, Close Assault, Scout, Guardian | Any |
 | Execution Pistol | Voidwatch | SECONDARY | ANTI-SWARM, BRUTAL 3, PEN 3, RANGE 12" |  | Medic | Recon, Reinforced, Tactical |
 | Fists | Voidwatch | MELEE | STUN 1 |  | Heavy Gunner | Reinforced |
-| Flamethrower | Voidwatch | PRIMARY | ANTI-SWARM, BURN 2, COMBO, TEMPLATE (S) |  | Gunfighter, Scout, Engineer, Commander | Tactical |
-| Flamethrower Pistol | Voidwatch | SECONDARY | ANTI-BEAST, ANTI-INFANTRY, BURN 2, TEMPLATE (S) |  | Any | Recon, Reinforced, Tactical |
-| Fusion Cannon | Voidwatch | PRIMARY | ANTI-ARMOR, ANTI-MONSTER, COMBO, PEN 5, TEMPLATE (S) |  | Gunfighter, Scout, Engineer, Commander | Recon, Tactical |
-| Fusion Pistol | Voidwatch | SECONDARY | ANTI-ARMOR, ANTI-MONSTER, PEN 3, TEMPLATE (S) |  | Any | Recon, Reinforced, Tactical |
+| Flamethrower | Voidwatch | PRIMARY | ANTI-SWARM, BLAST 3, BURN 2, COMBO, TEMPLATE (S) |  | Gunfighter, Scout, Engineer, Commander | Tactical |
+| Flamethrower Pistol | Voidwatch | SECONDARY | ANTI-BEAST, ANTI-INFANTRY, BLAST 2, BURN 2, TEMPLATE (S) |  | Any | Recon, Reinforced, Tactical |
+| Fusion Cannon | Voidwatch | PRIMARY | ANTI-ARMOR, ANTI-MONSTER, BLAST 4, COMBO, PEN 5, TEMPLATE (S) |  | Gunfighter, Scout, Engineer, Commander | Recon, Tactical |
+| Fusion Pistol | Voidwatch | SECONDARY | ANTI-ARMOR, ANTI-MONSTER, BLAST 3, PEN 3, TEMPLATE (S) |  | Any | Recon, Reinforced, Tactical |
 | Grenade Launcher | Voidwatch | PRIMARY | COMBO, INDIRECT, MUNITIONS (GRENADE), RANGE 24" |  | Gunfighter | Reinforced, Tactical |
 | HAMR A.R. | Voidwatch | PRIMARY | BRUTAL 1, SWEEP 3" |  | Gunfighter, Engineer, Commander | Tactical |
 | HAMR Carbine | Voidwatch | PRIMARY | BRUTAL 1, SWEEP 2" |  | Scout, Sharpshooter, Commander | Recon, Tactical |
@@ -92,8 +92,8 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Knight classes,
 | HAMR Scoped Carbine | Voidwatch | PRIMARY | ACCURATE 1, BRUTAL 1 |  | Scout, Sharpshooter, Commander | Recon |
 | HAMR Spitfire | Voidwatch | PRIMARY | ANTI-INFANTRY, BRUTAL 1 |  | Gunfighter, Warlock, Medic, Zealot, Commander | Breacher |
 | Heavy Combat Blade | Voidwatch | MELEE | BRUTAL 1, PARRY |  | Close Assault, Scout, Sharpshooter, Medic | Recon |
-| Heavy Flamethrower | Voidwatch | PRIMARY | ANTI-SWARM, BURN 2, COMBO, TEMPLATE (L) |  | Heavy Gunner | Breacher, Reinforced |
-| Heavy Fusion Cannon | Voidwatch | PRIMARY | ANTI-ARMOR, ANTI-MONSTER, PEN 5, TEMPLATE (L) |  | Heavy Gunner | Breacher, Reinforced |
+| Heavy Flamethrower | Voidwatch | PRIMARY | ANTI-SWARM, BLAST 3, BURN 2, COMBO, TEMPLATE (L) |  | Heavy Gunner | Breacher, Reinforced |
+| Heavy Fusion Cannon | Voidwatch | PRIMARY | ANTI-ARMOR, ANTI-MONSTER, BLAST 4, PEN 5, TEMPLATE (L) |  | Heavy Gunner | Breacher, Reinforced |
 | Heavy HAMR Rifle | Voidwatch | PRIMARY | BRUTAL 1, PEN 1 |  | Gunfighter, Engineer, Commander | Reinforced, Tactical |
 | Judgment Mace | Voidwatch | MELEE | ANTI-SWARM, BRUTAL 3, STUN 1 |  | Zealot | Breacher, Tactical |
 | Laser Executor | Voidwatch | PRIMARY | ACCURATE 1, ANTI-ARMOR, ANTI-MONSTER, HEADSHOT, PEN 3 |  | Sharpshooter | Recon |
@@ -117,7 +117,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Knight classes,
 | Ripper Sword | Voidwatch | MELEE | ANTI-INFANTRY, PARRY |  | Gunfighter, Close Assault, Guardian, Zealot, Commander | Recon, Reinforced, Tactical |
 | Rotary Cannon | Voidwatch | PRIMARY | ANTI-BEAST, ANTI-INFANTRY, SWEEP 4" |  | Heavy Gunner | Breacher |
 | Suppression Cannon | Voidwatch | PRIMARY | ACCURATE 1, PEN 1, PINNING 1, SWEEP 4" |  | Heavy Gunner | Reinforced |
-| Twin Flame Blitzers | Voidwatch | PRIMARY | ANTI-SWARM, BURN 2, TEMPLATE (L) |  | Close Assault | Reinforced |
+| Twin Flame Blitzers | Voidwatch | PRIMARY | ANTI-SWARM, BLAST 3, BURN 2, TEMPLATE (L) |  | Close Assault | Reinforced |
 | Twin HAMR Blitzers | Voidwatch | PRIMARY | ANTI-INFANTRY, BRUTAL 1, RANGE 18", SWEEP 3" |  | Close Assault, Heavy Gunner | Reinforced |
 | Twin Meteor Gauntlets | Voidwatch | MELEE | ANTI-ALL, BRUTAL 2, PEN 2, STUN 1 |  | Close Assault | Reinforced |
 | Twin Plasma Blitzers | Voidwatch | PRIMARY | PEN 2, RANGE 18", SWEEP 3", VOLATILE |  | Heavy Gunner | Reinforced |
