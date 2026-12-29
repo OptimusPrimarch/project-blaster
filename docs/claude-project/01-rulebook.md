@@ -284,7 +284,7 @@ The model issues an order or swaps its active aura (Section 12.1).
 
 #### Dodge (1 AP) [Movement, Reaction]
 
-The model makes a BODY test and moves up to 1" for each success. As a reaction, DODGE is a contest against the triggering action, except against a BLAST attack (Section 7.3).
+The model makes a BODY test and moves up to 1" for each success. As a reaction to an attack, DODGE is a contest, except against a BLAST attack (Section 7.3).
 
 #### Interact (1 AP) [Interact, Movement]
 
@@ -437,7 +437,7 @@ A rear arc reaction has DISADVANTAGE 1, for the haste and confusion of a threat 
 
 - A model's **melee range** is 1", or X" with a REACH (X) weapon. The target must be in the attacker's melee range and front arc.
 - Melee attacks do not bypass ARM: subtract the target's ARM, as for any attack. Cover gives no ARM against melee.
-- The target can always react with a STRIKE or a DODGE, at no cost (Section 7.1).
+- The target can react with a STRIKE or a DODGE, at no cost, unless the attack is itself a reaction (Section 7.1).
 
 ### 6.4 Applying Damage
 
@@ -471,6 +471,12 @@ At the end of each round, every model that is still DOWNED becomes a CASUALTY.
 - it is the target of a SHOOT action, or is under its template, or
 - an enemy in its rear arc meets the rear arc conditions (Section 5.3).
 
+**TIMING.** A reaction to an attack is a contest (Section 7.4), unless a BLAST attack is involved (Section 8.2). If both attacks are BLAST attacks, the activating model's attack resolves first.
+
+A reaction to any other action is not a contest. The triggering model completes its action, then the reaction resolves. If the triggering model moved, the reacting model chooses a point on its path where it could see that model, and resolves the reaction as if the model were at that point. The model always finishes its move. If the reaction makes it DOWNED, it is DOWNED where the move ended. Otherwise, it continues its activation.
+
+A model cannot react to a reaction.
+
 ### 7.2 Who Can React
 
 | Model state | Can it react? |
@@ -487,11 +493,11 @@ At the end of each round, every model that is still DOWNED becomes a CASUALTY.
 
 #### Shoot
 
-Declare a ranged attack against the triggering model. Resolve both actions as a contest (Section 7.4), unless one of them is a BLAST attack (Section 8.2).
+Declare a ranged attack against the triggering model. If the triggering action is an attack, resolve both attacks as a contest (Section 7.4), unless one of them is a BLAST attack (Section 8.2). If it is any other action, the reaction resolves after it (Section 7.1).
 
 #### Strike
 
-Declare a melee attack against the triggering model. Resolve both actions as a contest (Section 7.4), unless one of them is a BLAST attack (Section 8.2).
+Declare a melee attack against the triggering model. If the triggering action is an attack, resolve both attacks as a contest (Section 7.4), unless one of them is a BLAST attack (Section 8.2). If it is any other action, the reaction resolves after it (Section 7.1).
 
 #### Resolving Dodge vs Shoot
 
@@ -511,7 +517,7 @@ Roll 4d10 against the dodging model's own BODY. This is a contest (Section 7.4).
 
 ### 7.4 Resolving Contests
 
-When a reaction starts a contest, both models roll at the same time. The model with more successes **wins the contest**. If both score the same, the model with the highest successful die wins. If that is also equal, the activating model wins. The activating model is the model whose action triggered the reaction.
+A reaction starts a contest only when it is a reaction to an attack (Section 7.1). In a contest, both models roll at the same time. The model with more successes **wins the contest**. If both score the same, the model with the highest successful die wins. If that is also equal, the activating model wins. The activating model is the model whose action triggered the reaction.
 
 The winner resolves its action first. Then the other model resolves its action, if it can. The second action resolves in the situation that the first action leaves: if the first action makes the second action impossible, the second action does not resolve.
 
@@ -953,12 +959,20 @@ A test passes with 1 success, unless the rule asks for more.
 
 HORDE models react only to a STRIKE, or with an OVERWATCH token.
 
-**The contest:** both models roll at the same time.
+**Reacting to an attack** is a contest. Both models roll at the same time.
 
 - More successes wins. On a tie, the highest successful die wins. If that is also equal, the activating model wins.
 - The winner's action resolves first. Then the other action resolves, if it still can.
 - A DODGE that wins moves before the attack resolves. A DODGE that loses moves after it, if the model survives.
 - A BLAST attack has no contest. A DODGE resolves before it. A SHOOT or STRIKE resolves after it, if the model can still act.
+
+**Reacting to any other action** is not a contest.
+
+- The triggering model completes its action. Then the reaction resolves.
+- If the model moved, the reacting model chooses a point on its path where it could see that model. It reacts as if the model were there.
+- The model always finishes its move, even if the reaction makes it DOWNED.
+
+A model cannot react to a reaction.
 
 *Full rules: Section 7.*
 
