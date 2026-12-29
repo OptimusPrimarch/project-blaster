@@ -17,8 +17,99 @@ wwv_flow_imp_page.create_page(
 ,p_reload_on_submit=>null
 ,p_warn_on_unsaved_changes=>null
 ,p_autocomplete_on_off=>'OFF'
+,p_step_template=>4075783602716660119
 ,p_protection_level=>'D'
 ,p_page_component_map=>'14'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000000005)
+,p_plug_name=>'Back To Game'
+,p_static_id=>'back-to-game'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>3374665444246510938
+,p_plug_display_sequence=>9030
+,p_plug_source=>'vw_back_to_game;'
+,p_plug_source_type=>'NATIVE_PLSQL'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000000006)
+,p_plug_name=>'Back To Game Script'
+,p_static_id=>'back-to-game-script'
+,p_region_template_options=>'#DEFAULT#'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>3374665444246510938
+,p_plug_display_sequence=>9040
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'<style>',
+'/* Voidwatch: the "Back to game" link (vw_back_to_game), at the bottom of the screen while a game is in progress.',
+'   No ampersands in this file: APEX would treat them as substitutions. */',
+'.vw-back { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 700;',
+'  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; max-width: calc(100vw - 32px); box-sizing: border-box;',
+'  padding: 6px 18px; border-radius: 24px; background: var(--ut-palette-primary, #056ac8); color: var(--ut-palette-primary-contrast, #fff);',
+'  font-weight: 700; line-height: 1.2; text-decoration: none; box-shadow: 0 3px 12px rgba(0,0,0,.45); }',
+'.vw-back:hover { text-decoration: none; filter: brightness(1.1); color: var(--ut-palette-primary-contrast, #fff); }',
+'.vw-back:focus-visible { outline: 3px solid var(--ut-body-text-color, #fff); outline-offset: 2px; }',
+'.vw-back-text { min-width: 0; }',
+'.vw-back small { display: block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;',
+'  font-size: .75rem; font-weight: 400; }',
+'/* Room below the page, so the link never covers the last line or button. */',
+'body:has(> .vw-back) .t-Body-content { padding-bottom: 80px; }',
+'/* Dialogs have the page behind them; close the dialog first. */',
+'.t-Dialog-page .vw-back { display: none; }',
+'@media print { .vw-back { display: none !important; } }',
+'</style>',
+'<script>',
+'/* Voidwatch: "Back to game". The board (page 81) remembers which model was at the top of the screen when the',
+'   player left it. The link brings the player back to that model instead of to the top of the board.',
+'   No ampersands in this file: APEX would treat them as substitutions. */',
+'(function () {',
+'  var PLACE = ''vwBoardPlace'', GO = ''vwBoardGo'', HEAD = 80;   /* HEAD: height of the fixed page header */',
+'',
+'  function read(key) {',
+'    try { return JSON.parse(sessionStorage.getItem(key)); } catch (x) { return null; }',
+'  }',
+'  function write(key, value) {',
+'    try { sessionStorage.setItem(key, JSON.stringify(value)); } catch (x) { /* private mode: the board opens at the top */ }',
+'  }',
+'',
+'  function leave(code) {',
+'    var place = { code: code, y: window.scrollY, id: null, top: 0 };',
+'    Array.prototype.some.call(document.querySelectorAll(''#vw-board .vw-gm''), function (card) {',
+'      var r = card.getBoundingClientRect();',
+'      if (r.bottom <= HEAD) { return false; }',
+'      place.id = card.getAttribute(''data-id'');',
+'      place.top = r.top;',
+'      return true;',
+'    });',
+'    write(PLACE, place);',
+'  }',
+'',
+'  function restore(code) {',
+'    var go = read(GO), place = read(PLACE), card = null;',
+'    try { sessionStorage.removeItem(GO); } catch (x) { return; }',
+'    if (go !== code || !place) { return; }',
+'    if (place.code !== code || !place.y) { return; }',
+'    if (place.id) { card = document.querySelector(''#vw-board .vw-gm[data-id="'' + place.id + ''"]''); }',
+'    window.scrollTo(0, card ? window.scrollY + card.getBoundingClientRect().top - place.top : place.y);',
+'  }',
+'',
+'  document.addEventListener(''DOMContentLoaded'', function () {',
+'    var link = document.getElementById(''vw-back'');',
+'    var code = document.getElementById(''P81_CODE'');',
+'    if (link) {',
+'      document.body.appendChild(link);',
+'      link.addEventListener(''click'', function () { write(GO, link.getAttribute(''data-code'')); });',
+'    }',
+'    if (code) {',
+'      window.addEventListener(''pagehide'', function () { leave(code.value); });',
+'      if (window.apex) { apex.jQuery(window).on(''load'', function () { restore(code.value); }); }',
+'    }',
+'  });',
+'})();',
+'</script>'))
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'expand_shortcuts', 'N',
+  'output_as', 'HTML')).to_clob
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000000002)

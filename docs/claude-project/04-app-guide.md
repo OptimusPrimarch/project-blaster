@@ -43,6 +43,8 @@ How the companion app works, for explaining it at the table. App: https://optimu
 8. **Add feedback** (any player, at any time): write down a ruling, an idea or a problem. The app fills in the game and the round. Everyone can read it in the Playtest Log. You can change or delete your own; an admin can change any entry and mark it Done.
 9. **End game** (host only): record the result and playtest notes. They go to the Playtest Log.
 
+**Looking up a rule during a game:** open any page from the menu. Tap **Back to game** at the bottom right of that page to return to the board, at the model you were looking at. In more than one game, it returns to the board you opened last. The button goes away when the game is ended, or 24 hours after its last change; then open the game from **Games**.
+
 Every phone in the game sees changes within 4 seconds. Any player in the game can change any model.
 
 ## Playing a mission
