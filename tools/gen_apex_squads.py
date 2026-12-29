@@ -310,7 +310,7 @@ end if;""", point='BEFORE_HEADER', error_text=False)
     p.hidden(form, 'P72_SQUAD_ID')
     p.text(form, 'P72_CALLSIGN', 'Callsign', 60, required=True)
     p.select(form, 'P72_CLASS_ID', 'Class',
-             'select name d, class_id r from vw_class where status = \'ACTIVE\' order by sort_order, name',
+             'select name d, class_id r from vw_class where status = \'ACTIVE\' order by name',
              null_text='- Pick a class -', required=True)
     p.select(form, 'P72_ARMOR_ID', 'Armor', """
 select v.name || ' - SPD ' || v.spd || ' BOD ' || v.bod || ' MND ' || v.mnd || ' WIL ' || v.wil
