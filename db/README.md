@@ -39,6 +39,7 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `57_cleave_sweep_group_contest.sql` | CLEAVE and SWEEP use 1 attack roll; what happens when the target of a GROUP ATTACK wins the contest (Section 13.2, dictionary). Exact-text replaces, safe to re-run. | Yes |
 | `58_pistol_ranges.sql` | RANGE 12" for HAMR Pistol and HAMR Heavy Pistol. Adds it only where missing, safe to re-run. | Yes |
 | `59_volatile_overheat.sql` | VOLATILE overheats on a 10 instead of a MIND test; Twin Plasma Blitzers get VOLATILE. Exact-text match, safe to re-run. | Yes |
+| `61_single_target_damage.sql` | All the wounds of an attack go to its target and extra wounds are lost; a Knight always goes DOWNED before it is a CASUALTY (Sections 6.1, 6.4, 6.5, 2 Quick Reference cards, dictionary). Exact-text replaces, safe to re-run. | Yes |
 
 ## Run it in APEX (first time)
 
