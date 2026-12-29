@@ -689,7 +689,17 @@ wwv_flow_imp_page.create_page(
 '.vw-pw-s { margin-left: 6px; color: #ff6a13; font-weight: 700; white-space: nowrap; }',
 '.vw-pw-tn { margin: 0 0 6px; line-height: 1.5; }',
 '.vw-pw-tn > b { margin-right: 6px; font-size: 1.15rem; }',
-'.vw-pw-stop { margin: 0 0 6px; padding-left: 8px; border-left: 3px solid #b3261e; font-weight: 600; }'))
+'.vw-pw-stop { margin: 0 0 6px; padding-left: 8px; border-left: 3px solid #b3261e; font-weight: 600; }',
+'.vw-side { border-radius: 8px; }',
+'.vw-side > .vw-h { position: sticky; top: var(--js-sticky-top, 48px); z-index: 5; margin: 0 0 10px; padding: 8px 12px;',
+'  border-radius: 8px; color: #fff; }',
+'.vw-side > .vw-h .vw-sub { color: inherit; opacity: 1; }',
+'.vw-side-k { margin-top: 12px; }',
+'.vw-side-k > .vw-h { background: #2d6cb5; }',
+'.vw-side-h { margin-top: 48px; padding-bottom: 10px; background: rgba(179,38,30,.16); }',
+'.vw-side-h > .vw-h { background: #b3261e; }',
+'.vw-side-h > .vw-ggrid { padding: 0 8px; }',
+'.vw-side-h .vw-gm:not(.is-active) { border-color: rgba(217,72,62,.55); border-left-color: #d9483e; }'))
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
 ,p_protection_level=>'N'
