@@ -222,7 +222,7 @@ end;""", point='BEFORE_HEADER', error_text=False)
     p.process('ACT', 10, """
 begin
   vw_game_api.act(to_number(apex_application.g_x01), apex_application.g_x02,
-                  to_number(apex_application.g_x03), to_number(apex_application.g_x04));
+                  to_number(apex_application.g_x03), to_number(apex_application.g_x04), to_number(apex_application.g_x05));
   vw_game_api.print_board_json(:P81_GAME_ID, null);
 exception when others then
   rollback;

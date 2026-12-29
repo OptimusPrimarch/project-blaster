@@ -24,6 +24,8 @@ wwv_flow_imp_page.create_page(
 '   for a few seconds; it calls the UNDO process. New round runs the same way (ROUND process). Every 4 seconds the page asks the',
 '   BOARD process whether the game changed (another player tapped); if so it redraws.',
 '   Open panels (Conditions, Profile) are remembered per model so a redraw does not close them.',
+'   Buttons with data-sheet open a sheet over the board: the Damage / Heal panel (built here), the models of',
+'   an enemy group, or a weapon''s profile (both copied from the hidden .vw-src blocks of the card).',
 '   If a request fails, the bar at the top says why: signed out, or no connection. A tap the app refuses',
 '   (a rule, or a round already started) shows the app''s own message, and the board is fetched again.',
 '   No ampersand characters in this file: APEX would treat them as substitution strings. */',
@@ -43,10 +45,13 @@ wwv_flow_imp_page.create_page(
 '    return b ? b.getAttribute(''data-version'') : '''';',
 '  }',
 '',
+'  /* Show the panels that were open, on the cards and in the sheet. */',
 '  function restore() {',
 '    var b = board();',
 '    if (!b) { return; }',
-'    b.querySelectorAll(''.vw-gm'').forEach(function (card) {',
+'    var cards = Array.prototype.slice.call(b.querySelectorAll(''.vw-gm''));',
+'    if (sheet) { cards.push(sheet); }',
+'    cards.forEach(function (card) {',
 '      var id = card.getAttribute(''data-id'');',
 '      card.querySelectorAll(''.vw-panel'').forEach(function (panel) {',
 '        var name = panel.getAttribute(''data-panel'');',
@@ -69,6 +74,7 @@ wwv_flow_imp_page.create_page(
 '    if (b) {',
 '      if (typeof data.html === ''string'') {',
 '        b.innerHTML = data.html;',
+'        refreshSheet();',
 '        restore();',
 '      }',
 '      if (data.v !== undefined) { b.setAttribute(''data-version'', data.v); }',
@@ -172,9 +178,234 @@ wwv_flow_imp_page.create_page(
 '    });',
 '  }',
 '',
+'  /* Sheet ------------------------------------------------------------------- */',
+'',
+'  var sheet = null;     /* the element, made when first needed */',
+'  var shown = null;     /* what it shows: { kind, id, member, n, heal, total, back, html }, null when closed */',
+'  var opener = null;    /* what had the focus before: found again by its attributes, because a redraw replaces it */',
+'',
+'  function esc(text) {',
+'    var d = document.createElement(''div'');',
+'    d.textContent = text;',
+'    return d.innerHTML;',
+'  }',
+'',
+'  function cardOf(id) {',
+'    return board() ? board().querySelector(''.vw-gm[data-id="'' + id + ''"]'') : null;',
+'  }',
+'',
+'  /* The models of a group: [{ id, no, wounds }]. Empty for a knight or a lone enemy. */',
+'  function members(card) {',
+'    return (card.getAttribute(''data-members'') || '''').split('','').filter(Boolean).map(function (m) {',
+'      var p = m.split('':'');',
+'      return { id: p[0], no: p[1], wounds: Number(p[2]) };',
+'    });',
+'  }',
+'',
+'  function buildSheet() {',
+'    sheet = document.createElement(''div'');',
+'    sheet.id = ''vw-sheet'';',
+'    sheet.setAttribute(''role'', ''dialog'');',
+'    sheet.setAttribute(''aria-modal'', ''true'');',
+'    sheet.setAttribute(''aria-labelledby'', ''vw-sheet-title'');',
+'    sheet.innerHTML = ''<div class="vw-sheet-box" tabindex="-1"><div class="vw-sheet-head"><h3 id="vw-sheet-title"></h3>''',
+'      + ''<button type="button" class="vw-b" data-close="1" aria-label="Close">\u00d7</button></div>''',
+'      + ''<div class="vw-sheet-body"></div></div>'';',
+'    document.body.appendChild(sheet);',
+'    sheet.addEventListener(''click'', function (e) {',
+'      if (e.target === sheet) { closeSheet(); } else { onClick(e); }',
+'    });',
+'    /* A rule popup is placed on the page: tell it that what it points at moved. */',
+'    sheet.querySelector(''.vw-sheet-body'').addEventListener(''scroll'', function () { window.dispatchEvent(new Event(''scroll'')); },',
+'      { passive: true });',
+'    window.addEventListener(''keydown'', function (e) {',
+'      var pop = document.getElementById(''vw-pop'');',
+'      if (!shown) { return; }',
+'      if (e.key === ''Escape'') {',
+'        if (pop ? pop.style.display === ''block'' : false) { return; }   /* Escape closes the rule popup first */',
+'        closeSheet();',
+'      } else if (e.key === ''Tab'') { keepFocus(e); }',
+'    }, true);',
+'  }',
+'',
+'  function keepFocus(e) {',
+'    var all = Array.prototype.filter.call(sheet.querySelectorAll(''button, [tabindex="0"]''), function (el) {',
+'      return el.disabled ? false : el.offsetParent !== null;',
+'    });',
+'    var first = all[0], last = all[all.length - 1], on = document.activeElement;',
+'    if (!sheet.contains(on)) { e.preventDefault(); first.focus(); }',
+'    else if (e.shiftKey ? (on === first || on.className === ''vw-sheet-box'') : false) { e.preventDefault(); last.focus(); }',
+'    else if (e.shiftKey ? false : on === last) { e.preventDefault(); first.focus(); }',
+'  }',
+'',
+'  function openSheet(what) {',
+'    if (!sheet) { buildSheet(); }',
+'    if (!shown) {',
+'      var on = document.activeElement;',
+'      opener = on ? { id: what.id, kind: on.getAttribute(''data-sheet''), n: on.getAttribute(''data-n'') } : null;',
+'    }',
+'    shown = what;',
+'    sheet.setAttribute(''data-id'', what.id);',
+'    sheet.querySelector(''.vw-sheet-body'').scrollTop = 0;',
+'    drawSheet();',
+'    restore();',
+'    sheet.classList.add(''is-open'');',
+'    document.body.classList.add(''vw-sheet-on'');',
+'    sheet.querySelector(''.vw-sheet-box'').focus({ preventScroll: true });',
+'  }',
+'',
+'  function closeSheet() {',
+'    var card, btn;',
+'    if (!shown) { return; }',
+'    shown = null;',
+'    sheet.classList.remove(''is-open'');',
+'    document.body.classList.remove(''vw-sheet-on'');',
+'    card = opener ? cardOf(opener.id) : null;',
+'    btn = card ? card.querySelector(''[data-sheet="'' + opener.kind + ''"]'' + (opener.n ? ''[data-n="'' + opener.n + ''"]'' : '''')) : null;',
+'    if (btn) { btn.focus({ preventScroll: true }); }',
+'  }',
+'',
+'  /* After a redraw of the board: the sheet follows it, and closes when its model is gone. */',
+'  function refreshSheet() {',
+'    if (!shown) { return; }',
+'    var card = cardOf(shown.id);',
+'    var gone = card ? card.getAttribute(''data-state'') === ''CASUALTY'' : true;',
+'    if (card ? (gone ? shown.kind === ''weapon'' : false) : true) { closeSheet(); return; }',
+'    drawSheet();',
+'  }',
+'',
+'  function drawSheet() {',
+'    var card = cardOf(shown.id), body = sheet.querySelector(''.vw-sheet-body''), src, html;',
+'    if (!card) { return; }',
+'    if (shown.kind === ''dmg'') { drawDamage(card, body); return; }',
+'    src = card.querySelector(''.vw-src[data-src="'' + shown.kind + ''"]'');',
+'    html = src ? src.innerHTML : '''';',
+'    if (html !== shown.html) { body.innerHTML = html; shown.html = html; }   /* keep an open rule popup in place */',
+'    sheet.querySelector(''h3'').textContent = card.getAttribute(''data-label'');',
+'    if (shown.kind === ''weapon'') {',
+'      body.querySelectorAll(''.vw-wprof'').forEach(function (w) { w.hidden = w.getAttribute(''data-n'') !== shown.n; });',
+'      body.querySelectorAll(''[data-tab]'').forEach(function (t) {',
+'        t.setAttribute(''aria-pressed'', t.getAttribute(''data-tab'') === shown.n ? ''true'' : ''false'');',
+'      });',
+'    }',
+'  }',
+'',
+'  /* The Damage / Heal panel: pick Damage or Heal, tap amounts (they add up), Submit. */',
+'  function drawDamage(card, body) {',
+'    var label = card.getAttribute(''data-label''), max = Number(card.getAttribute(''data-max''));',
+'    var state = card.getAttribute(''data-state''), knight = card.getAttribute(''data-side'') === ''KNIGHTS'';',
+'    var all = members(card), wounds = Number(card.getAttribute(''data-wounds'')), heal = shown.heal;',
+'    var one = null, after, result, html, scrolled = document.activeElement, again = null;',
+'',
+'    if (all.length) {',
+'      all.forEach(function (m) { if (m.id === shown.member) { one = m; } });',
+'      /* No model chosen, or the chosen one was slain meanwhile: the most wounded one that can take it. */',
+'      if (one ? (heal ? one.wounds >= max : one.wounds === 0) : true) {',
+'        one = null;',
+'        all.forEach(function (m) {',
+'          var fits = heal ? m.wounds < max : m.wounds > 0;',
+'          var better = one ? (one.wounds === 0 ? m.wounds > 0 : (m.wounds > 0 ? m.wounds < one.wounds : false)) : true;',
+'          if (fits ? better : false) { one = m; }',
+'        });',
+'        one = one || all[0];',
+'        if (shown.member) { shown.total = 0; }   /* never carry an amount over to a model nobody chose */',
+'      }',
+'      shown.member = one.id;',
+'      wounds = one.wounds;',
+'      state = wounds ? ''ACTIVE'' : ''CASUALTY'';',
+'    }',
+'',
+'    after = heal ? Math.min(wounds + shown.total, max) : Math.max(wounds - shown.total, 0);',
+'    if (!heal ? state === ''DOWNED'' : false) { result = ''DOWNED: any damage makes it a CASUALTY.''; }',
+'    else if (heal ? (knight ? state === ''CASUALTY'' : false) : false) { result = ''Puts it back to DOWNED (to fix a mistake).''; }',
+'    else if (!shown.total) { result = ''Tap the amounts. They add up.''; }',
+'    else {',
+'      result = ''Wounds '' + wounds + '' \u2192 '' + after;',
+'      if (!heal ? after === 0 : false) {',
+'        result += knight ? '': DOWNED'' : '': slain'';',
+'        if (shown.total > wounds) { result += '' ('' + (shown.total - wounds) + '' extra lost)''; }',
+'      } else if (heal ? wounds + shown.total > max : false) { result += '' (full)''; }',
+'    }',
+'',
+'    html = ''<div class="vw-seg2" role="group" aria-label="Damage or heal">''',
+'      + ''<button type="button" class="vw-b vw-dmg" data-mode="dmg" aria-pressed="'' + !heal + ''">Damage</button>''',
+'      + ''<button type="button" class="vw-b vw-heal" data-mode="heal" aria-pressed="'' + heal + ''">Heal</button></div>'';',
+'    if (all.length) {',
+'      html += ''<div class="vw-pick" role="group" aria-label="Which model">'' + all.map(function (m) {',
+'        var off = heal ? m.wounds >= max : m.wounds === 0;',
+'        return ''<button type="button" class="vw-b" data-pick="'' + m.id + ''" aria-pressed="'' + (m.id === one.id) + ''"'' + (off ? '' disabled'' : '''')',
+'          + ''>Model '' + m.no + ''<small>'' + (m.wounds ? m.wounds + ''/'' + max : ''slain'') + ''</small></button>'';',
+'      }).join('''') + ''</div>'';',
+'    }',
+'    html += ''<p class="vw-total '' + (heal ? ''is-heal'' : ''is-dmg'') + ''" aria-live="polite"><b>'' + (shown.total ? (heal ? ''+'' : ''\u2212'') : '''') + shown.total + ''</b>''',
+'      + ''<span>'' + esc(result) + ''</span></p><div class="vw-amts">''',
+'      + [1, 3, 5, 10].map(function (n) {',
+'        return ''<button type="button" class="vw-b" data-amt="'' + n + ''" aria-label="Add '' + n + ''">+'' + n + ''</button>'';',
+'      }).join('''') + ''</div><div class="vw-row vw-sub-row">''',
+'      + ''<button type="button" class="vw-b" data-amt="0"'' + (shown.total ? '''' : '' disabled'') + ''>Clear</button>''',
+'      + (knight ? '''' : (heal ? '''' : ''<button type="button" class="vw-b vw-kill" data-act="KILL" data-member="'' + (one ? one.id : '''') + ''">Kill</button>''))',
+'      + ''<button type="button" class="vw-b vw-submit" data-submit="1"'' + (shown.total ? '''' : '' disabled'') + ''>Submit ''',
+'      + (shown.total ? shown.total + '' '' : '''') + (heal ? ''healing'' : ''damage'') + ''</button></div>'';',
+'',
+'    /* Drawn again after each tap, so give the focus back to the same button. */',
+'    if (body.contains(scrolled)) {',
+'      [''data-amt'', ''data-mode'', ''data-pick''].forEach(function (a) {',
+'        if (scrolled.hasAttribute(a)) { again = ''['' + a + ''="'' + scrolled.getAttribute(a) + ''"]''; }',
+'      });',
+'    }',
+'    sheet.querySelector(''h3'').textContent = label;',
+'    body.innerHTML = html;',
+'    if (again) {',
+'      again = body.querySelector(again);',
+'      if (again ? !again.disabled : false) { again.focus({ preventScroll: true }); }',
+'      else { sheet.querySelector(''.vw-sheet-box'').focus({ preventScroll: true }); }',
+'    }',
+'  }',
+'',
+'  /* After Submit or Kill in the Damage panel: back to the list of models if it was opened there, else to the board. */',
+'  function leaveDamage() {',
+'    var back = shown.back;',
+'    if (back) { openSheet({ kind: ''group'', id: shown.id }); } else { closeSheet(); }',
+'  }',
+'',
+'  function sheetTap(btn) {',
+'    var kind = btn.getAttribute(''data-sheet''), holder, id;',
+'    if (kind) {',
+'      holder = btn.closest(''.vw-gm, #vw-sheet'');',
+'      id = holder.getAttribute(''data-id'');',
+'      if (kind === ''dmg'' || kind === ''heal'') {',
+'        openSheet({ kind: ''dmg'', heal: kind === ''heal'', id: id, member: btn.getAttribute(''data-member''), total: 0,',
+'          back: holder === sheet });',
+'      } else { openSheet({ kind: kind, id: id, n: btn.getAttribute(''data-n'') }); }',
+'      return true;',
+'    }',
+'    if (!shown) { return false; }',
+'    if (btn.hasAttribute(''data-close'')) { closeSheet(); return true; }',
+'    if (btn.hasAttribute(''data-tab'')) { shown.n = btn.getAttribute(''data-tab''); drawSheet(); return true; }',
+'    if (btn.hasAttribute(''data-mode'')) {',
+'      shown.heal = btn.getAttribute(''data-mode'') === ''heal'';',
+'      shown.total = 0;',
+'      drawSheet();',
+'      return true;',
+'    }',
+'    if (btn.hasAttribute(''data-pick'')) { shown.member = btn.getAttribute(''data-pick''); drawSheet(); return true; }',
+'    if (btn.hasAttribute(''data-amt'')) {',
+'      id = Number(btn.getAttribute(''data-amt''));',
+'      shown.total = id ? Math.min(shown.total + id, 99) : 0;',
+'      drawSheet();',
+'      return true;',
+'    }',
+'    if (btn.hasAttribute(''data-submit'')) {',
+'      send(btn, ''ACT'', { x01: shown.id, x02: ''WOUND'', x03: shown.heal ? shown.total : -shown.total, x04: '''', x05: shown.member || '''' });',
+'      leaveDamage();',
+'      return true;',
+'    }',
+'    return false;',
+'  }',
+'',
 '  function newRound() {',
-'    var shown = board() ? board().querySelector(''[data-round]'') : null;',
-'    var from = shown ? shown.getAttribute(''data-round'') : '''';',
+'    var round = board() ? board().querySelector(''[data-round]'') : null;',
+'    var from = round ? round.getAttribute(''data-round'') : '''';',
 '    apex.message.confirm(''Start the next round? Every model becomes Ready. Downed knights who were not ''',
 '      + ''stabilized become casualties (rulebook 6.5).'', function (ok) {',
 '      if (!ok) { return; }',
@@ -194,13 +425,15 @@ wwv_flow_imp_page.create_page(
 '',
 '  /* A model tap. The model is the button''s own data-id (turn tracker), else its card''s. */',
 '  function act(btn) {',
-'    var card = btn.closest(''.vw-gm'');',
+'    var card = btn.closest(''.vw-gm, #vw-sheet'');',
 '    send(btn, ''ACT'', {',
 '      x01: btn.getAttribute(''data-id'') || (card ? card.getAttribute(''data-id'') : ''''),',
 '      x02: btn.getAttribute(''data-act''),',
 '      x03: btn.getAttribute(''data-val'') || '''',',
-'      x04: btn.getAttribute(''data-cond'') || ''''',
+'      x04: btn.getAttribute(''data-cond'') || '''',',
+'      x05: btn.getAttribute(''data-member'') || ''''',
 '    });',
+'    if (card === sheet ? (shown ? shown.kind === ''dmg'' : false) : false) { leaveDamage(); }   /* Kill */',
 '  }',
 '',
 '  /* A game tap. Placing smoke sends the SMOKE X typed next to the button. */',
@@ -216,9 +449,10 @@ wwv_flow_imp_page.create_page(
 '    var btn = e.target.closest ? e.target.closest(''button'') : null;',
 '    var toggle, key, what;',
 '    if (!btn) { return; }',
+'    if (sheetTap(btn)) { return; }',
 '    toggle = btn.getAttribute(''data-toggle'');',
 '    if (toggle) {',
-'      key = btn.closest(''.vw-gm'').getAttribute(''data-id'') + '':'' + toggle;',
+'      key = btn.closest(''.vw-gm, #vw-sheet'').getAttribute(''data-id'') + '':'' + toggle;',
 '      open[key] = !open[key];',
 '      restore();',
 '      return;',
@@ -387,6 +621,65 @@ wwv_flow_imp_page.create_page(
 '.vw-smk-add input { width: 4em; min-height: 36px; padding: 4px 6px; border: 1px solid var(--ut-component-border-color, #bbb);',
 '  border-radius: 6px; background: transparent; color: inherit; font-size: 1rem; }',
 '',
+'/* Weapons, wounds and the models of a group on a card: plain buttons that open a sheet. */',
+'.vw-dmg { border-color: #b3261e; font-weight: 700; font-size: .9rem; }',
+'.vw-heal { border-color: #1f6f43; font-weight: 700; font-size: .9rem; }',
+'.vw-dmg:hover, .vw-dmg:focus-visible, .vw-dmg[aria-pressed=true] { background: #b3261e; border-color: #b3261e; color: #fff; }',
+'.vw-heal:hover, .vw-heal:focus-visible, .vw-heal[aria-pressed=true] { background: #1f6f43; border-color: #1f6f43; color: #fff; }',
+'.vw-gm .vw-row { gap: 8px; }',
+'.vw-gm span.vw-act { min-width: 0; }   /* so state, Activate and React fit on one line of a phone */',
+'.vw-wpns { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; margin: 6px 0; }',
+'.vw-wpn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-width: 0;',
+'  padding: 6px 10px; text-align: left; font-size: .9rem; line-height: 1.2; }',
+'.vw-wpn b { overflow-wrap: anywhere; }',
+'.vw-grp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }',
+'.vw-pips { display: inline-flex; flex-wrap: wrap; gap: 4px; }',
+'.vw-pip { min-width: 30px; padding: 4px 5px; border-radius: 5px; background: rgba(127,127,127,.22); font-size: .85rem;',
+'  font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }',
+'.vw-pip.is-hurt { background: #d9822b; color: #000; }',
+'.vw-pip.is-slain { opacity: .5; }',
+'/* The sheet: at the bottom of a phone, in the middle of a larger screen. The Undo bar stays above it. */',
+'.vw-src[hidden] { display: none; }',
+'#vw-sheet { position: fixed; inset: 0; z-index: 850; display: none; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.55); }',
+'#vw-sheet.is-open { display: flex; }',
+'body.vw-sheet-on { overflow: hidden; }',
+'.vw-sheet-box { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-width: 520px; max-height: 88vh; max-height: 88dvh;',
+'  border-radius: 14px 14px 0 0; border: 1px solid var(--ut-component-border-color, #d6d6d6); border-top: 3px solid #ff6a13;',
+'  background: var(--ut-component-background-color, #fff); color: var(--ut-body-text-color, inherit); box-shadow: 0 -4px 24px rgba(0,0,0,.4); }',
+'.vw-sheet-box:focus { outline: none; }',
+'.vw-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px 8px 16px; }',
+'.vw-sheet-head h3 { margin: 0; font-size: 1.15rem; }',
+'.vw-sheet-head .vw-b { border-color: transparent; font-size: 1.5rem; }',
+'.vw-sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px)); }',
+'body:has(#vw-undo.is-open) .vw-sheet-body { padding-bottom: 84px; }',
+'@media (min-width: 641px) {',
+'  #vw-sheet { align-items: center; }',
+'  .vw-sheet-box { border-radius: 14px; }',
+'}',
+'.vw-seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }',
+'.vw-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 6px; margin-top: 10px; }',
+'.vw-pick .vw-b { padding: 6px 4px; font-size: .9rem; }',
+'.vw-pick small { display: block; margin-top: 3px; font-size: .8rem; opacity: .8; }',
+'.vw-pick [aria-pressed=true] { border-color: #ff6a13; box-shadow: inset 0 0 0 1px #ff6a13; font-weight: 700; }',
+'.vw-total { display: flex; align-items: center; gap: 14px; min-height: 56px; margin: 8px 0; }',
+'.vw-total b { min-width: 1.6em; font-size: 2.4rem; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }',
+'.vw-amts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }',
+'.vw-amts .vw-b { min-height: 56px; font-size: 1.25rem; font-weight: 700; }',
+'.vw-sub-row { flex-wrap: nowrap; gap: 8px; margin: 10px 0 0; }',
+'.vw-submit { flex: 1; min-height: 50px; background: #ff6a13; border-color: #ff6a13; color: #000; font-weight: 700; }',
+'.vw-sub-row .vw-b { min-height: 50px; }',
+'.vw-tabs { position: sticky; top: 0; z-index: 1; margin: 0 0 8px; padding-bottom: 6px; background: var(--ut-component-background-color, #fff); }',
+'.vw-tabs [aria-pressed=true] { border-color: #ff6a13; box-shadow: inset 0 0 0 1px #ff6a13; }',
+'.vw-wprof h4 { margin: 0 0 6px; font-size: 1.05rem; }',
+'.vw-mbs { list-style: none; margin: 0; padding: 0; }',
+'.vw-mb { padding: 8px 0; border-top: 1px solid var(--ut-component-border-color, #e6e6e6); }',
+'.vw-mb:first-child { border-top: 0; }',
+'.vw-mb-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }',
+'.vw-mb.is-slain .vw-mb-h b { opacity: .6; }',
+'.vw-mb .vw-tools { gap: 6px; }',
+'.vw-mb .vw-tools .vw-b { min-height: 40px; }',
+'@media print { #vw-sheet { display: none !important; } }',
+'',
 '.vw-joincode { position: relative; gap: 4px 14px; }',
 '.vw-joincode b { margin-left: 4px; font: 700 1.9rem/1.1 monospace; letter-spacing: .14em; color: #ff6a13; }',
 '.vw-joincode input { flex: none; }',
@@ -399,25 +692,9 @@ wwv_flow_imp_page.create_page(
 '.vw-pw-stop { margin: 0 0 6px; padding-left: 8px; border-left: 3px solid #b3261e; font-weight: 600; }'))
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
+,p_protection_level=>'N'
 ,p_help_text=>'The shared board. Everyone in the game sees the same models; tap to change wounds, activation, Overwatch tokens and conditions. The board updates by itself every few seconds.'
 ,p_page_component_map=>'17'
-);
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(71000000081002)
-,p_plug_name=>'&P81_TITLE.'
-,p_static_id=>'board'
-,p_region_template_options=>'#DEFAULT#'
-,p_escape_on_http_output=>'Y'
-,p_plug_template=>4075786578761660127
-,p_plug_display_sequence=>10
-,p_plug_item_display_point=>'ABOVE'
-,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'if :P81_GAME_ID is null then',
-'  htp.p(''<p>No game matches that code. It may have been deleted.</p>'');',
-'else',
-'  vw_game_api.print_board(:P81_GAME_ID);',
-'end if;'))
-,p_plug_source_type=>'NATIVE_PLSQL'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(71000000081001)
@@ -427,6 +704,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_escape_on_http_output=>'Y'
 ,p_plug_template=>3374665444246510938
 ,p_plug_display_sequence=>5
+,p_plug_display_point=>'BODY'
 ,p_plug_item_display_point=>'ABOVE'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'if :P81_GAME_ID is not null then',
@@ -437,6 +715,110 @@ wwv_flow_imp_page.create_page_plug(
 '     || ''<button type="button" class="t-Button t-Button--small" onclick="vwCopyText(''''vw-game-link'''', this)">Copy link</button></div>'');',
 'end if;'))
 ,p_plug_source_type=>'NATIVE_PLSQL'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(71000000081002)
+,p_plug_name=>'&P81_TITLE.'
+,p_static_id=>'board'
+,p_region_template_options=>'#DEFAULT#'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>4075786578761660127
+,p_plug_display_sequence=>10
+,p_plug_display_point=>'BODY'
+,p_plug_item_display_point=>'ABOVE'
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'if :P81_GAME_ID is null then',
+'  htp.p(''<p>No game matches that code. It may have been deleted.</p>'');',
+'else',
+'  vw_game_api.print_board(:P81_GAME_ID);',
+'end if;'))
+,p_plug_source_type=>'NATIVE_PLSQL'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000081003)
+,p_name=>'P81_CODE'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'N')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000081004)
+,p_name=>'P81_GAME_ID'
+,p_item_sequence=>20
+,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'S'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000081005)
+,p_name=>'P81_TITLE'
+,p_item_sequence=>30
+,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'S'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000081006)
+,p_name=>'P81_CAN_PLAY'
+,p_item_sequence=>40
+,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'S'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000081007)
+,p_name=>'P81_CAN_JOIN'
+,p_item_sequence=>50
+,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'S'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000081008)
+,p_name=>'P81_IS_HOST'
+,p_item_sequence=>60
+,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'S'
+,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000081009)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
+,p_button_name=>'JOIN'
+,p_static_id=>'join'
+,p_show_as_disabled=>false
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'Join game'
+,p_button_position=>'NEXT'
+,p_icon_css_classes=>'fa-sign-in'
+,p_button_execute_validations=>'N'
+,p_button_redirect_url=>'f?p=&APP_ID.:83:&APP_SESSION.::&DEBUG.:83:P83_GAME_ID:&P81_GAME_ID.'
+,p_button_condition=>'P81_CAN_JOIN'
+,p_button_condition2=>'Y'
+,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(71000000081010)
@@ -450,12 +832,104 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_template_id=>4075790603270660137
 ,p_button_image_alt=>'Add squad'
 ,p_button_position=>'NEXT'
-,p_button_redirect_url=>'f?p=&APP_ID.:83:&APP_SESSION.::&DEBUG.:83:P83_GAME_ID:&P81_GAME_ID.'
+,p_icon_css_classes=>'fa-flag'
 ,p_button_execute_validations=>'N'
+,p_button_redirect_url=>'f?p=&APP_ID.:83:&APP_SESSION.::&DEBUG.:83:P83_GAME_ID:&P81_GAME_ID.'
 ,p_button_condition=>'P81_CAN_PLAY'
 ,p_button_condition2=>'Y'
 ,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
-,p_icon_css_classes=>'fa-flag'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000081011)
+,p_button_sequence=>30
+,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
+,p_button_name=>'SPAWN'
+,p_static_id=>'spawn'
+,p_show_as_disabled=>false
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'Spawn'
+,p_button_position=>'NEXT'
+,p_icon_css_classes=>'fa-random'
+,p_button_execute_validations=>'N'
+,p_button_redirect_url=>'f?p=&APP_ID.:85:&APP_SESSION.::&DEBUG.:85:P85_GAME_ID:&P81_GAME_ID.'
+,p_button_condition=>'P81_CAN_PLAY'
+,p_button_condition2=>'Y'
+,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000081012)
+,p_button_sequence=>40
+,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
+,p_button_name=>'NEW_ROUND'
+,p_static_id=>'new-round'
+,p_show_as_disabled=>false
+,p_button_action=>'REDIRECT_URL'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'New round'
+,p_button_position=>'NEXT'
+,p_icon_css_classes=>'fa-refresh'
+,p_button_execute_validations=>'N'
+,p_button_redirect_url=>'javascript:vwGame.newRound();'
+,p_button_condition=>'P81_CAN_PLAY'
+,p_button_condition2=>'Y'
+,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000081013)
+,p_button_sequence=>45
+,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
+,p_button_name=>'PRINT'
+,p_static_id=>'print'
+,p_show_as_disabled=>false
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'Print'
+,p_button_position=>'NEXT'
+,p_icon_css_classes=>'fa-print'
+,p_button_execute_validations=>'N'
+,p_button_redirect_url=>'f?p=&APP_ID.:75:&APP_SESSION.::&DEBUG.:75:P75_GAME:&P81_CODE.'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000081014)
+,p_button_sequence=>47
+,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
+,p_button_name=>'FEEDBACK'
+,p_static_id=>'feedback'
+,p_show_as_disabled=>false
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'Add feedback'
+,p_button_position=>'NEXT'
+,p_icon_css_classes=>'fa-comment-o'
+,p_button_execute_validations=>'N'
+,p_button_redirect_url=>'f?p=&APP_ID.:88:&APP_SESSION.::&DEBUG.:88:P88_GAME_ID:&P81_GAME_ID.'
+,p_button_condition=>'P81_GAME_ID'
+,p_button_condition_type=>'ITEM_IS_NOT_NULL'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(71000000081015)
+,p_button_sequence=>50
+,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
+,p_button_name=>'END_GAME'
+,p_static_id=>'end-game'
+,p_show_as_disabled=>false
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'End game'
+,p_button_position=>'NEXT'
+,p_icon_css_classes=>'fa-flag-checkered'
+,p_button_execute_validations=>'N'
+,p_button_redirect_url=>'f?p=&APP_ID.:84:&APP_SESSION.::&DEBUG.:84:P84_GAME_ID:&P81_GAME_ID.'
+,p_button_condition=>'P81_IS_HOST'
+,p_button_condition2=>'Y'
+,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(71000000081016)
@@ -476,63 +950,6 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
 );
 wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000081015)
-,p_button_sequence=>50
-,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
-,p_button_name=>'END_GAME'
-,p_static_id=>'end-game'
-,p_show_as_disabled=>false
-,p_button_action=>'REDIRECT_PAGE'
-,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
-,p_button_template_id=>4075790603270660137
-,p_button_image_alt=>'End game'
-,p_button_position=>'NEXT'
-,p_button_redirect_url=>'f?p=&APP_ID.:84:&APP_SESSION.::&DEBUG.:84:P84_GAME_ID:&P81_GAME_ID.'
-,p_button_execute_validations=>'N'
-,p_button_condition=>'P81_IS_HOST'
-,p_button_condition2=>'Y'
-,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
-,p_icon_css_classes=>'fa-flag-checkered'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000081014)
-,p_button_sequence=>47
-,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
-,p_button_name=>'FEEDBACK'
-,p_static_id=>'feedback'
-,p_show_as_disabled=>false
-,p_button_action=>'REDIRECT_PAGE'
-,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
-,p_button_template_id=>4075790603270660137
-,p_button_image_alt=>'Add feedback'
-,p_button_position=>'NEXT'
-,p_button_redirect_url=>'f?p=&APP_ID.:88:&APP_SESSION.::&DEBUG.:88:P88_GAME_ID:&P81_GAME_ID.'
-,p_button_execute_validations=>'N'
-,p_button_condition=>'P81_GAME_ID'
-,p_button_condition_type=>'ITEM_IS_NOT_NULL'
-,p_icon_css_classes=>'fa-comment-o'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000081009)
-,p_button_sequence=>10
-,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
-,p_button_name=>'JOIN'
-,p_static_id=>'join'
-,p_show_as_disabled=>false
-,p_button_action=>'REDIRECT_PAGE'
-,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
-,p_button_template_id=>4075790603270660137
-,p_button_is_hot=>'Y'
-,p_button_image_alt=>'Join game'
-,p_button_position=>'NEXT'
-,p_button_redirect_url=>'f?p=&APP_ID.:83:&APP_SESSION.::&DEBUG.:83:P83_GAME_ID:&P81_GAME_ID.'
-,p_button_execute_validations=>'N'
-,p_button_condition=>'P81_CAN_JOIN'
-,p_button_condition2=>'Y'
-,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
-,p_icon_css_classes=>'fa-sign-in'
-);
-wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(71000000081017)
 ,p_button_sequence=>5
 ,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
@@ -544,214 +961,8 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_template_id=>4075790603270660137
 ,p_button_image_alt=>'Games'
 ,p_button_position=>'PREVIOUS'
+,p_button_execute_validations=>'N'
 ,p_button_redirect_url=>'f?p=&APP_ID.:80:&APP_SESSION.::&DEBUG.:::'
-,p_button_execute_validations=>'N'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000081012)
-,p_button_sequence=>40
-,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
-,p_button_name=>'NEW_ROUND'
-,p_static_id=>'new-round'
-,p_show_as_disabled=>false
-,p_button_action=>'REDIRECT_URL'
-,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
-,p_button_template_id=>4075790603270660137
-,p_button_is_hot=>'Y'
-,p_button_image_alt=>'New round'
-,p_button_position=>'NEXT'
-,p_button_redirect_url=>'javascript:vwGame.newRound();'
-,p_button_execute_validations=>'N'
-,p_button_condition=>'P81_CAN_PLAY'
-,p_button_condition2=>'Y'
-,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
-,p_icon_css_classes=>'fa-refresh'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000081013)
-,p_button_sequence=>45
-,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
-,p_button_name=>'PRINT'
-,p_static_id=>'print'
-,p_show_as_disabled=>false
-,p_button_action=>'REDIRECT_PAGE'
-,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
-,p_button_template_id=>4075790603270660137
-,p_button_image_alt=>'Print'
-,p_button_position=>'NEXT'
-,p_button_redirect_url=>'f?p=&APP_ID.:75:&APP_SESSION.::&DEBUG.:75:P75_GAME:&P81_CODE.'
-,p_button_execute_validations=>'N'
-,p_icon_css_classes=>'fa-print'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(71000000081011)
-,p_button_sequence=>30
-,p_button_plug_id=>wwv_flow_imp.id(71000000081002)
-,p_button_name=>'SPAWN'
-,p_static_id=>'spawn'
-,p_show_as_disabled=>false
-,p_button_action=>'REDIRECT_PAGE'
-,p_button_template_options=>'#DEFAULT#:t-Button--iconLeft'
-,p_button_template_id=>4075790603270660137
-,p_button_image_alt=>'Spawn'
-,p_button_position=>'NEXT'
-,p_button_redirect_url=>'f?p=&APP_ID.:85:&APP_SESSION.::&DEBUG.:85:P85_GAME_ID:&P81_GAME_ID.'
-,p_button_execute_validations=>'N'
-,p_button_condition=>'P81_CAN_PLAY'
-,p_button_condition2=>'Y'
-,p_button_condition_type=>'VAL_OF_ITEM_IN_COND_EQ_COND2'
-,p_icon_css_classes=>'fa-random'
-);
-wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(71000000081020)
-,p_branch_action=>'f?p=&APP_ID.:80:&APP_SESSION.::&DEBUG.:::&success_msg=#SUCCESS_MSG#'
-,p_branch_point=>'AFTER_PROCESSING'
-,p_branch_type=>'REDIRECT_URL'
-,p_branch_when_button_id=>wwv_flow_imp.id(71000000081016)
-,p_branch_sequence=>10
-);
-wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(71000000081021)
-,p_branch_action=>'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.::P81_CODE:&P81_CODE.&success_msg=#SUCCESS_MSG#'
-,p_branch_point=>'AFTER_PROCESSING'
-,p_branch_type=>'REDIRECT_URL'
-,p_branch_sequence=>20
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000081007)
-,p_name=>'P81_CAN_JOIN'
-,p_item_sequence=>50
-,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
-,p_source_type=>'ALWAYS_NULL'
-,p_display_as=>'NATIVE_HIDDEN'
-,p_lov_display_extra=>'NO'
-,p_protection_level=>'S'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000081006)
-,p_name=>'P81_CAN_PLAY'
-,p_item_sequence=>40
-,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
-,p_source_type=>'ALWAYS_NULL'
-,p_display_as=>'NATIVE_HIDDEN'
-,p_lov_display_extra=>'NO'
-,p_protection_level=>'S'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000081003)
-,p_name=>'P81_CODE'
-,p_item_sequence=>10
-,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
-,p_source_type=>'ALWAYS_NULL'
-,p_display_as=>'NATIVE_HIDDEN'
-,p_lov_display_extra=>'NO'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'N')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000081004)
-,p_name=>'P81_GAME_ID'
-,p_item_sequence=>20
-,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
-,p_source_type=>'ALWAYS_NULL'
-,p_display_as=>'NATIVE_HIDDEN'
-,p_lov_display_extra=>'NO'
-,p_protection_level=>'S'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000081008)
-,p_name=>'P81_IS_HOST'
-,p_item_sequence=>60
-,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
-,p_source_type=>'ALWAYS_NULL'
-,p_display_as=>'NATIVE_HIDDEN'
-,p_lov_display_extra=>'NO'
-,p_protection_level=>'S'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000081005)
-,p_name=>'P81_TITLE'
-,p_item_sequence=>30
-,p_item_plug_id=>wwv_flow_imp.id(71000000081001)
-,p_source_type=>'ALWAYS_NULL'
-,p_display_as=>'NATIVE_HIDDEN'
-,p_lov_display_extra=>'NO'
-,p_protection_level=>'S'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'Y')).to_clob
-);
-wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081022)
-,p_process_sequence=>10
-,p_process_point=>'ON_DEMAND'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'ACT'
-,p_static_id=>'act'
-,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'begin',
-'  vw_game_api.act(to_number(apex_application.g_x01), apex_application.g_x02,',
-'                  to_number(apex_application.g_x03), to_number(apex_application.g_x04));',
-'  vw_game_api.print_board_json(:P81_GAME_ID, null);',
-'exception when others then',
-'  rollback;',
-'  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
-'end;'))
-,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000081022
-);
-wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081026)
-,p_process_sequence=>20
-,p_process_point=>'ON_DEMAND'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'BOARD'
-,p_static_id=>'board'
-,p_process_sql_clob=>'vw_game_api.print_board_json(:P81_GAME_ID, to_number(apex_application.g_x01));'
-,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000081026
-);
-wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081019)
-,p_process_sequence=>30
-,p_process_point=>'AFTER_SUBMIT'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'Delete game'
-,p_static_id=>'delete-game'
-,p_process_sql_clob=>'vw_game_api.delete_game(:P81_GAME_ID);'
-,p_process_clob_language=>'PLSQL'
-,p_process_error_message=>'#SQLERRM_TEXT#'
-,p_error_display_location=>'INLINE_IN_NOTIFICATION'
-,p_process_when=>'DELETE_GAME'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
-,p_process_success_message=>'Game deleted.'
-,p_internal_uid=>71000000081019
-);
-wwv_flow_imp_page.create_page_process(
- p_id=>wwv_flow_imp.id(71000000081025)
-,p_process_sequence=>15
-,p_process_point=>'ON_DEMAND'
-,p_process_type=>'NATIVE_PLSQL'
-,p_process_name=>'GACT'
-,p_static_id=>'gact'
-,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'begin',
-'  vw_game_api.game_act(:P81_GAME_ID, apex_application.g_x02,',
-'                       to_number(apex_application.g_x03), to_number(apex_application.g_x01));',
-'  vw_game_api.print_board_json(:P81_GAME_ID, null);',
-'exception when others then',
-'  rollback;',
-'  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
-'end;'))
-,p_process_clob_language=>'PLSQL'
-,p_internal_uid=>71000000081025
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(71000000081018)
@@ -776,7 +987,59 @@ wwv_flow_imp_page.create_page_process(
 '  end if;',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_internal_uid=>71000000081018
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000081019)
+,p_process_sequence=>30
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Delete game'
+,p_static_id=>'delete-game'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'vw_game_api.delete_game(:P81_GAME_ID);'))
+,p_process_clob_language=>'PLSQL'
+,p_process_error_message=>'#SQLERRM_TEXT#'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when=>'DELETE_GAME'
+,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_success_message=>'Game deleted.'
+,p_internal_uid=>71000000081019
+);
+wwv_flow_imp_page.create_page_branch(
+ p_id=>wwv_flow_imp.id(71000000081020)
+,p_branch_action=>'f?p=&APP_ID.:80:&APP_SESSION.::&DEBUG.:::&success_msg=#SUCCESS_MSG#'
+,p_branch_point=>'AFTER_PROCESSING'
+,p_branch_type=>'REDIRECT_URL'
+,p_branch_when_button_id=>wwv_flow_imp.id(71000000081016)
+,p_branch_sequence=>10
+);
+wwv_flow_imp_page.create_page_branch(
+ p_id=>wwv_flow_imp.id(71000000081021)
+,p_branch_action=>'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.::P81_CODE:&P81_CODE.&success_msg=#SUCCESS_MSG#'
+,p_branch_point=>'AFTER_PROCESSING'
+,p_branch_type=>'REDIRECT_URL'
+,p_branch_sequence=>20
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000081022)
+,p_process_sequence=>10
+,p_process_point=>'ON_DEMAND'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'ACT'
+,p_static_id=>'act'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'begin',
+'  vw_game_api.act(to_number(apex_application.g_x01), apex_application.g_x02,',
+'                  to_number(apex_application.g_x03), to_number(apex_application.g_x04), to_number(apex_application.g_x05));',
+'  vw_game_api.print_board_json(:P81_GAME_ID, null);',
+'exception when others then',
+'  rollback;',
+'  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_internal_uid=>71000000081022
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(71000000081023)
@@ -813,6 +1076,37 @@ wwv_flow_imp_page.create_page_process(
 'end;'))
 ,p_process_clob_language=>'PLSQL'
 ,p_internal_uid=>71000000081024
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000081025)
+,p_process_sequence=>15
+,p_process_point=>'ON_DEMAND'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'GACT'
+,p_static_id=>'gact'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'begin',
+'  vw_game_api.game_act(:P81_GAME_ID, apex_application.g_x02,',
+'                       to_number(apex_application.g_x03), to_number(apex_application.g_x01));',
+'  vw_game_api.print_board_json(:P81_GAME_ID, null);',
+'exception when others then',
+'  rollback;',
+'  htp.prn(''{"error":'' || apex_json.stringify(regexp_replace(sqlerrm, ''^ORA-[0-9]+: '')) || ''}'');',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_internal_uid=>71000000081025
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(71000000081026)
+,p_process_sequence=>20
+,p_process_point=>'ON_DEMAND'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'BOARD'
+,p_static_id=>'board'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'vw_game_api.print_board_json(:P81_GAME_ID, to_number(apex_application.g_x01));'))
+,p_process_clob_language=>'PLSQL'
+,p_internal_uid=>71000000081026
 );
 wwv_flow_imp.component_end;
 end;

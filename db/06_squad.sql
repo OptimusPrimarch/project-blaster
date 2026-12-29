@@ -84,7 +84,8 @@ create or replace package vw_squad_api as
   procedure print_squad (p_share_code in varchar2);
   procedure print_my_squads;
   -- One knight's card (no edit link), for the game board.
-  function knight_card_html (p_knight_id in number) return clob;
+  -- p_weapons N leaves the weapons out (the game board shows them as buttons).
+  function knight_card_html (p_knight_id in number, p_weapons in varchar2 default 'Y') return clob;
 
 end vw_squad_api;
 /
@@ -543,7 +544,7 @@ create or replace package body vw_squad_api as
     return l;
   end preview_html;
 
-  function knight_card (k in vw_knight_v%rowtype, p_edit_url in varchar2) return clob is
+  function knight_card (k in vw_knight_v%rowtype, p_edit_url in varchar2, p_weapons in varchar2 default 'Y') return clob is
     l clob;
     function slot_item (p_slot varchar2, p_n number) return number is
       l_id number;
@@ -567,8 +568,9 @@ create or replace package body vw_squad_api as
       || '</header>'
       || stat_table(k.spd, k.bod, k.mnd, k.wil, k.sig, k.arm, k.wounds, k.ap, k.bonus_attribute_code)
       || '<ul class="vw-gear">'
-      || gear_line('Primary', slot_item('PRIMARY', 1)) || gear_line('Combo', slot_item('PRIMARY', 2))
-      || gear_line('Secondary', slot_item('SECONDARY', 1)) || gear_line('Melee', slot_item('MELEE', 1))
+      || case when p_weapons = 'Y' then
+           gear_line('Primary', slot_item('PRIMARY', 1)) || gear_line('Combo', slot_item('PRIMARY', 2))
+           || gear_line('Secondary', slot_item('SECONDARY', 1)) || gear_line('Melee', slot_item('MELEE', 1)) end
       || gear_line('Equipment', slot_item('EQUIPMENT', 1)) || gear_line('Equipment', slot_item('EQUIPMENT', 2))
       || gear_line('Order', slot_item('ORDER', 1))
       || always_lines(k.class_id)
@@ -576,11 +578,11 @@ create or replace package body vw_squad_api as
     return l;
   end knight_card;
 
-  function knight_card_html (p_knight_id in number) return clob is
+  function knight_card_html (p_knight_id in number, p_weapons in varchar2 default 'Y') return clob is
     k vw_knight_v%rowtype;
   begin
     select * into k from vw_knight_v where knight_id = p_knight_id;
-    return knight_card(k, null);
+    return knight_card(k, null, p_weapons);
   exception when no_data_found then
     return '<p class="vw-hint">This knight was deleted from its squad.</p>';
   end knight_card_html;

@@ -167,7 +167,9 @@ is finished first). **Done** ends it: PINNED, STUNNED and BLIND lose 1 token. **
 turns Ready into Spent (a HORDE model needs a token; a reaction against a STRIKE is free and needs no tap). **&#8634;** sets
 a model back to Ready. **Overwatch +N** takes the OVERWATCH action (2 tokens for a Knight, 3 with Order of the Vigilant,
 1 for others, none for a HORDE model without WATCHER; the +/- buttons adjust by one). Unused tokens are removed when the
-model next activates (rulebook 3.3). **Kill** (enemies) removes the front model and the next steps up at full wounds;
+model next activates (rulebook 3.3). **Damage** and **Heal** open a panel: tap +1, +3, +5 and +10 (they add up), then **Submit**,
+which is one change. **Kill** (enemies, in the same panel) slays the model whatever its wounds. A weapon's button opens its
+profile; the tabs at the top switch between the model's weapons.
 **Undo** shows for 8 seconds after each change (only the player who tapped, within 2 minutes, and only if nobody changed
 the board since; table `VW_GAME_UNDO`).
 
@@ -184,7 +186,9 @@ checklist with **Start round N+1**. **Place smoke** adds a template with SMOKE X
 
 Board rules applied automatically (rulebook 6.5, 13.1): a knight at 0 wounds is DOWNED; damage while Downed makes it a
 casualty; healing a Downed knight is First Aid (1 wound, Ready becomes Spent); at New Round, Downed knights become casualties.
-Enemy groups lose a model each time the front model runs out of wounds. Any player in the game can change any model.
+Each model of an enemy group has its own wounds and conditions (`VW_GAME_MEMBER`, `VW_GAME_MEMBER_CONDITION`): tap **Models** on
+the group's card for the list. Damage beyond a model's wounds is lost, it does not reach the next model. The group activates
+as one; each model with a token makes its own activation test. `vw_game_api.ensure_members` makes missing rows. Any player in the game can change any model.
 
 The page generator also rewrites the existing pages in its own (equivalent) format. After running it, restore the pages you
 did not mean to change from git, then import, then export.
