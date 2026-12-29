@@ -42,6 +42,7 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `61_single_target_damage.sql` | All the wounds of an attack go to its target and extra wounds are lost; a Knight always goes DOWNED before it is a CASUALTY (Sections 6.1, 6.4, 6.5, 2 Quick Reference cards, dictionary). Exact-text replaces, safe to re-run. | Yes |
 | `62_flame_blast.sql` | BLAST values for the 7 flame and fusion weapons; ANTI-(X), BLAST (X) and teardrop TEMPLATE rules, and the sections and Quick Reference cards that assumed an attack roll or a DODGE contest. Exact-text replaces, safe to re-run. | Yes |
 | `63_sniper_medic_weapons.sql` | HEAVY on the HAMR Precision Rifle and Laser Executor; Execution Pistol to BRUTAL 2, PEN 2 and no Recon armor; HAMR Scoped Carbine for Recon Medics (Changes 22 to 24). Safe to re-run. | Yes |
+| `64_class_armor_limit.sql` | A class can be limited to one armor for an item (`VW_ITEM_ALLOWED_CLASS.ARMOR_ITEM_ID`); HAMR Carbine for Medics in Recon armor only (Change 25). On an existing database, run it before `04_views.sql` and `06_squad.sql`. Safe to re-run. | Yes |
 
 ## Run it in APEX (first time)
 
@@ -138,7 +139,7 @@ The generator stops on any trait token it can't match to a term, so typos are ca
 
 - **One vocabulary table.** `VW_TERM` holds every rules word: traits, keywords, conditions, actions, munition types and concepts. `VW_TERM_ALIAS` maps other spellings (FLY, ANTI-INF, STAGGER) to the canonical code.
 - **Typed trait values.** A trait row stores a number, another term, an attribute, or a nested trait (`parent_id`). The `(X)` is never stored in text. The views rebuild the printed label (`SWEEP 3"`, `ANTI-INFANTRY`, `AURA (ACCURATE 1)`).
-- **"No rows" means "no restriction".** An item with no `VW_ITEM_ALLOWED_CLASS` rows is open to every class. The same applies to required armor.
+- **"No rows" means "no restriction".** An item with no `VW_ITEM_ALLOWED_CLASS` rows is open to every class. The same applies to required armor. A row with `ARMOR_ITEM_ID` set allows the class only with that armor.
 - **Audit.** Every table has `CREATED_BY/AT`, `UPDATED_BY/AT` and `ROW_VERSION`. Catalog and rules tables also log column-level changes to `VW_CHANGE_LOG`, which will feed the errata page. Game tables are not logged; `ROW_VERSION` catches two players editing the same model at once.
 
 ## Short link (GitHub Pages)

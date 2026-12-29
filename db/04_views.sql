@@ -165,7 +165,14 @@ select i.item_id, i.item_type, f.code faction_code, f.name faction_name,
              where ic.item_id = i.item_id), 'Any') allowed_classes,
        nvl((select listagg(ai.name, ', ') within group (order by ai.name)
               from vw_item_required_armor ra join vw_item ai on ai.item_id = ra.armor_item_id
-             where ra.item_id = i.item_id), 'Any') required_armor,
+             where ra.item_id = i.item_id), 'Any')
+         -- A class limited to one armor for this item, e.g. "Recon, Tactical (Medic: Recon only)".
+         -- It is shown here, not in allowed_classes, because the Armory filters on the class names.
+         || (select listagg(' (' || c.name || ': ' || ca.name || ' only)') within group (order by c.sort_order)
+               from vw_item_allowed_class ic
+               join vw_class c on c.class_id = ic.class_id
+               join vw_item ca on ca.item_id = ic.armor_item_id
+              where ic.item_id = i.item_id) required_armor,
        i.status
   from vw_item i
   join vw_faction f on f.faction_id = i.faction_id

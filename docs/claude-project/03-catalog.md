@@ -82,7 +82,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Knight classes,
 | Fusion Pistol | Voidwatch | SECONDARY | ANTI-ARMOR, ANTI-MONSTER, BLAST 3, PEN 3, TEMPLATE (S) |  | Any | Recon, Reinforced, Tactical |
 | Grenade Launcher | Voidwatch | PRIMARY | COMBO, INDIRECT, MUNITIONS (GRENADE), RANGE 24" |  | Gunfighter | Reinforced, Tactical |
 | HAMR A.R. | Voidwatch | PRIMARY | BRUTAL 1, SWEEP 3" |  | Gunfighter, Engineer, Commander | Tactical |
-| HAMR Carbine | Voidwatch | PRIMARY | BRUTAL 1, SWEEP 2" |  | Scout, Sharpshooter, Commander | Recon, Tactical |
+| HAMR Carbine | Voidwatch | PRIMARY | BRUTAL 1, SWEEP 2" |  | Scout, Sharpshooter, Medic, Commander | Recon, Tactical (Medic: Recon only) |
 | HAMR D.M.R. | Voidwatch | PRIMARY | BRUTAL 1, HEADSHOT |  | Gunfighter, Sharpshooter, Commander | Tactical |
 | HAMR H.M.G. | Voidwatch | PRIMARY | ANTI-INFANTRY, BRUTAL 1, COMBO, SWEEP 3" |  | Heavy Gunner | Breacher, Reinforced |
 | HAMR Heavy Pistol | Voidwatch | SECONDARY | BRUTAL 1, PEN 1, RANGE 12" |  | Close Assault, Guardian, Medic, Zealot | Recon, Tactical |
