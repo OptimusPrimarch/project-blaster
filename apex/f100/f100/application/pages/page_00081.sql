@@ -389,7 +389,14 @@ wwv_flow_imp_page.create_page(
 '',
 '.vw-joincode { position: relative; gap: 4px 14px; }',
 '.vw-joincode b { margin-left: 4px; font: 700 1.9rem/1.1 monospace; letter-spacing: .14em; color: #ff6a13; }',
-'.vw-joincode input { flex: none; }'))
+'.vw-joincode input { flex: none; }',
+'.vw-tools .vw-pwb { border-color: #ff6a13; color: #ff6a13; font-weight: 700; }',
+'.vw-pw { list-style: none; margin: 0 0 8px; padding: 0; }',
+'.vw-pw > li { padding: 7px 0; border-top: 1px solid var(--ut-component-border-color, #e6e6e6); line-height: 1.4; }',
+'.vw-pw-s { margin-left: 6px; color: #ff6a13; font-weight: 700; white-space: nowrap; }',
+'.vw-pw-tn { margin: 0 0 6px; line-height: 1.5; }',
+'.vw-pw-tn > b { margin-right: 6px; font-size: 1.15rem; }',
+'.vw-pw-stop { margin: 0 0 6px; padding-left: 8px; border-left: 3px solid #b3261e; font-weight: 600; }'))
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
 ,p_help_text=>'The shared board. Everyone in the game sees the same models; tap to change wounds, activation, Overwatch tokens and conditions. The board updates by itself every few seconds.'
