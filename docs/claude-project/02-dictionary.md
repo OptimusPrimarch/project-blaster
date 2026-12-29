@@ -1,6 +1,6 @@
 # Voidwatch dictionary
 
-_Exported from the live Voidwatch TacNET database on 2026-12-26. Every rules term (UPPERCASE in the rulebook) with its definition. Aliases are other spellings that mean the same term; LEGACY aliases are old names. The app is the source of truth: if this file and the app disagree, the app wins._
+_Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules term (UPPERCASE in the rulebook) with its definition. Aliases are other spellings that mean the same term; LEGACY aliases are old names. The app is the source of truth: if this file and the app disagree, the app wins._
 
 
 ## Actions
@@ -25,7 +25,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-26. Every rules ter
 | AP | Action points. A model spends AP on actions during its activation; unused AP is lost when it ends. Most models have 2 AP; Knights and elite enemies have 3. A model that reacts before activating loses 1 AP from that activation. |  |
 | ARM | Combat stat: damage reduction. Subtract the target's ARM from the hits before you apply wounds. Grunts have ARM 0-1, elites 2, armored troops 3. (Section 1.1, 6) |  |
 | BODY | Attribute (BOD): physical toughness. The TN for tests to resist BURNED damage and harsh environments, and for feats of strength. Also the scatter TN for LOBBED weapons. (Section 1.2) | BOD (abbrev) |
-| CASUALTY | A model removed from play. A DOWNED model becomes a CASUALTY when it takes any damage, or at the end of the round if it is still DOWNED. An enemy model at 0 wounds becomes a CASUALTY at once: enemy models are never DOWNED. (Section 6.5, 13.1) |  |
+| CASUALTY | A model removed from play. A DOWNED model becomes a CASUALTY when it takes damage from a later attack or effect, or at the end of the round if it is still DOWNED. An enemy model at 0 wounds becomes a CASUALTY at once: enemy models are never DOWNED. (Section 6.5, 13.1) |  |
 | DISADVANTAGE (X) | Roll X extra dice along with the standard 4, then remove X dice: criticals first, then single successes, then failed dice. Count successes from the rest. ADVANTAGE and DISADVANTAGE on the same roll cancel one for one. |  |
 | GROUP ATTACK | 1 attack roll for 2 or more models in a SWARM group that attack the same target with the same weapon. Roll 2 more dice for each attacker after the first. All the dice count, in a contest and for hits. The target can make only 1 reaction. If it wins the contest with a STRIKE, remove the 2 worst dice from the group's roll for each attacker that becomes a CASUALTY; the others still attack. If it wins with a DODGE, the attack misses only if it leaves the range of every attacker. Subtract ARM once. Not for BLAST weapons. (Section 13.2) |  |
 | MIND | Attribute (MND): mental and electronic skill. The TN for tests to resist hacking, jamming and sensor disruption (TARGETED, HACKED, JAMMED), and for awareness tests. The channeling TN for hacking, tech abilities and studied arcane powers. (Section 1.2) | MND (abbrev) |
@@ -44,7 +44,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-26. Every rules ter
 |---|---|---|
 | BLIND | Cannot make ranged attacks. | BLINDED (verb) |
 | BURNED | On activation, make a BODY test. Fail: 1 wound per BURNED token (bypasses ARM). Pass: no wounds. Remove one token after the test either way. |  |
-| DOWNED | Cannot activate, react, or be affected by conditions. May be targeted: any damage makes it a CASUALTY. |  |
+| DOWNED | Cannot activate, react, or be affected by conditions. May be targeted: any damage from a later attack or effect makes it a CASUALTY. |  |
 | HACKED | Must pass a MIND test or become BLIND and PINNED. Only affects models with the HACKABLE keyword. |  |
 | HUNKERED | Dug in behind its armor (HUNKER, taken in place of REPOSITION). It treats its ARM as 1 higher, and its height does not change. |  |
 | INSPIRED | ADVANTAGE 1 on WILL tests and WILL contests made to resist effects (fear, suppression, psychic powers). Does not apply to Channel rolls. |  |

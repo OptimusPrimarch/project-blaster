@@ -1,6 +1,6 @@
 # Voidwatch rulebook
 
-_Exported from the live Voidwatch TacNET database on 2026-12-26. Every published section, in order, with the live tables filled in. The app is the source of truth: if this file and the app disagree, the app wins._
+_Exported from the live Voidwatch TacNET database on 2026-12-29. Every published section, in order, with the live tables filled in. The app is the source of truth: if this file and the app disagree, the app wins._
 
 ## Contents
 
@@ -420,7 +420,7 @@ A rear arc reaction has DISADVANTAGE 1, for the haste and confusion of a threat 
 | 4 | Count the hits. A die equal to the TN is a critical: 2 hits. |
 | 5 | Apply weapon keywords that change hits or ARM, such as HEADSHOT and PEN. |
 | 6 | Subtract the target's ARM from the hits. The remaining hits are wounds. If at least 1 wound remains, add the weapon's BRUTAL wounds. |
-| 7 | Apply the wounds. A model at 0 wounds is DOWNED. Any further damage to a DOWNED model makes it a CASUALTY. |
+| 7 | Apply the wounds to the target (Section 6.4). A model at 0 wounds is DOWNED, and extra wounds are lost (Section 6.5). |
 
 ### 6.2 Ranged Attacks
 
@@ -439,11 +439,11 @@ A rear arc reaction has DISADVANTAGE 1, for the haste and confusion of a threat 
 
 ### 6.4 Applying Damage
 
-Subtract the target's ARM from the hits. Each hit that remains deals 1 wound. Only the BRUTAL keyword makes a weapon deal extra damage.
+Subtract the target's ARM from the hits. Each hit that remains deals 1 wound to the target. Only the BRUTAL keyword makes a weapon deal extra damage. All the wounds go to the target, even if it is in a group. If the target takes more wounds than it has left, the extra wounds are lost. An attack affects more than 1 model only if a keyword says so (SWEEP, CLEAVE, TEMPLATE or BLAST).
 
 ### 6.5 Downed & Casualties
 
-A model at 0 wounds is DOWNED. A DOWNED model cannot activate or react, and conditions do not affect it. It stays on the table and can be targeted. Any damage to a DOWNED model makes it a CASUALTY: remove it from play.
+A model at 0 wounds is DOWNED. A DOWNED model cannot activate or react, and conditions do not affect it. It stays on the table and can be targeted. The attack or effect that makes a model DOWNED cannot also make it a CASUALTY. Any damage from a later attack or effect makes a DOWNED model a CASUALTY: remove it from play.
 
 At the end of each round, every model that is still DOWNED becomes a CASUALTY.
 
@@ -590,7 +590,7 @@ Tokens on the model's base track its conditions. A model can have more than one 
 | PRONE | Lying flat. For LoS, this model's volume is only as tall as its base, so low terrain can hide it. It cannot ADVANCE or DODGE. It moves with REPOSITION, which can also make it stand up. | REPOSITION | REPOSITION |
 | HUNKERED | Dug in behind its armor (HUNKER, taken in place of REPOSITION). It treats its ARM as 1 higher, and its height does not change. | HUNKER | Taking any other action. A reaction removes it only if the model moves as part of that reaction. |
 | BLIND | Cannot make ranged attacks. | Flashbangs, gas, abilities, blinding weapons | Remove one BLIND token at the end of activation. |
-| DOWNED | Cannot activate, react, or be affected by conditions. May be targeted: any damage makes it a CASUALTY. | Reduced to 0 wounds | First Aid (INTERACT by a friendly model). Otherwise it becomes a CASUALTY at the end of the round. |
+| DOWNED | Cannot activate, react, or be affected by conditions. May be targeted: any damage from a later attack or effect makes it a CASUALTY. | Reduced to 0 wounds | First Aid (INTERACT by a friendly model). Otherwise it becomes a CASUALTY at the end of the round. |
 | INSPIRED | ADVANTAGE 1 on WILL tests and WILL contests made to resist effects (fear, suppression, psychic powers). Does not apply to Channel rolls. | INSPIRING (X) | Leaving the INSPIRING range |
 | TARGETED | All incoming attacks gain ADVANTAGE 1. This model loses SHROUD and cannot gain it. | Hackers, spotters, abilities, DETECT (X) | MIND test passed when activated. |
 | SHROUD | Concealed: this model cannot be the target of a ranged attack, and enemies cannot react to it unless its own action breaks SHROUD. It gains +1 ARM against BLAST. Firing a non-SILENT weapon breaks SHROUD, and TARGETED removes it. Only models with STEALTH can gain SHROUD: they deploy with it, and regain it by ending an action in cover and not in an enemy's melee range. A camo marker may stand in for the model while it is hidden. | STEALTH: deploys with it; regained by ending an action in cover, out of every enemy's melee range | Firing a non-SILENT weapon, or gaining TARGETED. |
@@ -924,6 +924,7 @@ A test passes with 1 success, unless the rule asks for more.
 4. Count the hits. A die equal to the TN is 2 hits.
 5. Subtract the target's ARM from the hits. PEN lowers ARM first.
 6. Each hit that is left is 1 wound. If there is at least 1, add the weapon's BRUTAL wounds.
+7. All the wounds go to the target. Extra wounds are lost.
 
 | Situation | Change |
 |---|---|
@@ -990,7 +991,8 @@ HORDE models react only to a STRIKE, or with an OVERWATCH token.
 ### Downed and First Aid
 
 - A Knight at 0 wounds is DOWNED. It cannot activate or react.
-- Any damage to a DOWNED model makes it a CASUALTY.
+- Extra wounds from the attack that made it DOWNED are lost.
+- Any damage from a later attack or effect makes a DOWNED model a CASUALTY.
 - **First Aid:** a friendly model within 1" takes the INTERACT action. No test is needed. The Knight returns to 1 wound.
 - **HEALING:** restores 1 wound for each success, minimum 1.
 - At the end of the round, every model that is still DOWNED becomes a CASUALTY.
