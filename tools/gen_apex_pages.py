@@ -6,7 +6,7 @@ Usage:  python3 -I tools/gen_apex_pages.py        (then: tools/apex_app.py impor
 Pages are described as data below (mostly classic reports with a Smart Filters
 search bar, over the VW_*_V views). The generator writes one page_NNNNN.sql per page, adds the pages to
 install.sql and the navigation menu, and writes the global page (page 0) with
-the rules-term popup script (apex/src/vw-terms.js/.css).
+the scripts for every page (apex/src: vw-terms, vw-mobile, vw-saved, vw-back).
 
 Edit the page here, regenerate, import. Pages built in the App Builder instead
 are kept as they are: export them with tools/apex_app.py export.
@@ -275,6 +275,11 @@ def global_page():
     p.static_region('Mobile Menu Fix', f'<style>\n{mobile_css}</style>\n<script>\n{mobile}</script>', 8990)
     p.plsql_region('Rules Term Data', 'vw_fmt.print_terms_js;', 9010)
     p.static_region('Saved Message', f'<script>\n{saved}</script>', 9020)
+    back = open(os.path.join('apex', 'src', 'vw-back.js'), encoding='utf-8').read()
+    back_css = open(os.path.join('apex', 'src', 'vw-back.css'), encoding='utf-8').read()
+    assert '&' not in back + back_css, 'no & in page source (APEX substitution)'
+    p.plsql_region('Back To Game', 'vw_back_to_game;', 9030)
+    p.static_region('Back To Game Script', f'<style>\n{back_css}</style>\n<script>\n{back}</script>', 9040)
     return p
 
 

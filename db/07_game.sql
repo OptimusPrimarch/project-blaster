@@ -154,6 +154,11 @@ create or replace package vw_game_api as
   function  create_game (p_title in varchar2, p_faction_id in number) return varchar2;  -- share code
   procedure join_game (p_game_id in number);
   procedure add_squad (p_game_id in number, p_squad_id in number);
+  -- Join and bring a squad in one step. No squad (null or 0) only joins. A player who already has knights on this
+  -- board brings nothing more, so typing the code again does not double the squad (use add_squad for a second one).
+  procedure join_with_squad (p_game_id in number, p_squad_id in number);
+  -- The squad to offer first: my most recently changed squad that has knights; 0 when there is none.
+  function  default_squad return number;
   procedure add_spawn (p_game_id in number, p_result in varchar2);
   -- p_from_round: the round the player saw when they asked. If the game has moved on, nothing changes (two players
   -- confirming at once must not skip a round). Null skips the check.
@@ -582,6 +587,28 @@ create or replace package body vw_game_api as
     touch(p_game_id);
   exception when no_data_found then fail('Squad not found.');
   end add_squad;
+
+  procedure join_with_squad (p_game_id in number, p_squad_id in number) is
+    l_n number;
+  begin
+    lock_game(p_game_id);
+    join_game(p_game_id);
+    select count(*) into l_n from vw_game_model where game_id = p_game_id and controller = me;
+    if nvl(p_squad_id, 0) <> 0 and l_n = 0 then
+      add_squad(p_game_id, p_squad_id);
+    end if;
+  end join_with_squad;
+
+  function default_squad return number is
+    l number;
+  begin
+    select max(s.squad_id) keep (dense_rank last order by greatest(s.updated_at,
+             (select max(k.updated_at) from vw_knight k where k.squad_id = s.squad_id)))
+      into l
+      from vw_squad s
+     where s.owner = me and exists (select 1 from vw_knight k where k.squad_id = s.squad_id);
+    return nvl(l, 0);
+  end default_squad;
 
   procedure add_spawn (p_game_id in number, p_result in varchar2) is
     l_spent  number := 0;
@@ -1256,6 +1283,79 @@ create or replace package body vw_game_api as
     return case when l is not null then '<ul class="vw-prompts">' || l || '</ul>' end;
   end prompts_html;
 
+  -- Powers panel: what this model can channel now, so nobody has to leave the board to look it up. A model can channel a
+  -- power when its CHANNEL (X) attribute is one the power allows for its side (vw_power_access). Then the things that
+  -- change how it channels or that it commands: DAMPENER, IMBUED, INSPIRING (X) and AURA (X), from its class, unit or gear.
+  -- p_label returns the button text, with the channeling TN. Null when the model has none of these.
+  function powers_html (m vw_game_model%rowtype, p_label out varchar2) return clob is
+    l       clob;
+    l_class number;
+    l_fac   number;
+    l_tn    number;
+    l_tns   varchar2(200);
+    l_n     number;
+  begin
+    if m.knight_id is not null then
+      select max(class_id) into l_class from vw_knight where knight_id = m.knight_id;
+      l_fac := vw_catalog.faction_id('VOIDWATCH');
+    elsif m.unit_id is not null then
+      select max(faction_id) into l_fac from vw_unit where unit_id = m.unit_id;
+    end if;
+
+    for a in (select distinct t.ref_attribute_code code, at.name, at.sort_order
+                from vw_trait_base_v t
+                join vw_term tm on tm.term_id = t.term_id and tm.code = 'CHANNEL (X)'
+                join vw_attribute at on at.attribute_code = t.ref_attribute_code
+               where t.parent_id is null
+                 and (   (t.owner_type = 'CLASS' and t.owner_id = l_class)
+                      or (t.owner_type = 'UNIT' and t.owner_id = m.unit_id)
+                      or (t.owner_type = 'ITEM' and t.owner_id in (select item_id from vw_knight_item where knight_id = m.knight_id)))
+               order by at.sort_order) loop
+      l_tn := attr_value(m, a.name);
+      l_tns := l_tns || case when l_tns is not null then ', ' end || a.name || ' ' || nvl(to_char(l_tn), '?');
+      l := l || ('<p class="vw-pw-tn"><b>' || a.name || ' ' || nvl(to_char(l_tn), '?') || '</b> <span class="vw-sub">'
+        || vw_fmt.chip('CHANNEL') || ' 1 AP: roll 4d10. Under ' || nvl(to_char(l_tn), '?') || ' = 1 success, exactly '
+        || nvl(to_char(l_tn), '?') || ' = 2. Reach the ' || vw_fmt.chip('STRAIN (X)', 'STRAIN') || '.</span></p><ul class="vw-pw">');
+      for p in (select pw.name, pw.strain, pw.sustain, pw.description
+                  from vw_power pw
+                  join vw_power_access pa on pa.power_id = pw.power_id
+                 where pa.faction_id = l_fac and pa.attribute_code = a.code and pw.status = 'ACTIVE'
+                 order by pw.strain nulls first, pw.name) loop
+        l := l || ('<li><b>' || vw_fmt.esc(p.name) || '</b> <span class="vw-pw-s">Strain ' || nvl(to_char(p.strain), '-') || '</span>'
+          || case when p.sustain = 'Y' then ' ' || vw_fmt.chip('SUSTAIN') end
+          || '<div class="vw-rtext">' || vw_fmt.esc(p.description) || '</div></li>');
+      end loop;
+      l := l || '</ul>';
+    end loop;
+    if l_tns is not null then
+      select count(*) into l_n from vw_game_model_condition gc join vw_term t on t.term_id = gc.condition_term_id
+       where gc.game_model_id = m.game_model_id and t.code = 'STUNNED';
+      if l_n > 0 then
+        l := '<p class="vw-pw-stop">' || vw_fmt.chip('STUNNED') || ' Cannot channel during its activation.</p>' || l;
+      end if;
+    end if;
+
+    l_n := 0;
+    for t in (select tv.code, tv.label, tv.definition,
+                     case when tv.owner_type = 'ITEM' then (select i.name from vw_item i where i.item_id = tv.owner_id) end item_name
+                from vw_trait_v tv
+               where tv.parent_id is null
+                 and tv.code in ('DAMPENER', 'IMBUED', 'INSPIRING (X)', 'AURA (X)')
+                 and (   (tv.owner_type = 'CLASS' and tv.owner_id = l_class)
+                      or (tv.owner_type = 'UNIT' and tv.owner_id = m.unit_id)
+                      or (tv.owner_type = 'ITEM' and tv.owner_id in (select item_id from vw_knight_item where knight_id = m.knight_id)))
+               order by tv.code, 4) loop
+      l_n := l_n + 1;
+      l := l || (case when l_n = 1 then '<ul class="vw-pw">' end || '<li>' || vw_fmt.chip(t.code, t.label)
+        || case when t.item_name is not null then ' <span class="vw-sub">' || vw_fmt.esc(t.item_name) || '</span>' end
+        || '<div class="vw-rtext">' || vw_fmt.esc(dbms_lob.substr(t.definition, 1000, 1)) || '</div></li>');
+    end loop;
+    if l_n > 0 then l := l || '</ul>'; end if;
+
+    p_label := case when l_tns is not null then 'Powers &middot; ' || l_tns when l_n > 0 then 'Auras and effects' end;
+    return l;
+  end powers_html;
+
   function model_card (m vw_game_model%rowtype, p_edit boolean) return clob is
     l      clob;
     l_owg  number := case when p_edit then overwatch_gain(m.game_model_id) end;  -- 0: cannot take Overwatch
@@ -1265,6 +1365,8 @@ create or replace package body vw_game_api as
     l_act  varchar2(200);
     l_cost number;
     l_horde boolean;
+    l_powers clob;
+    l_pw_label varchar2(200);
   begin
     if m.unit_id is not null then
       select max(threat_cost) into l_cost from vw_unit where unit_id = m.unit_id;
@@ -1351,7 +1453,11 @@ create or replace package body vw_game_api as
       l := l || ('<div class="vw-chips">' || l_chips || '</div>');
     end if;
 
+    if m.state <> 'CASUALTY' then
+      l_powers := powers_html(m, l_pw_label);
+    end if;
     l := l || ('<div class="vw-row vw-tools">'
+      || case when l_pw_label is not null then '<button type="button" class="vw-b vw-tog vw-pwb" data-toggle="powers">' || l_pw_label || '</button>' end
       || case when p_edit and m.state <> 'CASUALTY' then '<button type="button" class="vw-b vw-tog" data-toggle="cond">Conditions</button>' end
       || '<button type="button" class="vw-b vw-tog" data-toggle="profile">Profile</button>'
       || case when p_edit and m.state = 'CASUALTY' then btn('REMOVE', null, 'Remove', 'Remove from the board') end
@@ -1371,6 +1477,10 @@ create or replace package body vw_game_api as
           || btn('COND', 1, '+', 'Add a ' || c.code || ' token', c.term_id) || '</span></div>');
       end loop;
       l := l || ('</div>');
+    end if;
+
+    if l_pw_label is not null then
+      l := l || '<div class="vw-panel" data-panel="powers">' || l_powers || '</div>';
     end if;
 
     l := l || ('<div class="vw-panel" data-panel="profile">');

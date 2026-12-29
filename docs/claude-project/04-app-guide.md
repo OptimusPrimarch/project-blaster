@@ -13,15 +13,15 @@ How the companion app works, for explaining it at the table. App: https://optimu
 | Armory, Classes and Armor, Powers, Threats | The catalog: weapons and items, knight classes and armor, Channel powers, enemy units. |
 | My Squads | Build squads. Each knight has a class, armor, weapons, equipment, an ability and an Order. The builder blocks illegal picks. A squad has a share code. |
 | Print | Tarot-style cards, lists and a rules sheet for a squad, a game, a spawn or an enemy faction. |
-| Games | Your games in progress. Start one, or type the 4-letter code from a friend's board and tap **Join game**. |
+| Games | Your games in progress. Start one, or type the 4-letter code from a friend's board, pick the squad you bring and tap **Join game**. |
 | Spawn | Random enemy groups for a Threat Cost budget (knights × 4). From a game, it fills only the room left and adds the groups to the board. |
 | Dice Calculator | Exact odds for 4d10 against a TN, with ADVANTAGE or DISADVANTAGE, against ARM. |
 | Playtest Log | **Feedback** from every player (rulings, rule ideas, balance, app problems), then every ended game: rounds, knights lost, Threat Cost spawned, enemies slain, result, notes. Tap **Add feedback** to write an entry. |
 
 ## Running a game on the board
 
-1. **Games → New game**: give it a title and pick the enemy faction. Read out the 4-letter code at the top of the board. Other players open **Games**, type the code and tap **Join game**. (**Copy link** still works for players who are not beside you.)
-2. **Add squad**: each player brings a squad. **Spawn**: generate the Horde and add it.
+1. **Games → New game**: give it a title, pick the enemy faction and the squad you bring. Read out the 4-letter code at the top of the board. Other players open **Games**, type the code, pick their squad and tap **Join game**. The app offers your latest squad first. Pick **No squad for now** to join without one. (**Copy link** still works for players who are not beside you.)
+2. Each player's squad is on the board as soon as they start or join. **Add squad** brings another one, or one you left out. **Spawn**: generate the Horde and add it.
 3. The **turn tracker** (orange box at the top) runs the round:
    - **Smoke persistence** (start of a round): for each smoke template, tap **Roll d10**, or roll at the table and tap **Stays** or **Gone**. Smoke that stays has its TN drop by 1.
    - **Goes first**: Knights by default. Tap **Swap** before the first activation. After that the sides alternate.
@@ -34,6 +34,7 @@ How the companion app works, for explaining it at the table. App: https://optimu
    - **React**: spends an OVERWATCH token if the model has one; otherwise READY becomes SPENT. A HORDE model needs a token. A reaction against a STRIKE is free and needs no tap.
    - **Overwatch +N** takes the OVERWATCH action: 2 tokens for a knight, 3 with Order of the Vigilant, 1 for other models, none for a HORDE model without WATCHER. Unused tokens are removed when the model next activates.
    - **Wounds − / +**. A knight at 0 wounds is DOWNED. Damage while DOWNED makes it a casualty. The board then marks it **KIA** and names it under Knights. Healing a DOWNED knight is First Aid: it comes back with 1 wound. Enemy groups lose a model each time the front model runs out of wounds; **Kill** removes the front model at once.
+   - **Powers** (casters only; the button also shows the model's WILL or MIND). Opens every power the model can channel, with its STRAIN, SUSTAIN and effect, and what its gear adds (DAMPENER, IMBUED). A STUNNED caster gets a warning. A model with only an aura or INSPIRING gear has an **Auras and effects** button instead.
    - **Conditions**: add or remove condition tokens (they stack). **Profile**: the model's full card.
    - **↺** sets a model back to Ready, to fix a mistake.
 5. **Undo** appears for 8 seconds after each tap (only for the player who tapped, and only if nobody has changed the board since).
@@ -42,13 +43,15 @@ How the companion app works, for explaining it at the table. App: https://optimu
 8. **Add feedback** (any player, at any time): write down a ruling, an idea or a problem. The app fills in the game and the round. Everyone can read it in the Playtest Log. You can change or delete your own; an admin can change any entry and mark it Done.
 9. **End game** (host only): record the result and playtest notes. They go to the Playtest Log.
 
+**Looking up a rule during a game:** open any page from the menu. Tap **Back to game** at the bottom right of that page to return to the board, at the model you were looking at. In more than one game, it returns to the board you opened last. The button goes away when the game is ended, or 24 hours after its last change; then open the game from **Games**.
+
 Every phone in the game sees changes within 4 seconds. Any player in the game can change any model.
 
 ## Playing a mission
 
 The missions are in the Rulebook, Section 15. Example for 6 Knights (Threat Cost budget 24, reinforcement limit 12):
 
-1. Pick a mission and set up its markers and the Knights. Start the game on the board and add the squads.
+1. Pick a mission and set up its markers and the Knights. Start the game on the board. Each player brings a squad when they join.
 2. Open **Spawn** from the game. The budget is already 4 for each Knight. Tap **Generate**, then add the groups to the board.
 3. From round 2, after you tap **Start round N**, open **Spawn** from the game again. Change the budget to the reinforcement limit and tap **Generate**. The app counts the enemies on the table and fills only the room left. If the app says that the table is at its budget, no reinforcements arrive.
 4. Keep the reinforcement limit from the start of the game, even if Knights are lost.
