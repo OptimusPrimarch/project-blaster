@@ -284,7 +284,7 @@ The model issues an order or swaps its active aura (Section 12.1).
 
 #### Dodge (1 AP) [Movement, Reaction]
 
-The model makes a BODY test and moves up to 1" for each success. As a reaction, DODGE is a contest against the triggering action, except against a teardrop template (Section 7.3).
+The model makes a BODY test and moves up to 1" for each success. As a reaction, DODGE is a contest against the triggering action, except against a BLAST attack (Section 7.3).
 
 #### Interact (1 AP) [Interact, Movement]
 
@@ -415,7 +415,7 @@ A rear arc reaction has DISADVANTAGE 1, for the haste and confusion of a threat 
 | Step | Action |
 |---|---|
 | 1 | Declare the target. Check that the target is in the attacker's front arc and in range. For a ranged attack, check LoS. For a melee attack, check that the target is in melee range (Section 6.3). A TEMPLATE (S) or TEMPLATE (L) weapon places its template instead (Section 8.2). |
-| 2 | Check for reactions (Section 7). If a model reacts, resolve the contest (Section 7.4). A DODGE from a teardrop template has no contest (Section 7.3). |
+| 2 | Check for reactions (Section 7). If a model reacts, resolve the contest (Section 7.4). A BLAST attack has no contest (Section 8.2). |
 | 3 | Roll 4d10, plus any ADVANTAGE or DISADVANTAGE dice, against the target's SIGNATURE (or the weapon's TN, if it has one). A BLAST weapon does not roll: it deals its fixed hits (Section 9.2). |
 | 4 | Count the hits. A die equal to the TN is a critical: 2 hits. |
 | 5 | Apply weapon keywords that change hits or ARM, such as HEADSHOT and PEN. |
@@ -487,11 +487,11 @@ At the end of each round, every model that is still DOWNED becomes a CASUALTY.
 
 #### Shoot
 
-Declare a ranged attack against the triggering model. Resolve both actions as a contest (Section 7.4).
+Declare a ranged attack against the triggering model. Resolve both actions as a contest (Section 7.4), unless one of them is a BLAST attack (Section 8.2).
 
 #### Strike
 
-Declare a melee attack against the triggering model. Resolve both actions as a contest (Section 7.4).
+Declare a melee attack against the triggering model. Resolve both actions as a contest (Section 7.4), unless one of them is a BLAST attack (Section 8.2).
 
 #### Resolving Dodge vs Shoot
 
@@ -500,7 +500,7 @@ Roll 4d10 against the dodging model's own BODY. This is a contest (Section 7.4).
 - If the dodging model wins, the DODGE succeeds. The model moves up to 1" per success at once, in any direction. The attack then resolves against its new position. If the model reaches cover, it gains cover ARM. If it leaves the attacker's LoS, the attack misses.
 - If the attacker wins, the hits resolve first. Then the dodging model moves, if it survives.
 
-**AGAINST A TEARDROP TEMPLATE.** A DODGE against a TEMPLATE (S) or TEMPLATE (L) weapon is not a contest. Roll 4d10 against the dodging model's own BODY. The model moves up to 1" per success. Then the hits apply to every model still under the template.
+**AGAINST A BLAST ATTACK.** A DODGE against a BLAST attack is not a contest. Roll 4d10 against the dodging model's own BODY. The model moves up to 1" per success. Then the hits apply to every model still in the blast or under the template.
 
 #### Resolving Dodge vs Strike
 
@@ -519,6 +519,8 @@ A DODGE **succeeds** if the dodging model wins the contest. It moves first, and 
 
 **Example:** A model dodges a shot and wins the contest. The dodge resolves first, and the model moves into cover. The shot then resolves against the model's new position, and the model gets +1 ARM from cover.
 
+**BLAST ATTACKS.** A BLAST attack does not make a contest. Section 8.2 gives the order.
+
 ## 8 Weapon Keywords & Range
 
 Weapon keywords make each weapon distinct. Every keyword works inside the attack sequence (Section 6.1). No keyword adds a separate resolution system.
@@ -533,7 +535,7 @@ A ranged weapon can list a minimum range, a maximum range, or both. The weapon c
 |---|---|
 | ACCURATE (X) | Attacks with this weapon gain ADVANTAGE X. |
 | ANTI-(X) | When attacking targets with the X keyword, roll with 6 dice instead of 4. A BLAST weapon deals 1 more hit to them instead. |
-| BLAST (X) | Do not make an attack roll. Each affected model takes X hits. These hits count as successes for BURN, STUN and contests. |
+| BLAST (X) | Do not make an attack roll. Each affected model takes X hits. These hits count as successes for BURN and STUN. A BLAST attack does not make a contest. A DODGE resolves before the BLAST attack. A SHOOT or STRIKE resolves after it, if the model can still act. |
 | BRUTAL (X) | If at least 1 hit gets through ARM, add X wounds. |
 | BURN (X) | If the attack scores at least 1 success, the target gains X BURNED tokens. |
 | CLEAVE (X) | When you make a melee attack with this weapon, make 1 attack roll. The hits also apply to each visible enemy within X" of the original target. Subtract each model's own ARM. |
@@ -572,7 +574,7 @@ A ranged weapon can list a minimum range, a maximum range, or both. The weapon c
 1. Choose a target model or a point on the table. Place an impact marker there.
 2. Roll 4d10 against the weapon's SCATTER value (SCATTER X), or against the attacker's BODY if the weapon is LOBBED.
 3. For each failed die, the marker scatters 1" (2" for SCATTER TWICE). All of it goes in one random direction: roll a d10 and use it as a pointer, or use a scatter template. If no die fails, it is a direct hit: the marker does not move.
-4. If the target dodges, the scatter still starts from the original point. After all reactions resolve, every model in the blast is affected.
+4. If the target dodges, the scatter still starts from the original point. After every DODGE resolves, every model still in the blast is affected. Then resolve any SHOOT or STRIKE reaction, if the model can still act.
 
 ### 9.2 Blast Damage
 
@@ -956,7 +958,7 @@ HORDE models react only to a STRIKE, or with an OVERWATCH token.
 - More successes wins. On a tie, the highest successful die wins. If that is also equal, the activating model wins.
 - The winner's action resolves first. Then the other action resolves, if it still can.
 - A DODGE that wins moves before the attack resolves. A DODGE that loses moves after it, if the model survives.
-- A DODGE from a teardrop template has no contest. The model moves first. Then the hits apply if it is still under the template.
+- A BLAST attack has no contest. A DODGE resolves before it. A SHOOT or STRIKE resolves after it, if the model can still act.
 
 *Full rules: Section 7.*
 
@@ -1020,6 +1022,8 @@ If no die fails, the marker does not move.
 2. Models that react with a DODGE move up to 1" for each success, without a contest.
 3. Every model still under the template that the attacker can see takes the weapon's BLAST hits, friendly models too.
 
+**Reactions:** no contest. A DODGE resolves before the hits, for every BLAST attack. A SHOOT or STRIKE resolves after them, if the model can still act.
+
 *Full rules: Section 9.*
 
 ### Channeling
@@ -1078,7 +1082,7 @@ Only models with STEALTH can have SHROUD. They deploy with it.
 |---|---|
 | ACCURATE (X) | Attacks with this weapon gain ADVANTAGE X. |
 | ANTI-(X) | When attacking targets with the X keyword, roll with 6 dice instead of 4. A BLAST weapon deals 1 more hit to them instead. |
-| BLAST (X) | Do not make an attack roll. Each affected model takes X hits. These hits count as successes for BURN, STUN and contests. |
+| BLAST (X) | Do not make an attack roll. Each affected model takes X hits. These hits count as successes for BURN and STUN. A BLAST attack does not make a contest. A DODGE resolves before the BLAST attack. A SHOOT or STRIKE resolves after it, if the model can still act. |
 | BRUTAL (X) | If at least 1 hit gets through ARM, add X wounds. |
 | BURN (X) | If the attack scores at least 1 success, the target gains X BURNED tokens. |
 | CLEAVE (X) | When you make a melee attack with this weapon, make 1 attack roll. The hits also apply to each visible enemy within X" of the original target. Subtract each model's own ARM. |
