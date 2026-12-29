@@ -13,15 +13,15 @@ How the companion app works, for explaining it at the table. App: https://optimu
 | Armory, Classes and Armor, Powers, Threats | The catalog: weapons and items, knight classes and armor, Channel powers, enemy units. |
 | My Squads | Build squads. Each knight has a class, armor, weapons, equipment, an ability and an Order. The builder blocks illegal picks. A squad has a share code. |
 | Print | Tarot-style cards, lists and a rules sheet for a squad, a game, a spawn or an enemy faction. |
-| Games | Your games in progress. Start one, or type the 4-letter code from a friend's board and tap **Join game**. |
+| Games | Your games in progress. Start one, or type the 4-letter code from a friend's board, pick the squad you bring and tap **Join game**. |
 | Spawn | Random enemy groups for a Threat Cost budget (knights × 4). From a game, it fills only the room left and adds the groups to the board. |
 | Dice Calculator | Exact odds for 4d10 against a TN, with ADVANTAGE or DISADVANTAGE, against ARM. |
 | Playtest Log | **Feedback** from every player (rulings, rule ideas, balance, app problems), then every ended game: rounds, knights lost, Threat Cost spawned, enemies slain, result, notes. Tap **Add feedback** to write an entry. |
 
 ## Running a game on the board
 
-1. **Games → New game**: give it a title and pick the enemy faction. Read out the 4-letter code at the top of the board. Other players open **Games**, type the code and tap **Join game**. (**Copy link** still works for players who are not beside you.)
-2. **Add squad**: each player brings a squad. **Spawn**: generate the Horde and add it.
+1. **Games → New game**: give it a title, pick the enemy faction and the squad you bring. Read out the 4-letter code at the top of the board. Other players open **Games**, type the code, pick their squad and tap **Join game**. The app offers your latest squad first. Pick **No squad for now** to join without one. (**Copy link** still works for players who are not beside you.)
+2. Each player's squad is on the board as soon as they start or join. **Add squad** brings another one, or one you left out. **Spawn**: generate the Horde and add it.
 3. The **turn tracker** (orange box at the top) runs the round:
    - **Smoke persistence** (start of a round): for each smoke template, tap **Roll d10**, or roll at the table and tap **Stays** or **Gone**. Smoke that stays has its TN drop by 1.
    - **Goes first**: Knights by default. Tap **Swap** before the first activation. After that the sides alternate.
@@ -48,7 +48,7 @@ Every phone in the game sees changes within 4 seconds. Any player in the game ca
 
 The missions are in the Rulebook, Section 15. Example for 6 Knights (Threat Cost budget 24, reinforcement limit 12):
 
-1. Pick a mission and set up its markers and the Knights. Start the game on the board and add the squads.
+1. Pick a mission and set up its markers and the Knights. Start the game on the board. Each player brings a squad when they join.
 2. Open **Spawn** from the game. The budget is already 4 for each Knight. Tap **Generate**, then add the groups to the board.
 3. From round 2, after you tap **Start round N**, open **Spawn** from the game again. Change the budget to the reinforcement limit and tap **Generate**. The app counts the enemies on the table and fills only the room left. If the app says that the table is at its budget, no reinforcements arrive.
 4. Keep the reinforcement limit from the start of the game, even if Knights are lost.
