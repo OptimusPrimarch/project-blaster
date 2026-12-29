@@ -284,7 +284,7 @@ The model issues an order or swaps its active aura (Section 12.1).
 
 #### Dodge (1 AP) [Movement, Reaction]
 
-The model makes a BODY test and moves up to 1" for each success. As a reaction, DODGE is a contest against the triggering action (Section 7.3).
+The model makes a BODY test and moves up to 1" for each success. As a reaction, DODGE is a contest against the triggering action, except against a teardrop template (Section 7.3).
 
 #### Interact (1 AP) [Interact, Movement]
 
@@ -414,9 +414,9 @@ A rear arc reaction has DISADVANTAGE 1, for the haste and confusion of a threat 
 
 | Step | Action |
 |---|---|
-| 1 | Declare the target. Check that the target is in the attacker's front arc and in range. For a ranged attack, check LoS. For a melee attack, check that the target is in melee range (Section 6.3). |
-| 2 | Check for reactions (Section 7). If a model reacts, resolve the contest (Section 7.4). |
-| 3 | Roll 4d10, plus any ADVANTAGE or DISADVANTAGE dice, against the target's SIGNATURE (or the weapon's TN, if it has one). |
+| 1 | Declare the target. Check that the target is in the attacker's front arc and in range. For a ranged attack, check LoS. For a melee attack, check that the target is in melee range (Section 6.3). A TEMPLATE (S) or TEMPLATE (L) weapon places its template instead (Section 8.2). |
+| 2 | Check for reactions (Section 7). If a model reacts, resolve the contest (Section 7.4). A DODGE from a teardrop template has no contest (Section 7.3). |
+| 3 | Roll 4d10, plus any ADVANTAGE or DISADVANTAGE dice, against the target's SIGNATURE (or the weapon's TN, if it has one). A BLAST weapon does not roll: it deals its fixed hits (Section 9.2). |
 | 4 | Count the hits. A die equal to the TN is a critical: 2 hits. |
 | 5 | Apply weapon keywords that change hits or ARM, such as HEADSHOT and PEN. |
 | 6 | Subtract the target's ARM from the hits. The remaining hits are wounds. If at least 1 wound remains, add the weapon's BRUTAL wounds. |
@@ -430,6 +430,8 @@ A rear arc reaction has DISADVANTAGE 1, for the haste and confusion of a threat 
 - The target must not be within 1" of a model that is friendly to the attacker.
 - The target's SIGNATURE sets the TN.
 - Cover gives the target +1 ARM (Section 4.2).
+
+**TEARDROP TEMPLATES.** A TEMPLATE (S) or TEMPLATE (L) weapon does not declare a target. Its template decides which models are affected, even within 1" of a friendly model (Section 8.2).
 
 ### 6.3 Melee Attacks
 
@@ -466,7 +468,7 @@ At the end of each round, every model that is still DOWNED becomes a CASUALTY.
 **OTHER REACTIONS.** A model that is READY or has an OVERWATCH token can declare a reaction when:
 
 - it sees an enemy model take an action in its front arc,
-- it is the target of a SHOOT action, or
+- it is the target of a SHOOT action, or is under its template, or
 - an enemy in its rear arc meets the rear arc conditions (Section 5.3).
 
 ### 7.2 Who Can React
@@ -498,6 +500,8 @@ Roll 4d10 against the dodging model's own BODY. This is a contest (Section 7.4).
 - If the dodging model wins, the DODGE succeeds. The model moves up to 1" per success at once, in any direction. The attack then resolves against its new position. If the model reaches cover, it gains cover ARM. If it leaves the attacker's LoS, the attack misses.
 - If the attacker wins, the hits resolve first. Then the dodging model moves, if it survives.
 
+**AGAINST A TEARDROP TEMPLATE.** A DODGE against a TEMPLATE (S) or TEMPLATE (L) weapon is not a contest. Roll 4d10 against the dodging model's own BODY. The model moves up to 1" per success. Then the hits apply to every model still under the template.
+
 #### Resolving Dodge vs Strike
 
 Roll 4d10 against the dodging model's own BODY. This is a contest (Section 7.4).
@@ -528,8 +532,8 @@ A ranged weapon can list a minimum range, a maximum range, or both. The weapon c
 | Keyword | Rule |
 |---|---|
 | ACCURATE (X) | Attacks with this weapon gain ADVANTAGE X. |
-| ANTI-(X) | When attacking targets with the X keyword, roll with 6 dice instead of 4. |
-| BLAST (X) | Affected models immediately suffer X hits. |
+| ANTI-(X) | When attacking targets with the X keyword, roll with 6 dice instead of 4. A BLAST weapon deals 1 more hit to them instead. |
+| BLAST (X) | Do not make an attack roll. Each affected model takes X hits. These hits count as successes for BURN, STUN and contests. |
 | BRUTAL (X) | If at least 1 hit gets through ARM, add X wounds. |
 | BURN (X) | If the attack scores at least 1 success, the target gains X BURNED tokens. |
 | CLEAVE (X) | When you make a melee attack with this weapon, make 1 attack roll. The hits also apply to each visible enemy within X" of the original target. Subtract each model's own ARM. |
@@ -555,8 +559,8 @@ A ranged weapon can list a minimum range, a maximum range, or both. The weapon c
 | STUN (X) | If the attack scores at least 1 success, the target gains X STUNNED tokens. |
 | SWEEP (X) | When you make a ranged attack with this weapon, make 1 attack roll. The hits also apply to each visible enemy within X" of the declared target. Subtract each model's own ARM. |
 | TEMPLATE (B) | This weapon uses a Blast Template to determine its targets. |
-| TEMPLATE (L) | This weapon uses a Large Teardrop Template to determine its targets. |
-| TEMPLATE (S) | This weapon uses a Small Teardrop Template to determine its targets. |
+| TEMPLATE (L) | This weapon uses a Large Teardrop Template to determine its targets. Place the narrow end in contact with the attacker's base, pointing into its front arc. Every model under the template that the attacker can see is affected, friendly models too. A model that reacts with a DODGE does not make a contest: it rolls 4d10 against its BODY and moves up to 1" per success. Then the hits apply to every model still under the template. A mine places its template from the mine instead. |
+| TEMPLATE (S) | This weapon uses a Small Teardrop Template to determine its targets. Place the narrow end in contact with the attacker's base, pointing into its front arc. Every model under the template that the attacker can see is affected, friendly models too. A model that reacts with a DODGE does not make a contest: it rolls 4d10 against its BODY and moves up to 1" per success. Then the hits apply to every model still under the template. A mine places its template from the mine instead. |
 | VOLATILE | Immediately after an attack with this weapon, count the 10s rolled in the attack roll. Count every die, even dice that ADVANTAGE or DISADVANTAGE removes. If there is one 10, the wielder takes 1 wound. If there are 2 or more, the wielder takes 1d5 wounds instead. Nothing can prevent these wounds. |
 
 ## 9 Blast & Scatter
@@ -572,7 +576,7 @@ A ranged weapon can list a minimum range, a maximum range, or both. The weapon c
 
 ### 9.2 Blast Damage
 
-When the landing point is set, every model in the blast is affected. A BLAST weapon deals the fixed number of hits on its profile. ARM applies as normal. PEN and BRUTAL apply to BLAST weapons as normal.
+When the landing point is set, every model in the blast is affected. A teardrop template affects the models under it (Section 8.2). Do not make an attack roll. A BLAST weapon deals the fixed number of hits on its profile, and ANTI-(X) can add 1. ARM applies as normal. PEN and BRUTAL apply to BLAST weapons as normal.
 
 **SHROUD AND BLAST.** A model with SHROUD gains +1 ARM against BLAST weapons. This stacks with cover (Section 10.1).
 
@@ -920,7 +924,7 @@ A test passes with 1 success, unless the rule asks for more.
     - Ranged: the attacker needs LoS. The target cannot have SHROUD, or be within 1" of a model that is friendly to the attacker.
     - Melee: the target must be within 1", or X" with REACH X.
 2. Check for reactions.
-3. Roll 4d10 against the target's SIGNATURE.
+3. Roll 4d10 against the target's SIGNATURE. A BLAST X weapon does not roll: it deals X hits.
 4. Count the hits. A die equal to the TN is 2 hits.
 5. Subtract the target's ARM from the hits. PEN lowers ARM first.
 6. Each hit that is left is 1 wound. If there is at least 1, add the weapon's BRUTAL wounds.
@@ -952,6 +956,7 @@ HORDE models react only to a STRIKE, or with an OVERWATCH token.
 - More successes wins. On a tie, the highest successful die wins. If that is also equal, the activating model wins.
 - The winner's action resolves first. Then the other action resolves, if it still can.
 - A DODGE that wins moves before the attack resolves. A DODGE that loses moves after it, if the model survives.
+- A DODGE from a teardrop template has no contest. The model moves first. Then the hits apply if it is still under the template.
 
 *Full rules: Section 7.*
 
@@ -1008,6 +1013,12 @@ HORDE models react only to a STRIKE, or with an OVERWATCH token.
 4. Every model in the blast takes the weapon's BLAST hits. Subtract ARM as for any attack.
 
 If no die fails, the marker does not move.
+
+**Teardrop templates, TEMPLATE (S) and TEMPLATE (L):** no attack roll.
+
+1. Place the narrow end in contact with the attacker's base, pointing into its front arc.
+2. Models that react with a DODGE move up to 1" for each success, without a contest.
+3. Every model still under the template that the attacker can see takes the weapon's BLAST hits, friendly models too.
 
 *Full rules: Section 9.*
 
@@ -1066,8 +1077,8 @@ Only models with STEALTH can have SHROUD. They deploy with it.
 | Keyword | Rule |
 |---|---|
 | ACCURATE (X) | Attacks with this weapon gain ADVANTAGE X. |
-| ANTI-(X) | When attacking targets with the X keyword, roll with 6 dice instead of 4. |
-| BLAST (X) | Affected models immediately suffer X hits. |
+| ANTI-(X) | When attacking targets with the X keyword, roll with 6 dice instead of 4. A BLAST weapon deals 1 more hit to them instead. |
+| BLAST (X) | Do not make an attack roll. Each affected model takes X hits. These hits count as successes for BURN, STUN and contests. |
 | BRUTAL (X) | If at least 1 hit gets through ARM, add X wounds. |
 | BURN (X) | If the attack scores at least 1 success, the target gains X BURNED tokens. |
 | CLEAVE (X) | When you make a melee attack with this weapon, make 1 attack roll. The hits also apply to each visible enemy within X" of the original target. Subtract each model's own ARM. |
