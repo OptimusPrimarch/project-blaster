@@ -144,7 +144,9 @@ create or replace package body vw_squad_api as
      where i.item_id = p_item_id
        and i.status = 'ACTIVE'
        and (not exists (select 1 from vw_item_allowed_class x where x.item_id = i.item_id)
-            or exists (select 1 from vw_item_allowed_class x where x.item_id = i.item_id and x.class_id = p_class_id))
+            or exists (select 1 from vw_item_allowed_class x where x.item_id = i.item_id and x.class_id = p_class_id
+                          -- A class can be limited to one armor for this item (HAMR Carbine: Medic only in Recon).
+                          and (x.armor_item_id is null or x.armor_item_id = p_armor_id)))
        and (i.item_type = 'ARMOR'
             or not exists (select 1 from vw_item_required_armor r where r.item_id = i.item_id)
             or exists (select 1 from vw_item_required_armor r where r.item_id = i.item_id and r.armor_item_id = p_armor_id));
@@ -287,6 +289,7 @@ create or replace package body vw_squad_api as
       l_rows   number;
       l_mine   number;
       l_armors varchar2(4000);
+      l_only   varchar2(200);
     begin
       if p_item_id is null then return; end if;
       select count(*) into l_ok
@@ -302,11 +305,16 @@ create or replace package body vw_squad_api as
       if l_ok = 0 then
         add(item_name(p_item_id) || ' does not go in the ' || lower(p_slot) || ' slot.');
       elsif item_ok(p_item_id, p_class_id, p_armor_id) = 'N' then
-        select count(*), count(case when x.class_id = p_class_id then 1 end)
-          into l_rows, l_mine
-          from vw_item_allowed_class x where x.item_id = p_item_id;
+        select count(*), count(case when x.class_id = p_class_id then 1 end),
+               max(case when x.class_id = p_class_id then ca.name end)
+          into l_rows, l_mine, l_only
+          from vw_item_allowed_class x
+          left join vw_item ca on ca.item_id = x.armor_item_id
+         where x.item_id = p_item_id;
         if l_rows > 0 and l_mine = 0 then
           add(item_name(p_item_id) || ' is not available to a ' || l_class || '.');
+        elsif l_only is not null then
+          add(item_name(p_item_id) || ' needs ' || l_only || ' armor for a ' || l_class || '.');
         else
           select listagg(ai.name, ' or ') within group (order by ai.name) into l_armors
             from vw_item_required_armor r join vw_item ai on ai.item_id = r.armor_item_id

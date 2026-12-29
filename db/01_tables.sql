@@ -253,9 +253,11 @@ comment on column vw_class.bonus_attribute_code is 'The attribute this class rai
 create table vw_item_allowed_class (
   item_id   number not null constraint vw_iac_item_fk references vw_item on delete cascade,
   class_id  number not null constraint vw_iac_class_fk references vw_class on delete cascade,
+  armor_item_id  number constraint vw_iac_armor_fk references vw_armor on delete cascade,
   constraint vw_item_allowed_class_pk primary key (item_id, class_id)
 );
 comment on table vw_item_allowed_class is 'Classes allowed to take an item (armor included). No rows = every class.';
+comment on column vw_item_allowed_class.armor_item_id is 'If set, this class can take the item only with this armor. Empty = any armor the item allows.';
 
 create table vw_item_required_armor (
   item_id        number not null constraint vw_ira_item_fk references vw_item on delete cascade,

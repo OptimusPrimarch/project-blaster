@@ -10,12 +10,12 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | ADVANCE | Action (1 AP). Move up to SPEED in inches. Difficult terrain and climbing cost double. The model cannot move through other models or impassable terrain unless it is a FLYER. |  |
 | BRACE | Action (1 AP). Until it moves, this model can attack with HEAVY weapons even without STRONG. |  |
 | CHANNEL | Action (1 AP). Manifest a power this model can channel: roll against the attribute that the power names (WILL or MIND). The power takes effect if the successes reach its STRAIN. |  |
-| DODGE | Action (1 AP), also a reaction. Make a BODY test and move up to 1" per success. Against TEMPLATE (S) or TEMPLATE (L), a DODGE reaction has no contest: the model moves, then the hits apply if it is still under the template. Any other DODGE reaction is a contest: if the dodger wins, it moves before the attack resolves and may escape it; otherwise the attack resolves first and the model moves afterwards if it survives. |  |
+| DODGE | Action (1 AP), also a reaction. Make a BODY test and move up to 1" per success. Against a BLAST attack, a DODGE reaction has no contest: the model moves, then the hits apply if it is still in the blast or under the template. Against an action that is not an attack, the model moves after that action. Against any other attack, it is a contest: if the dodger wins, it moves before the attack resolves and may escape it; otherwise the attack resolves first and the model moves afterwards if it survives. |  |
 | INTERACT | Action (1 AP). Covers First Aid, hacking, operating objectives and picking up items. The model must be within 1" of its target, not within 1" of an enemy (unless that enemy is the target), and able to take Movement actions. |  |
 | OVERWATCH | Action (1 AP). Place OVERWATCH tokens by this model: 2 for a Knight, 1 for any other model, unless a rule says otherwise. Spend 1 token to make 1 reaction (SHOOT, STRIKE or DODGE) outside the normal activation order. A model can hold more than one token. Unused tokens are removed at the start of the model's next activation. A HORDE model needs WATCHER to take this action. |  |
 | REPOSITION | Action (1 AP). Change stance to standing or PRONE, then move up to half SPEED. |  |
 | SHOOT | Action (1 AP). A ranged attack against a visible target in range and in the front arc. It can also be a reaction. |  |
-| STRIKE | Action (1 AP). A melee attack against an enemy in melee range: 1", or X" with REACH (X). It can also be a reaction, and any model that is the target of a STRIKE can react with a STRIKE or a DODGE for free. |  |
+| STRIKE | Action (1 AP). A melee attack against an enemy in melee range: 1", or X" with REACH (X). It can also be a reaction, and any model that is the target of a STRIKE can react with a STRIKE or a DODGE for free, unless that STRIKE is itself a reaction. |  |
 
 ## Concepts
 
@@ -110,7 +110,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | AMBUSH | While this model has STEALTH, its attacks gain ADVANTAGE 2. |  |
 | ANTI-(X) | When attacking targets with the X keyword, roll with 6 dice instead of 4. A BLAST weapon deals 1 more hit to them instead. | ANTI-INF (abbrev), ANTI-X (legacy) |
 | AURA (X) | Friendly models within 8" of this model gain trait X, unless the aura lists a different range. Only one aura can be active at a time: swap it with the COMMAND action. |  |
-| BLAST (X) | Do not make an attack roll. Each affected model takes X hits. These hits count as successes for BURN, STUN and contests. | ENGULF (X) (synonym) |
+| BLAST (X) | Do not make an attack roll. Each affected model takes X hits. These hits count as successes for BURN and STUN. A BLAST attack does not make a contest. A DODGE resolves before the BLAST attack. A SHOOT or STRIKE resolves after it, if the model can still act. | ENGULF (X) (synonym) |
 | BODY +(X) | Treat this model's BODY as X higher for BODY tests, such as throwing a LOBBED profile or resisting BURNED. |  |
 | BRUTAL (X) | If at least 1 hit gets through ARM, add X wounds. |  |
 | BURN (X) | If the attack scores at least 1 success, the target gains X BURNED tokens. | BURNING (X) (legacy) |
