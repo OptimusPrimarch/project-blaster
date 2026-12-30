@@ -238,7 +238,7 @@ wwv_flow_imp_page.create_page_item(
 ,p_prompt=>'Class'
 ,p_source_type=>'ALWAYS_NULL'
 ,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>'select name d, class_id r from vw_class where status = ''ACTIVE'' order by sort_order, name'
+,p_lov=>'select name d, class_id r from vw_class where status = ''ACTIVE'' order by name'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- Pick a class -'
 ,p_cHeight=>1
