@@ -81,7 +81,7 @@ erDiagram
 | `VW_CLASS_TRAIT` | same shape as the other trait tables | |
 | `VW_ITEM_ALLOWED_CLASS` | item_id, class_id, armor_item_id (optional) | No rows = any class. If armor_item_id is set, the class can take the item only with that armor. Armor ↔ class compatibility lives here too. |
 | `VW_ITEM_REQUIRED_ARMOR` | item_id, armor_item_id | No rows = any armor |
-| `VW_POWER` | power_id, name, description, strain, sustain (Y/N), contested (Y/N) | **(B8)** |
+| `VW_POWER` | power_id, name, description, strain, sustain (Y/N), contested (Y/N), kind (POWER, SPELL, CREED, DIRECTIVE), universal (Y/N: every caster has it) | **(B8)** |
 | `VW_POWER_ACCESS` | power_id, faction_id, attribute_code | One Psionic Lance: (VOIDWATCH, MND) + (SWARM, WIL) |
 
 ### Settings

@@ -33,12 +33,14 @@ begin
   add_col('VW_GAME', 'LAST_SIDE', 'varchar2(7)');
   -- Conditions that the board resolves for the player (data, not code):
   -- ACTIVATION_TEST: the test made when the model activates (BODY or MIND).
-  -- FAIL_EFFECT: WOUNDS (1 wound per token, ignores ARM) or condition codes to add ("BLIND,PINNED").
-  -- REMOVE_ON: after the test, remove 1 token on a PASS only, or EITHER way.
+  -- START_WOUNDS: wounds the model takes before the test, however many tokens it has (ignores ARM).
+  -- FAIL_EFFECT: condition codes to add if the test fails ("BLIND,PINNED").
+  -- REMOVE_ON: PASS = remove 1 token if the test passes, SUCCESS = remove 1 token for each success.
   -- END_TICK: Y = remove 1 token when the model's activation ends.
   add_col('VW_CONDITION', 'ACTIVATION_TEST', 'varchar2(4)');
+  add_col('VW_CONDITION', 'START_WOUNDS', 'number(2)');
   add_col('VW_CONDITION', 'FAIL_EFFECT', 'varchar2(100)');
-  add_col('VW_CONDITION', 'REMOVE_ON', 'varchar2(6)');
+  add_col('VW_CONDITION', 'REMOVE_ON', 'varchar2(7)');
   add_col('VW_CONDITION', 'END_TICK', 'char(1) default ''N'' not null');
 end;
 /
@@ -65,25 +67,34 @@ begin
   add_ck('VW_GAME', 'VW_GAME_FIRST_CK', 'first_side in (''KNIGHTS'',''HORDE'')');
   add_ck('VW_GAME', 'VW_GAME_LAST_CK', 'last_side in (''KNIGHTS'',''HORDE'')');
   add_ck('VW_CONDITION', 'VW_CONDITION_TEST_CK', 'activation_test in (''BODY'',''MIND'')');
-  add_ck('VW_CONDITION', 'VW_CONDITION_REMOVE_CK', 'remove_on in (''PASS'',''EITHER'')');
+  -- REMOVE_ON was PASS or EITHER until 2027-01-01 (Change 39). EITHER was used by BURNED only.
+  for c in (select 1 from user_tab_columns where table_name = 'VW_CONDITION' and column_name = 'REMOVE_ON' and data_length < 7) loop
+    execute immediate 'alter table vw_condition modify (remove_on varchar2(7))';
+  end loop;
+  for c in (select 1 from user_constraints where constraint_name = 'VW_CONDITION_REMOVE_CK'
+               and search_condition_vc not like '%SUCCESS%') loop
+    execute immediate 'alter table vw_condition drop constraint vw_condition_remove_ck';
+    update vw_condition set remove_on = 'SUCCESS' where remove_on = 'EITHER';
+  end loop;
+  add_ck('VW_CONDITION', 'VW_CONDITION_REMOVE_CK', 'remove_on in (''PASS'',''SUCCESS'')');
   add_ck('VW_CONDITION', 'VW_CONDITION_TICK_CK', 'end_tick in (''Y'',''N'')');
 end;
 /
 
 -- How the board resolves each condition (rulebook 10). Matches the removed_by text of each condition.
 merge into vw_condition c
-using (select t.term_id, v.test, v.fail, v.rem, v.tick
-         from (select 'BURNED' code, 'BODY' test, 'WOUNDS' fail, 'EITHER' rem, 'N' tick from dual union all
-               select 'TARGETED', 'MIND', null, 'PASS', 'N' from dual union all
-               select 'HACKED',   'MIND', 'BLIND,PINNED', 'PASS', 'N' from dual union all
-               select 'JAMMED',   'MIND', 'BLIND,STUNNED', 'PASS', 'N' from dual union all
-               select 'PINNED',   null, null, null, 'Y' from dual union all
-               select 'STUNNED',  null, null, null, 'Y' from dual union all
-               select 'BLIND',    null, null, null, 'Y' from dual) v
+using (select t.term_id, v.test, v.wnd, v.fail, v.rem, v.tick
+         from (select 'BURNED' code, 'BODY' test, 1 wnd, null fail, 'SUCCESS' rem, 'N' tick from dual union all
+               select 'TARGETED', 'MIND', null, null, 'PASS', 'N' from dual union all
+               select 'HACKED',   'MIND', null, 'BLIND,PINNED', 'PASS', 'N' from dual union all
+               select 'JAMMED',   'MIND', null, 'BLIND,STUNNED', 'PASS', 'N' from dual union all
+               select 'PINNED',   null, null, null, null, 'Y' from dual union all
+               select 'STUNNED',  null, null, null, null, 'Y' from dual union all
+               select 'BLIND',    null, null, null, null, 'Y' from dual) v
          join vw_term t on t.code = v.code and t.term_type = 'CONDITION') s
    on (c.term_id = s.term_id)
- when matched then update set c.activation_test = s.test, c.fail_effect = s.fail, c.remove_on = s.rem, c.end_tick = s.tick
-  where decode(c.activation_test, s.test, 0, 1) + decode(c.fail_effect, s.fail, 0, 1)
+ when matched then update set c.activation_test = s.test, c.start_wounds = s.wnd, c.fail_effect = s.fail, c.remove_on = s.rem, c.end_tick = s.tick
+  where decode(c.activation_test, s.test, 0, 1) + decode(c.start_wounds, s.wnd, 0, 1) + decode(c.fail_effect, s.fail, 0, 1)
       + decode(c.remove_on, s.rem, 0, 1) + decode(c.end_tick, s.tick, 0, 1) > 0;
 commit;
 
@@ -203,7 +214,8 @@ create or replace package vw_game_api as
   -- ACTIVATE (start its activation; any other model still activating is finished first),
   -- REACT (spend an OVERWATCH token, else READY becomes SPENT), DONE (end the activation: end-of-activation
   -- tokens tick down), RESET (back to READY, a correction),
-  -- PROMPT (activation test for condition p_cond: p_value 1 passed, 0 failed, 2 roll 4d10 here),
+  -- PROMPT (activation test for condition p_cond: p_value 1 passed, 0 failed, 2 roll 4d10 here,
+  -- or 10 + the number of successes rolled at the table, when each success removes a token),
   -- COND (p_value +1/-1, p_cond = condition term_id), KILL (enemy: slain, however many wounds it has), REMOVE.
   -- p_member: which model of an enemy group, for WOUND, KILL, COND and PROMPT. Damage to one model never carries over
   -- to the next. Null = the most wounded model still standing.
@@ -896,6 +908,8 @@ create or replace package body vw_game_api as
     l_test  vw_condition.activation_test%type;
     l_fail  vw_condition.fail_effect%type;
     l_rem   vw_condition.remove_on%type;
+    l_start vw_condition.start_wounds%type;
+    l_out   boolean := false;                     -- at 0 wounds before the test, so there is no test
     l_tok   number;
     l_tn    number;
     l_pass  boolean;
@@ -933,6 +947,14 @@ create or replace package body vw_game_api as
         from vw_game_member where game_model_id = p_model_id and wounds > 0;
       m.state := case when m.models = 0 then 'CASUALTY' else 'ACTIVE' end;
     end save_member;
+    -- A Knight that becomes DOWNED removes all of its BURNED tokens (rulebook 6.5). Returns the words for the log.
+    function put_out_fire return varchar2 is
+    begin
+      delete from vw_game_model_condition
+       where game_model_id = p_model_id
+         and condition_term_id = (select term_id from vw_term where code = 'BURNED' and term_type = 'CONDITION');
+      return case when sql%rowcount > 0 then ' Its BURNED tokens are removed.' end;
+    end put_out_fire;
     procedure log_slain is
     begin
       log_event(m.game_id, 'SLAIN', l_name || ' slain' || case when m.models_max > 1 then
@@ -984,7 +1006,7 @@ create or replace package body vw_game_api as
           log_event(m.game_id, 'WOUND', m.label || ' takes ' || l_amt || ' damage (wounds ' || l_was || ' to ' || m.wounds || ').', p_model_id);
           if m.wounds = 0 then
             m.state := 'DOWNED';
-            log_event(m.game_id, 'DOWNED', m.label || ' is downed.', p_model_id);
+            log_event(m.game_id, 'DOWNED', m.label || ' is downed.' || put_out_fire, p_model_id);
           end if;
         elsif m.state = 'DOWNED' then
           m.state := 'CASUALTY';
@@ -1106,8 +1128,8 @@ create or replace package body vw_game_api as
         fail('The ' || l_code || ' test is already done for this activation.');
       end if;
       begin
-        select t.code, cd.activation_test, cd.fail_effect, cd.remove_on, gc.tokens
-          into l_code, l_test, l_fail, l_rem, l_tok
+        select t.code, cd.activation_test, cd.start_wounds, cd.fail_effect, cd.remove_on, gc.tokens
+          into l_code, l_test, l_start, l_fail, l_rem, l_tok
           from (select condition_term_id, tokens from vw_game_model_condition where game_model_id = p_model_id
                 union all
                 select condition_term_id, tokens from vw_game_member_condition where member_id = b.member_id) gc
@@ -1120,40 +1142,53 @@ create or replace package body vw_game_api as
       if p_value = 2 then
         l_tn := attr_value(m, l_test);
         if l_tn is null then
-          fail(l_name || ' has no ' || l_test || ' value here (deleted from its squad?). Roll at the table, then tap Passed or Failed.');
+          fail(l_name || ' has no ' || l_test || ' value here (deleted from its squad?). Roll at the table, then tap the result.');
         end if;
-        roll_test(4, l_tn, l_n, l_rolls);
-        l_pass := l_n >= 1;
-        l_msg := l_name || ': ' || l_test || ' test for ' || l_code || ', rolled ' || l_rolls || ' vs TN ' || l_tn || ': '
-              || l_n || case when l_n = 1 then ' success' else ' successes' end || ', ';
-      else
-        l_pass := p_value = 1;
-        l_msg := l_name || ': ' || l_test || ' test for ' || l_code || ' ';
       end if;
-      l_msg := l_msg || case when l_pass then 'passed' else 'failed' end;
-      if not l_pass and l_fail = 'WOUNDS' then
-        -- 1 wound per token, ignores ARM.
-        l_msg := l_msg || ': ' || l_tok || case when l_tok = 1 then ' wound' else ' wounds' end || ' (ignores ARM)';
+      l_msg := l_name || ': ';
+      if l_start > 0 then
+        -- Wounds before the test, however many tokens (BURNED). Ignores ARM.
+        l_msg := l_msg || l_code || ', ' || l_start || case when l_start = 1 then ' wound' else ' wounds' end || ' (ignores ARM)';
         if m.controller <> 'HORDE' then
-          m.wounds := greatest(m.wounds - l_tok, 0);
-          if m.wounds = 0 then
-            m.state := 'DOWNED';
-            l_msg := l_msg || ', downed';
-          end if;
+          m.wounds := greatest(m.wounds - l_start, 0);
+          l_out := m.wounds = 0;
         else
-          hurt_enemy(l_tok);
-          l_msg := l_msg || case when case when b.member_id is null then m.wounds else b.wounds end = 0 then ', slain' end;
+          hurt_enemy(l_start);
+          l_out := case when b.member_id is null then m.wounds else b.wounds end = 0;
         end if;
-      elsif not l_pass and l_fail is not null then
-        for f in (select t.term_id, t.code from table(apex_string.split(l_fail, ',')) x
-                    join vw_term t on t.code = x.column_value and t.term_type = 'CONDITION') loop
-          add_cond(p_model_id, f.term_id, 1, b.member_id);
-        end loop;
-        l_msg := l_msg || ': now ' || replace(l_fail, ',', ' and ');
+        if l_out and m.controller <> 'HORDE' then
+          m.state := 'DOWNED';
+          l_msg := l_msg || ', downed: no test.' || rtrim(put_out_fire, '.');
+        else
+          l_msg := l_msg || case when l_out then ', slain' else '; ' end;
+        end if;
       end if;
-      if l_pass or l_rem = 'EITHER' then
-        add_cond(p_model_id, p_cond, -1, b.member_id);
-        l_msg := l_msg || '; 1 ' || l_code || ' token removed';
+      if not l_out then
+        l_msg := l_msg || l_test || ' test for ' || l_code;
+        if p_value = 2 then
+          roll_test(4, l_tn, l_n, l_rolls);
+          l_msg := l_msg || ', rolled ' || l_rolls || ' vs TN ' || l_tn;
+        else
+          l_n := case when p_value >= 10 then p_value - 10 else nvl(p_value, 0) end;
+        end if;
+        l_pass := l_n >= 1;
+        l_msg := l_msg || case when p_value = 2 or l_rem = 'SUCCESS' then
+                   ': ' || l_n || case when l_n = 1 then ' success' else ' successes' end || ',' end
+              || case when l_pass then ' passed' else ' failed' end;
+        if not l_pass and l_fail is not null then
+          for f in (select t.term_id, t.code from table(apex_string.split(l_fail, ',')) x
+                      join vw_term t on t.code = x.column_value and t.term_type = 'CONDITION') loop
+            add_cond(p_model_id, f.term_id, 1, b.member_id);
+          end loop;
+          l_msg := l_msg || ': now ' || replace(l_fail, ',', ' and ');
+        end if;
+        if l_pass then
+          l_n := case when l_rem = 'SUCCESS' then least(l_n, l_tok) else 1 end;
+          for i in 1 .. l_n loop
+            add_cond(p_model_id, p_cond, -1, b.member_id);
+          end loop;
+          l_msg := l_msg || '; ' || l_n || ' ' || l_code || case when l_n = 1 then ' token' else ' tokens' end || ' removed';
+        end if;
       end if;
       l_done := nvl(l_done, ',') || l_code || ',';
       if b.member_id is null then
@@ -1398,26 +1433,41 @@ create or replace package body vw_game_api as
         || ' title="' || p_title || '" aria-label="' || p_title || '">' || p_label || '</button>';
   end gbtn;
 
-  -- What a failed activation test does, in words.
-  function fail_text (p_effect varchar2, p_tokens number) return varchar2 is
-  begin
-    return case when p_effect = 'WOUNDS' then p_tokens || case when p_tokens = 1 then ' wound' else ' wounds' end || ', ignores ARM'
-                when p_effect is not null then 'it becomes ' || replace(p_effect, ',', ' and ')
-                else 'the token stays' end;
-  end fail_text;
-
   -- The model activating now: its activation tests and the rules of the conditions it has.
   -- In a group, each model with a token makes its own test; the other conditions are listed once, with the models.
   function prompts_html (m vw_game_model%rowtype, p_edit boolean) return varchar2 is
     l     varchar2(32767);
     l_tn  number;
     l_who varchar2(100);
+    -- The buttons of one test. Where each success removes a token, the players tap the number of successes they rolled.
+    function buttons (p_test varchar2, p_rem varchar2, p_tokens number, p_cond number, p_member number, p_out boolean) return varchar2 is
+      l_b   varchar2(8000);
+      l_max number := least(p_tokens, 8);         -- 4d10 score 8 successes at most
+    begin
+      if p_out then
+        return btn('PROMPT', 10, 'Take the wound', 'Apply the wound: there is no test', p_cond, 'vw-neg', p_member => p_member);
+      end if;
+      l_b := btn('PROMPT', 2, 'Roll 4d10', 'Roll the ' || p_test || ' test here', p_cond, 'vw-roll', p_member => p_member);
+      if p_rem = 'SUCCESS' then
+        l_b := l_b || ' <span>or successes rolled:</span>';
+        for i in 0 .. l_max loop
+          l_b := l_b || btn('PROMPT', 10 + i, i || case when i = l_max and i < 8 then '+' end,
+                            'You rolled it: ' || i || case when i = l_max and i < 8 then ' or more' end
+                            || case when i = 1 and l_max > 1 then ' success' else ' successes' end,
+                            p_cond, case when i = 0 then 'vw-neg' end, p_member => p_member);
+        end loop;
+        return l_b;
+      end if;
+      return l_b || btn('PROMPT', 1, 'Passed', 'You rolled it: the test passed', p_cond, p_member => p_member)
+                 || btn('PROMPT', 0, 'Failed', 'You rolled it: the test failed', p_cond, 'vw-neg', p_member => p_member);
+    end buttons;
   begin
-    for c in (select x.member_id, x.member_no, x.prompts_done, cd.term_id, t.code, x.tokens, cd.activation_test, cd.fail_effect, cd.remove_on
-                from (select null member_id, null member_no, m.prompts_done prompts_done, condition_term_id, tokens
+    for c in (select x.member_id, x.member_no, x.prompts_done, cd.term_id, t.code, x.tokens, x.wounds, cd.activation_test, cd.start_wounds,
+                     cd.fail_effect, cd.remove_on
+                from (select null member_id, null member_no, m.prompts_done prompts_done, condition_term_id, tokens, m.wounds wounds
                         from vw_game_model_condition where game_model_id = m.game_model_id
                       union all
-                      select b.member_id, b.member_no, b.prompts_done, bc.condition_term_id, bc.tokens
+                      select b.member_id, b.member_no, b.prompts_done, bc.condition_term_id, bc.tokens, b.wounds
                         from vw_game_member b join vw_game_member_condition bc on bc.member_id = b.member_id
                        where b.game_model_id = m.game_model_id and b.wounds > 0) x
                 join vw_condition cd on cd.term_id = x.condition_term_id
@@ -1430,13 +1480,16 @@ create or replace package body vw_game_api as
       else
         l_tn := attr_value(m, c.activation_test);
         l := l || '<li class="vw-prompt">' || l_who || vw_fmt.chip(c.code, c.code || case when c.tokens > 1 then ' x' || c.tokens end)
-          || ' <b>' || c.activation_test || ' test, TN ' || nvl(to_char(l_tn), '?') || '.</b> Fail: '
-          || fail_text(c.fail_effect, c.tokens) || '. Remove 1 token '
-          || case c.remove_on when 'EITHER' then 'either way.' else 'if it passes.' end
+          || case when c.start_wounds > 0 then ' <b>' || c.start_wounds || case when c.start_wounds = 1 then ' wound' else ' wounds' end
+                  || '</b> (ignores ARM)' || case when c.wounds > c.start_wounds then ', then' end end
+          || case when c.wounds > nvl(c.start_wounds, 0) then
+               ' <b>' || c.activation_test || ' test, TN ' || nvl(to_char(l_tn), '?') || '.</b> '
+               || case when c.remove_on = 'SUCCESS' then 'Remove 1 token for each success.'
+                       else 'Fail: ' || case when c.fail_effect is not null then 'it becomes ' || replace(c.fail_effect, ',', ' and ')
+                                             else 'the token stays' end || '. Remove 1 token if it passes.' end
+             else '. It is ' || case when m.controller = 'HORDE' then 'slain' else 'DOWNED' end || ': no test.' end
           || case when p_edit then '<span class="vw-pbtns">'
-               || btn('PROMPT', 2, 'Roll 4d10', 'Roll the ' || c.activation_test || ' test here', c.term_id, 'vw-roll', p_member => c.member_id)
-               || btn('PROMPT', 1, 'Passed', 'You rolled it: the test passed', c.term_id, p_member => c.member_id)
-               || btn('PROMPT', 0, 'Failed', 'You rolled it: the test failed', c.term_id, 'vw-neg', p_member => c.member_id) || '</span>' end
+               || buttons(c.activation_test, c.remove_on, c.tokens, c.term_id, c.member_id, c.wounds <= nvl(c.start_wounds, 0)) || '</span>' end
           || '</li>';
       end if;
     end loop;
@@ -1460,7 +1513,8 @@ create or replace package body vw_game_api as
   end prompts_html;
 
   -- Powers panel: what this model can channel now, so nobody has to leave the board to look it up. A model can channel a
-  -- power when its CHANNEL (X) attribute is one the power allows for its side (vw_power_access). Then the things that
+  -- power when its CHANNEL (X) attribute is one the power allows for its side (vw_power_access), or the power is universal
+  -- (Voidlash). A model with TACTICIAN gets the Directives. Then the things that
   -- change how it channels or that it commands: DAMPENER, IMBUED, INSPIRING (X) and AURA (X), from its class, unit or gear.
   -- p_label returns the button text, with the channeling TN. Null when the model has none of these.
   function powers_html (m vw_game_model%rowtype, p_label out varchar2) return clob is
@@ -1469,6 +1523,8 @@ create or replace package body vw_game_api as
     l_fac   number;
     l_tn    number;
     l_tns   varchar2(200);
+    l_kind  varchar2(10);
+    l_dir   boolean := false;
     l_n     number;
   begin
     if m.knight_id is not null then
@@ -1492,14 +1548,18 @@ create or replace package body vw_game_api as
       l := l || ('<p class="vw-pw-tn"><b>' || a.name || ' ' || nvl(to_char(l_tn), '?') || '</b> <span class="vw-sub">'
         || vw_fmt.chip('CHANNEL') || ' 1 AP: roll 4d10. Under ' || nvl(to_char(l_tn), '?') || ' = 1 success, exactly '
         || nvl(to_char(l_tn), '?') || ' = 2. Reach the ' || vw_fmt.chip('STRAIN (X)', 'STRAIN') || '.</span></p><ul class="vw-pw">');
-      for p in (select pw.name, pw.strain, pw.sustain, pw.description
+      for p in (select pw.name, pw.strain, pw.sustain, pw.contested, pw.kind, pw.description
                   from vw_power pw
-                  join vw_power_access pa on pa.power_id = pw.power_id
-                 where pa.faction_id = l_fac and pa.attribute_code = a.code and pw.status = 'ACTIVE'
+                 where pw.status = 'ACTIVE'
+                   and (pw.universal = 'Y'
+                        or exists (select null from vw_power_access pa
+                                    where pa.power_id = pw.power_id and pa.faction_id = l_fac and pa.attribute_code = a.code))
                  order by pw.strain nulls first, pw.name) loop
         l := l || ('<li><b>' || vw_fmt.esc(p.name) || '</b> <span class="vw-pw-s">Strain ' || nvl(to_char(p.strain), '-') || '</span>'
           || case when p.sustain = 'Y' then ' ' || vw_fmt.chip('SUSTAIN') end
+          || case when p.contested = 'Y' then ' <span class="vw-sub">Target can contest</span>' end
           || '<div class="vw-rtext">' || vw_fmt.esc(p.description) || '</div></li>');
+        if m.knight_id is not null and p.kind in ('SPELL', 'CREED') then l_kind := p.kind; end if;
       end loop;
       l := l || '</ul>';
     end loop;
@@ -1518,6 +1578,23 @@ create or replace package body vw_game_api as
       end if;
     end if;
 
+    -- Directives: no roll, so no TN.
+    for d in (select null from dual
+               where exists (select null from vw_trait_base_v t
+                               join vw_term tm on tm.term_id = t.term_id and tm.code = 'TACTICIAN'
+                              where t.parent_id is null
+                                and (   (t.owner_type = 'CLASS' and t.owner_id = l_class)
+                                     or (t.owner_type = 'UNIT' and t.owner_id = m.unit_id)
+                                     or (t.owner_type = 'ITEM' and t.owner_id in (select item_id from vw_knight_item where knight_id = m.knight_id))))) loop
+      l_dir := true;
+      l := l || '<p class="vw-pw-tn"><b>Directives</b> <span class="vw-sub">' || vw_fmt.chip('COMMAND')
+        || ' 1 AP, no roll. Use each one once in each activation. Unless it says otherwise, choose another friendly model within 12&quot;.</span></p><ul class="vw-pw">';
+      for p in (select name, description from vw_power where kind = 'DIRECTIVE' and status = 'ACTIVE' order by name) loop
+        l := l || ('<li><b>' || vw_fmt.esc(p.name) || '</b><div class="vw-rtext">' || vw_fmt.esc(p.description) || '</div></li>');
+      end loop;
+      l := l || '</ul>';
+    end loop;
+
     l_n := 0;
     for t in (select tv.code, tv.label, tv.definition,
                      case when tv.owner_type = 'ITEM' then (select i.name from vw_item i where i.item_id = tv.owner_id) end item_name
@@ -1535,7 +1612,11 @@ create or replace package body vw_game_api as
     end loop;
     if l_n > 0 then l := l || '</ul>'; end if;
 
-    p_label := case when l_tns is not null then 'Powers &middot; ' || l_tns when l_n > 0 then 'Auras and effects' end;
+    p_label := case when l_tns is not null
+                      then case l_kind when 'SPELL' then 'Spells' when 'CREED' then 'Creeds' else 'Powers' end || ' &middot; ' || l_tns
+                           || case when l_dir then ' &middot; Directives' end
+                    when l_dir then 'Directives'
+                    when l_n > 0 then 'Auras and effects' end;
     return l;
   end powers_html;
 

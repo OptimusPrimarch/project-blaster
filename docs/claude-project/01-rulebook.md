@@ -1,6 +1,6 @@
 # Voidwatch rulebook
 
-_Exported from the live Voidwatch TacNET database on 2026-12-29. Every published section, in order, with the live tables filled in. The app is the source of truth: if this file and the app disagree, the app wins._
+_Exported from the live Voidwatch TacNET database on 2027-01-01. Every published section, in order, with the live tables filled in. The app is the source of truth: if this file and the app disagree, the app wins._
 
 ## Contents
 
@@ -73,8 +73,10 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every published
   - 11.4 Contested Channels
   - 11.5 Sustaining Powers
   - 11.6 Channeling Attributes
+  - 11.7 Universal Power
 - 12 Auras
   - 12.1 Aura Rules
+  - 12.2 Directives
 - 13 Horde Rules
   - 13.1 Horde Profile
   - 13.2 Horde Activations
@@ -162,9 +164,9 @@ A model uses an attribute when it resists an effect, endures a condition, takes 
 
 | Attribute | Used for |
 |---|---|
-| BODY | Physical toughness. Use it to resist BURNED damage and harsh environments, and for feats of strength. It is also the scatter TN for LOBBED weapons (Section 9.1). |
+| BODY | Physical toughness. Use it to remove BURNED tokens, to resist harsh environments, and for feats of strength. It is also the scatter TN for LOBBED weapons (Section 9.1). |
 | MIND | Mental and electronic skill. Use it to resist hacking, jamming and sensor disruption, and for awareness tests. It is the channeling TN for hacking, tech abilities and studied arcane powers. |
-| WILL | Mental strength. Use it to resist fear, suppression and morale effects. It is the channeling TN for psychic powers, divine litanies and force-of-will abilities. |
+| WILL | Mental strength. Use it to resist fear, suppression and morale effects. It is the channeling TN for psychic powers, Creeds and force-of-will abilities. |
 
 ### 1.3 Baseline Profiles
 
@@ -259,7 +261,7 @@ Every action has one or more tags. Conditions and special rules use tags to limi
 | Preparatory | BRACE, OVERWATCH |
 | Interact | INTERACT: First Aid, Hack, Operate, Pick Up |
 | Channel | CHANNEL: manifest a power or SUSTAIN one |
-| Command | COMMAND: swap auras, issue orders |
+| Command | COMMAND: issue a Directive, swap auras |
 | Reaction | DODGE, SHOOT, STRIKE |
 
 ### 3.3 Core Actions
@@ -280,7 +282,7 @@ The model manifests a power from its profile. Roll 4d10 against the attribute th
 
 #### Command (1 AP) [Command, Movement]
 
-The model issues an order or swaps its active aura (Section 12.1).
+The model issues a Directive (Section 12.2) or swaps its active aura (Section 12.1).
 
 #### Dodge (1 AP) [Movement, Reaction]
 
@@ -445,7 +447,7 @@ Subtract the target's ARM from the hits. Each hit that remains deals 1 wound to 
 
 ### 6.5 Downed & Casualties
 
-A model at 0 wounds is DOWNED. A DOWNED model cannot activate or react, and conditions do not affect it. It stays on the table and can be targeted. The attack or effect that makes a model DOWNED cannot also make it a CASUALTY. Any damage from a later attack or effect makes a DOWNED model a CASUALTY: remove it from play.
+A model at 0 wounds is DOWNED. A DOWNED model cannot activate or react, and conditions do not affect it. A model that becomes DOWNED removes all of its BURNED tokens. It stays on the table and can be targeted. The attack or effect that makes a model DOWNED cannot also make it a CASUALTY. Any damage from a later attack or effect makes a DOWNED model a CASUALTY: remove it from play.
 
 At the end of each round, every model that is still DOWNED becomes a CASUALTY.
 
@@ -596,12 +598,12 @@ Tokens on the model's base track its conditions. A model can have more than one 
 
 | Condition | Effect | Applied by | Removed by |
 |---|---|---|---|
-| BURNED | On activation, make a BODY test. Fail: 1 wound per BURNED token (bypasses ARM). Pass: no wounds. Remove one token after the test either way. | Incendiary weapons, BURN (X) | REPOSITION (1 AP) clears all remaining BURNED tokens. |
+| BURNED | When the model activates, it takes 1 wound, however many BURNED tokens it has (bypasses ARM). Then it makes a BODY test. Remove 1 token for each success. | Incendiary weapons, BURN (X) | Each success of the BODY test removes 1 token. REPOSITION (1 AP) clears all remaining BURNED tokens. |
 | PINNED | Cannot take Movement actions (including INTERACT). May still take Attack and Channel actions. | Suppressive weapons, PINNING (X), abilities | Remove one PINNED token at the end of activation. |
 | STUNNED | Can take Movement actions. Cannot take Attack or Channel actions during its activation. | Concussive weapons, some melee, STUN (X) | Remove one STUNNED token at the end of activation. |
 | PRONE | Lying flat. For LoS, this model's volume is only as tall as its base, so low terrain can hide it. It cannot ADVANCE or DODGE. It moves with REPOSITION, which can also make it stand up. | REPOSITION | REPOSITION |
 | BLIND | Cannot make ranged attacks. | Flashbangs, gas, abilities, blinding weapons | Remove one BLIND token at the end of activation. |
-| DOWNED | Cannot activate, react, or be affected by conditions. May be targeted: any damage from a later attack or effect makes it a CASUALTY. | Reduced to 0 wounds | First Aid (INTERACT by a friendly model). Otherwise it becomes a CASUALTY at the end of the round. |
+| DOWNED | Cannot activate, react, or be affected by conditions. A model that becomes DOWNED removes all of its BURNED tokens. May be targeted: any damage from a later attack or effect makes it a CASUALTY. | Reduced to 0 wounds | First Aid (INTERACT by a friendly model). Otherwise it becomes a CASUALTY at the end of the round. |
 | INSPIRED | ADVANTAGE 1 on WILL tests and WILL contests made to resist effects (fear, suppression, psychic powers). Does not apply to Channel rolls. | INSPIRING (X) | Leaving the INSPIRING range |
 | TARGETED | All incoming attacks gain ADVANTAGE 1. This model loses SHROUD and cannot gain it. | Hackers, spotters, abilities, DETECT (X) | MIND test passed when activated. |
 | SHROUD | Concealed: this model cannot be the target of a ranged attack, and enemies cannot react to it unless its own action breaks SHROUD. It gains +1 ARM against BLAST. Firing a non-SILENT weapon or ending an action in an enemy's melee range breaks SHROUD, and TARGETED removes it. Only models with STEALTH can gain SHROUD: they deploy with it, and regain it by ending an action within 1" of terrain that can give cover and not in an enemy's melee range. A camo marker may stand in for the model while it is hidden. | STEALTH: deploys with it; regained by ending an action within 1" of terrain that can give cover, out of every enemy's melee range | Firing a non-SILENT weapon, ending an action in an enemy's melee range, or gaining TARGETED. |
@@ -627,11 +629,13 @@ Check SHROUD at the end of each action, not at the end of the activation. If a m
 
 ## 11 Channeling
 
-Channeling covers every power that uses a model's mental attributes: psychic abilities, arcane spells, divine litanies, hacking attacks and tech abilities. All channeled powers use the same rules.
+Channeling covers every power that uses a model's mental attributes: psychic abilities, arcane spells, Creeds, hacking attacks and tech abilities. All channeled powers use the same rules.
 
 ### 11.1 Channel Action
 
 A model spends 1 AP to take the CHANNEL action. It chooses a power from its profile and rolls 4d10 against the attribute that the power names (WILL or MIND). The power's STRAIN sets the number of successes it needs.
+
+A model can manifest each power only once in each activation. A power cannot target an enemy model with SHROUD. A power is not an attack, unless its text says so. The same power does not stack with itself.
 
 ### 11.2 Strain
 
@@ -657,7 +661,7 @@ The backlash can be psychic, arcane or a system overload, depending on the sourc
 
 ### 11.4 Contested Channels
 
-An enemy that is the target of an offensive power can contest it. The target rolls 4d10 against the attribute that the power names: usually WILL for psychic effects and MIND for hacking. Resolve the contest as in Section 7.4. Contesting costs the target nothing. If the target wins, the power fails.
+An enemy that is the target of a power can contest it, unless the power says that it cannot. The target rolls 4d10 against its WILL, unless the power names another attribute. Resolve the contest as in Section 7.4. Contesting costs the target nothing. If the target wins, the power fails.
 
 ### 11.5 Sustaining Powers
 
@@ -667,10 +671,14 @@ Some powers can be sustained after the round in which they are manifested. A sus
 
 | Attribute | Source and theme |
 |---|---|
-| WILL | Psychic powers, divine litanies and force-of-personality abilities. The channeler forces its will on reality. |
+| WILL | Psychic powers, Creeds and force-of-personality abilities. The channeler forces its will on reality. |
 | MIND | Hacking, tech abilities and studied arcane magic. The channeler applies intellect and training. |
 
 Each power names the attribute it uses. A model's CHANNEL (X) trait says which powers it can manifest: those that use attribute X. A model with both CHANNEL (WILL) and CHANNEL (MIND) can use powers of either kind.
+
+### 11.7 Universal Power
+
+Every model with CHANNEL (X) has the power Voidlash, in addition to its other powers. Voidlash uses the attribute in the model's CHANNEL (X) trait. If the model has both attributes, the player chooses one.
 
 ## 12 Auras
 
@@ -682,7 +690,17 @@ An aura is a passive trait with a listed range. Every friendly model within that
 
 **SWITCHING AURAS.** A model with more than one aura can have only one aura active at a time. It can take the COMMAND action (1 AP) to change which aura is active. COMMAND is a Movement action, so a PINNED model cannot swap auras.
 
-**Example:** A Knight has two litanies. Swapping between them costs 1 AP that the Knight cannot spend on combat. The player must choose between attacking and changing the aura to suit the situation.
+**Example:** A Knight has 2 auras. Swapping between them costs 1 AP that the Knight cannot spend on combat. The player must choose between attacking and changing the aura to suit the situation.
+
+### 12.2 Directives
+
+A model with TACTICIAN can issue Directives. It takes the COMMAND action (1 AP) and chooses 1 Directive. No roll is needed.
+
+- Unless the Directive says otherwise, choose another friendly model within 12". Line of sight is not needed.
+- A model can issue each Directive only once in each activation.
+- The same Directive does not stack with itself.
+- A Directive is not a power. Enemies cannot contest it.
+- COMMAND is a Movement action, so a PINNED model cannot issue a Directive. A STUNNED model can.
 
 ## 13 Horde Rules
 
@@ -872,7 +890,7 @@ The Horde activates its highest Threat Cost first. SWARM units with the same pro
 ### An Activation
 
 1. Remove the model's READY token and any unused OVERWATCH tokens.
-2. Make its tests: BURNED (BODY), then TARGETED (MIND).
+2. If it is BURNED, it takes 1 wound. Then make its tests: BURNED (BODY), then TARGETED (MIND).
 3. Spend AP on actions, in any order. A Knight has 3 AP. Most enemies have 2 AP.
 4. Remove 1 PINNED, 1 STUNNED and 1 BLIND token.
 
@@ -896,7 +914,7 @@ Each action costs 1 AP.
 | INTERACT | Gives First Aid, uses an objective or picks up an item within 1". The model cannot be within 1" of an enemy, unless that enemy is the target. |
 | BRACE | Can attack with HEAVY weapons until it moves. Not needed with STRONG. |
 | CHANNEL | Uses a power. |
-| COMMAND | Issues an order or changes its active aura. |
+| COMMAND | Issues a Directive or changes its active aura. |
 
 Every Knight has UPRIGHT: it cannot become PRONE.
 
@@ -1000,7 +1018,7 @@ A model cannot react to a reaction.
 
 | Condition | Effect | How it ends |
 |---|---|---|
-| BURNED | When the model activates, it makes a BODY test. If it fails, it takes 1 wound for each token. ARM does not help. | Remove 1 token after the test. REPOSITION removes all of them. |
+| BURNED | When the model activates, it takes 1 wound, however many tokens it has. ARM does not help. Then it makes a BODY test. | Remove 1 token for each success. REPOSITION removes all of them. |
 | PINNED | No Movement actions: ADVANCE, DODGE, INTERACT, COMMAND, REPOSITION. | Remove 1 token at the end of its activation. |
 | STUNNED | No Attack or Channel actions during its activation. | Remove 1 token at the end of its activation. |
 | BLIND | No ranged attacks. | Remove 1 token at the end of its activation. |
@@ -1011,6 +1029,7 @@ A model cannot react to a reaction.
 ### Downed and First Aid
 
 - A Knight at 0 wounds is DOWNED. It cannot activate or react.
+- A Knight that becomes DOWNED removes all of its BURNED tokens.
 - Extra wounds from the attack that made it DOWNED are lost.
 - Any damage from a later attack or effect makes a DOWNED model a CASUALTY.
 - **First Aid:** a friendly model within 1" takes the INTERACT action. No test is needed. The Knight returns to 1 wound.
@@ -1046,7 +1065,9 @@ If no die fails, the marker does not move.
 3. The power works if the successes equal or exceed its STRAIN.
 
 - **0 successes:** the power fails. The channeler takes 1 wound that ignores ARM, and gains STUNNED.
-- **Contest:** an enemy that is the target of the power can contest it for free. If it wins, the power fails.
+- **Contest:** an enemy that is the target of the power can contest it for free with WILL, unless the power says that it cannot. If it wins, the power fails.
+- **Limit:** a model can use each power once in each activation. It cannot target an enemy with SHROUD.
+- **Voidlash:** every model that channels has this power. STRAIN 1, 18": 1 wound, or 2 with a critical. It ignores ARM.
 - **SUSTAIN:** spend 1 AP in each activation to keep the power active. No roll is needed.
 
 *Full rules: Section 11.*

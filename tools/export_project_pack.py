@@ -136,6 +136,10 @@ def catalog():
         ['Armor', 'SPD', 'BOD', 'MND', 'WIL', 'SIG', 'ARM', 'Wounds', 'Keyword', 'Traits', 'Classes'],
         [(r['name'], r['spd'], r['bod'], r['mnd'], r['wil'], r['sig'], r['arm'], r['wounds_mod'], r['keyword'],
           r['traits'], r['allowed_classes']) for r in a]), '']
+    p = query("""select initcap(kind) kind, name, strain, decode(sustain, 'Y', 'Yes') sustain, decode(contested, 'Y', 'Yes') contested,
+                        access_list, description from vw_power_v where status = 'ACTIVE' order by kind, name""")
+    out += ['## Powers\n', table(['Name', 'Type', 'STRAIN', 'SUSTAIN', 'Contest', 'Who can use it', 'Effect'],
+            [(r['name'], r['kind'], r['strain'], r['sustain'], r['contested'], r['access_list'], r['description']) for r in p]), '']
     items = query("""select item_type, faction_name, display_name, slot_code, ability_kind, traits, rules_text,
                             munition_types, allowed_classes, required_armor
                        from vw_item_v where status = 'ACTIVE' and item_type <> 'ARMOR'

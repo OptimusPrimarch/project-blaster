@@ -1,6 +1,6 @@
 # Voidwatch dictionary
 
-_Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules term (UPPERCASE in the rulebook) with its definition. Aliases are other spellings that mean the same term; LEGACY aliases are old names. The app is the source of truth: if this file and the app disagree, the app wins._
+_Exported from the live Voidwatch TacNET database on 2027-01-01. Every rules term (UPPERCASE in the rulebook) with its definition. Aliases are other spellings that mean the same term; LEGACY aliases are old names. The app is the source of truth: if this file and the app disagree, the app wins._
 
 
 ## Actions
@@ -24,27 +24,30 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | ADVANTAGE (X) | Roll X extra dice along with the standard 4, then remove X dice: failed dice first, then single successes, then criticals. Count successes from the rest. ADVANTAGE and DISADVANTAGE on the same roll cancel one for one. |  |
 | AP | Action points. A model spends AP on actions during its activation; unused AP is lost when it ends. Most models have 2 AP; Knights and elite enemies have 3. A model that reacts before activating loses 1 AP from that activation. |  |
 | ARM | Combat stat: damage reduction. Subtract the target's ARM from the hits before you apply wounds. Grunts have ARM 0-1, elites 2, armored troops 3. (Section 1.1, 6) |  |
-| BODY | Attribute (BOD): physical toughness. The TN for tests to resist BURNED damage and harsh environments, and for feats of strength. Also the scatter TN for LOBBED weapons. (Section 1.2) | BOD (abbrev) |
+| BODY | Attribute (BOD): physical toughness. The TN for tests to remove BURNED tokens and resist harsh environments, and for feats of strength. Also the scatter TN for LOBBED weapons. (Section 1.2) | BOD (abbrev) |
 | CASUALTY | A model removed from play. A DOWNED model becomes a CASUALTY when it takes damage from a later attack or effect, or at the end of the round if it is still DOWNED. An enemy model at 0 wounds becomes a CASUALTY at once: enemy models are never DOWNED. (Section 6.5, 13.1) |  |
+| CREED | A Zealot's power. It uses WILL and mostly helps friendly models. |  |
+| DIRECTIVE | An instruction that a model with TACTICIAN issues with the COMMAND action. It needs no roll. (Section 12.2) |  |
 | DISADVANTAGE (X) | Roll X extra dice along with the standard 4, then remove X dice: criticals first, then single successes, then failed dice. Count successes from the rest. ADVANTAGE and DISADVANTAGE on the same roll cancel one for one. |  |
 | GROUP ATTACK | 1 attack roll for 2 or more models in a SWARM group that attack the same target with the same weapon. Roll 2 more dice for each attacker after the first. All the dice count, in a contest and for hits. The target can make only 1 reaction. If it wins the contest with a STRIKE, remove the 2 worst dice from the group's roll for each attacker that becomes a CASUALTY; the others still attack. If it wins with a DODGE, the attack misses only if it leaves the range of every attacker. Subtract ARM once. Not for BLAST weapons. (Section 13.2) |  |
 | MIND | Attribute (MND): mental and electronic skill. The TN for tests to resist hacking, jamming and sensor disruption (TARGETED, HACKED, JAMMED), and for awareness tests. The channeling TN for hacking, tech abilities and studied arcane powers. (Section 1.2) | MND (abbrev) |
 | READY | Token: the model has not activated this round. Every model gets one at the start of each round. Remove it when the model activates or reacts. (Section 0) |  |
 | SIGNATURE | Combat stat (SIG): the TN for attacks against this model. It is the only stat where lower is better: a model with SIG 3 is far harder to hit than a model with SIG 7. (Section 1.1) | SIG (abbrev) |
 | SPEED | Combat stat (SPD): the maximum distance in inches that the model can move in one Movement action. (Section 1.1) | SPD (abbrev) |
+| SPELL | A Warlock's power. It uses MIND and is mostly cast against enemy models. |  |
 | SPENT | Token: the model reacted before it activated, without an OVERWATCH token. It loses 1 AP in its activation this round. (Section 7.2) |  |
 | STRAIN (X) | This power needs X or more successes on its Channel roll to take effect. A typical channeler averages about 3 successes, so STRAIN 1-2 is easy, 3 is a fair gamble, and 4-5 is hard. A Channel roll with 0 successes is a Perilous Act: the power fails, and the channeler takes 1 wound (bypassing ARM) and gains a STUNNED token. |  |
 | SUSTAIN | This power can be maintained after it is manifested: spend 1 AP each activation to keep it active (no roll needed). It ends at once if the AP is not spent or the channeler is DOWNED. |  |
 | TN | Target number. Roll 4d10: each die under the TN is 1 success, and a die equal to the TN is a critical worth 2. Check and save mean the same as test: a roll against a TN. A test passes with 1 success unless the rule asks for more. |  |
-| WILL | Attribute (WIL): mental strength. The TN for tests to resist fear, suppression and morale effects. The channeling TN for psychic powers, divine litanies and force-of-will abilities. (Section 1.2) | WIL (abbrev) |
+| WILL | Attribute (WIL): mental strength. The TN for tests to resist fear, suppression and morale effects. The channeling TN for psychic powers, Creeds and force-of-will abilities. (Section 1.2) | WIL (abbrev) |
 
 ## Conditions
 
 | Term | Definition | Also written |
 |---|---|---|
 | BLIND | Cannot make ranged attacks. | BLINDED (verb) |
-| BURNED | On activation, make a BODY test. Fail: 1 wound per BURNED token (bypasses ARM). Pass: no wounds. Remove one token after the test either way. |  |
-| DOWNED | Cannot activate, react, or be affected by conditions. May be targeted: any damage from a later attack or effect makes it a CASUALTY. |  |
+| BURNED | When the model activates, it takes 1 wound, however many BURNED tokens it has (bypasses ARM). Then it makes a BODY test. Remove 1 token for each success. |  |
+| DOWNED | Cannot activate, react, or be affected by conditions. A model that becomes DOWNED removes all of its BURNED tokens. May be targeted: any damage from a later attack or effect makes it a CASUALTY. |  |
 | HACKED | Must pass a MIND test or become BLIND and PINNED. Only affects models with the HACKABLE keyword. |  |
 | INSPIRED | ADVANTAGE 1 on WILL tests and WILL contests made to resist effects (fear, suppression, psychic powers). Does not apply to Channel rolls. |  |
 | JAMMED | Must pass a MIND test or become BLIND and STUNNED. Only affects models with the HACKABLE keyword. |  |
@@ -64,7 +67,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | ARTILLERY | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
 | BEAST | Unit keyword: animal-like creatures. No rules of its own. Weapons with ANTI-BEAST roll 6 dice instead of 4 against it, or deal 1 more hit if they have BLAST (ANTI-(X)). |  |
 | BREACHER | Wears Breacher armor. |  |
-| COMMAND | Two uses, to be split later. (1) The COMMAND action (1 AP; Command and Movement tags): change which aura is active, or issue orders (Section 3.2, 12). (2) A unit keyword for leader units; as a keyword it has no rules of its own yet. |  |
+| COMMAND | Two uses, to be split later. (1) The COMMAND action (1 AP; Command and Movement tags): issue a Directive, or change which aura is active (Section 3.3, 12). (2) A unit keyword for leader units; as a keyword it has no rules of its own yet. |  |
 | DEVOURER | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
 | DIGGER | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
 | FLOATER | Unit keyword (category). No rules of its own yet; other rules may refer to it. |  |
@@ -110,11 +113,11 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | ANTI-(X) | When attacking targets with the X keyword, roll with 6 dice instead of 4. A BLAST weapon deals 1 more hit to them instead. | ANTI-INF (abbrev), ANTI-X (legacy) |
 | AURA (X) | Friendly models within 8" of this model gain trait X, unless the aura lists a different range. Only one aura can be active at a time: swap it with the COMMAND action. |  |
 | BLAST (X) | Do not make an attack roll. Each affected model takes X hits. These hits count as successes for BURN and STUN. A BLAST attack does not make a contest. A DODGE resolves before the BLAST attack. A SHOOT or STRIKE resolves after it, if the model can still act. | ENGULF (X) (synonym) |
-| BODY +(X) | Treat this model's BODY as X higher for BODY tests, such as throwing a LOBBED profile or resisting BURNED. |  |
+| BODY +(X) | Treat this model's BODY as X higher for BODY tests, such as throwing a LOBBED profile or removing BURNED tokens. |  |
 | BRUTAL (X) | If at least 1 hit gets through ARM, add X wounds. |  |
 | BURN (X) | If the attack scores at least 1 success, the target gains X BURNED tokens. | BURNING (X) (legacy) |
 | BURROW | This model cannot take the REPOSITION action. Instead, it can burrow: remove it from the table. It cannot emerge in the round in which it burrows. When it emerges, place an impact marker and scatter it, with the model's BODY as the TN. Place the model at the new point. If needed, move other models the minimum distance to make room. |  |
-| CHANNEL (X) | This model can manifest powers that use attribute X (WILL or MIND). Each power names its attribute and its STRAIN. |  |
+| CHANNEL (X) | This model can manifest powers that use attribute X (WILL or MIND). Each power names its attribute and its STRAIN. This model always has the power Voidlash (Section 11.7). |  |
 | CLEAVE (X) | When you make a melee attack with this weapon, make 1 attack roll. The hits also apply to each visible enemy within X" of the original target. Subtract each model's own ARM. |  |
 | COMBO | Up to two weapons with COMBO count as a single weapon for loadout requirements, and COMBO weapons ignore CUMBERSOME. A model may attack with each of its COMBO weapons in the same activation, but never both in the same action: the second of those attacks is made with DISADVANTAGE 1. |  |
 | CONSUME | When this model makes an enemy a CASUALTY, it regains 1d5 lost wounds. |  |
@@ -157,6 +160,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | STRONG | This model ignores the HEAVY weapon trait. |  |
 | STUN (X) | If the attack scores at least 1 success, the target gains X STUNNED tokens. |  |
 | SWEEP (X) | When you make a ranged attack with this weapon, make 1 attack roll. The hits also apply to each visible enemy within X" of the declared target. Subtract each model's own ARM. |  |
+| TACTICIAN | This model can issue Directives with the COMMAND action (Section 12.2). |  |
 | TEMPLATE (B) | This weapon uses a Blast Template to determine its targets. |  |
 | TEMPLATE (L) | This weapon uses a Large Teardrop Template to determine its targets. Place the narrow end in contact with the attacker's base, pointing into its front arc. Every model under the template that the attacker can see is affected, friendly models too. A model that reacts with a DODGE does not make a contest: it rolls 4d10 against its BODY and moves up to 1" per success. Then the hits apply to every model still under the template. A mine places its template from the mine instead. |  |
 | TEMPLATE (S) | This weapon uses a Small Teardrop Template to determine its targets. Place the narrow end in contact with the attacker's base, pointing into its front arc. Every model under the template that the attacker can see is affected, friendly models too. A model that reacts with a DODGE does not make a contest: it rolls 4d10 against its BODY and moves up to 1" per success. Then the hits apply to every model still under the template. A mine places its template from the mine instead. |  |

@@ -237,12 +237,19 @@ select p.power_id, p.name, p.strain, p.sustain, p.contested,
        case when p.strain is not null then 'STRAIN ' || p.strain || '. ' end
        || case when p.sustain = 'Y' then 'SUSTAIN. ' end || p.description full_text,
        p.description,
+       case when p.universal = 'Y' then 'Every model with CHANNEL'
+            when p.kind = 'DIRECTIVE' then
+              (select listagg(c.name, ', ') within group (order by c.name)
+                 from vw_class_trait ct
+                 join vw_term t on t.term_id = ct.term_id and t.code = 'TACTICIAN'
+                 join vw_class c on c.class_id = ct.class_id)
+            else
        (select listagg(f.code || ' (' || a.name || ')', ', ') within group (order by f.sort_order, a.sort_order)
           from vw_power_access pa
           join vw_faction f on f.faction_id = pa.faction_id
           join vw_attribute a on a.attribute_code = pa.attribute_code
-         where pa.power_id = p.power_id) access_list,
-       p.status
+         where pa.power_id = p.power_id) end access_list,
+       p.status, p.kind, p.universal
   from vw_power p;
 
 --------------------------------------------------------------------------------

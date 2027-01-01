@@ -27,7 +27,7 @@ create or replace package body vw_print_api as
 
   procedure out (p_html in clob, p_buf in out nocopy clob) is
   begin
-    dbms_lob.append(p_buf, p_html);
+    if p_html is not null then dbms_lob.append(p_buf, p_html); end if;
   end out;
 
   procedure print_clob (p in clob) is
@@ -180,6 +180,61 @@ create or replace package body vw_print_api as
   end rules_sheet;
 
   ------------------------------------------------------------------------------
+  -- Powers sheet: what the printed casters can channel, and the Directives of a printed Commander.
+  -- A power goes to a model as on the game board (vw_game_api.powers_html).
+  ------------------------------------------------------------------------------
+  function powers_sheet (p_entries in t_entries) return clob is
+    type t_set is table of number index by pls_integer;
+    l_ids  t_set;
+    l_list apex_t_number := apex_t_number();
+    l      clob;
+    i      pls_integer;
+  begin
+    for e in 1 .. p_entries.count loop
+      for p in (with own as (
+                  select t.term_id, t.ref_attribute_code
+                    from vw_trait_base_v t
+                   where t.parent_id is null
+                     and (   (p_entries(e).kind = 'U' and t.owner_type = 'UNIT' and t.owner_id = p_entries(e).id)
+                          or (p_entries(e).kind = 'K' and t.owner_type = 'CLASS'
+                              and t.owner_id = (select class_id from vw_knight where knight_id = p_entries(e).id))
+                          or (p_entries(e).kind = 'K' and t.owner_type = 'ITEM'
+                              and t.owner_id in (select item_id from vw_knight_item where knight_id = p_entries(e).id)))),
+                fac as (
+                  select case when p_entries(e).kind = 'K' then vw_catalog.faction_id('VOIDWATCH')
+                              else (select faction_id from vw_unit where unit_id = p_entries(e).id) end faction_id from dual)
+                select distinct pw.power_id
+                  from own
+                  join vw_term tm on tm.term_id = own.term_id
+                  join vw_power pw on pw.status = 'ACTIVE'
+                 where (tm.code = 'TACTICIAN' and pw.kind = 'DIRECTIVE')
+                    or (tm.code = 'CHANNEL (X)'
+                        and (pw.universal = 'Y'
+                             or exists (select null from vw_power_access pa join fac on fac.faction_id = pa.faction_id
+                                         where pa.power_id = pw.power_id and pa.attribute_code = own.ref_attribute_code)))) loop
+        l_ids(p.power_id) := 1;
+      end loop;
+    end loop;
+    i := l_ids.first;
+    while i is not null loop
+      l_list.extend; l_list(l_list.count) := i;
+      i := l_ids.next(i);
+    end loop;
+    if l_list.count = 0 then return null; end if;
+    l := '<section class="vw-gloss"><h2>Powers and Directives used on these sheets</h2><dl>';
+    for p in (select name, kind, strain, sustain, contested, description, access_list from vw_power_v
+               where power_id in (select column_value from table(l_list))
+               order by decode(kind, 'POWER', 1, 'SPELL', 2, 'CREED', 3, 4), strain, name) loop
+      l := l || '<div><dt>' || vw_fmt.esc(p.name) || ' <span class="vw-sub">' || initcap(p.kind)
+             || case when p.strain is not null then ', STRAIN ' || p.strain end
+             || case when p.sustain = 'Y' then ', SUSTAIN' end
+             || case when p.contested = 'Y' then ', target can contest' end
+             || '. ' || vw_fmt.esc(p.access_list) || '</span></dt><dd>' || vw_fmt.esc(p.description) || '</dd></div>';
+    end loop;
+    return l || '</dl></section>';
+  end powers_sheet;
+
+  ------------------------------------------------------------------------------
   procedure print_toolbar (p_squad in varchar2, p_game in varchar2, p_faction in varchar2, p_units in varchar2,
                            p_layout in varchar2) is
     l_layout varchar2(10) := case when p_layout = 'LIST' then 'LIST' else 'CARDS' end;
@@ -295,6 +350,7 @@ create or replace package body vw_print_api as
       end loop;
       out('</tbody></table></div>', l_buf);
     end if;
+    out(powers_sheet(e), l_buf);
     out(rules_sheet(l_buf), l_buf);
     print_clob(l_buf);
     dbms_lob.freetemporary(l_buf);

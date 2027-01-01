@@ -48,7 +48,7 @@ Answers to `docs/apex-design-review.md` (2026-12-17). Newest decisions at the bo
 | Q12 | HULKING TALONS variants are intentional variety: model as **variants of one base weapon**. |
 | Q13 | Use the rulebook's PINNING (X) text for now. |
 | Q14 | SCATTER needs a redesign (faster, clearer about where the TN comes from). Brainstorm. |
-| Q15 | Bolster usable with both attributes for now; powers need a wider review. |
+| Q15 | Bolster usable with both attributes for now; powers need a wider review. *(Done 2027-01-01: Spells, Creeds and Directives; Bolster is retired.)* |
 | Q16 | CUSTOM AMMO gets rebuilt (Deathwatch-style special ammo). Brainstorm. |
 | Q17 | Give LEAPER NIGHTMARE a CHANNEL trait or drop PSIONIC: fix now, review later. |
 | Q18 | Empty factions show as "coming later". |
@@ -146,6 +146,11 @@ Applied by `tools/gen_load_sql.py`. Review and change in the app as needed.
 | 2026-12-29 | Cover for SHROUD | PT-7. For SHROUD only, a model is in cover if it is within 1" of terrain that can give cover, whichever enemies can see it. Checking cover from every enemy was too slow with many models. Cover for ARM (Section 4.2) does not change. Applied in `db/67_upright_shroud_ambush.sql`. |
 | 2026-12-29 | SHROUD and AMBUSH | PT-8. A model that ends an action in an enemy's melee range loses SHROUD: this is how it was played, but the rules did not say it. AMBUSH therefore checks the start of the activation: a model that has SHROUD then has ADVANTAGE 2 on its attacks during that activation. Before, AMBUSH needed only STEALTH, so it was always on. Applied in `db/67_upright_shroud_ambush.sql`. |
 | 2026-12-29 | Plasma Launcher | PT-9. ACCURATE 1 becomes ANTI-BEAST and ANTI-MONSTER: its role is medium and moderately armored heavy threats. It keeps HEAVY, PEN 2 and VOLATILE. Applied in `db/67_upright_shroud_ambush.sql`. |
+| 2027-01-01 | BURNED always hurts | PT-10. BURN was too easy to resist. When a BURNED model activates, it takes 1 wound that ignores ARM, however many tokens it has. Then it makes a BODY test and removes 1 token for each success. More tokens burn longer; they do not deal more wounds at once. REPOSITION still clears every token. Rejected: a test that needs 2 successes, and 1 wound for each token without a test. **To watch in playtest:** many Swarm weapons have BURN, so Knights feel it too; a Knight with 1 wound left that is BURNED is DOWNED when it activates. Applied in `db/68_burned_every_activation.sql` and `db/07_game.sql`. |
+| 2027-01-01 | Voidlash | PT-3. Every model with CHANNEL (X) has the power Voidlash (Section 11.7): STRAIN 1, 18", 1 wound, or 2 with at least 1 critical, ignoring ARM. The target cannot contest it, and it cannot be DOWNED. The 10 enemy caster units have it too; their Threat Cost did not change. **To watch in playtest.** Applied in `db/69_powers.sql`. |
+| 2027-01-01 | Limits on powers | A model can manifest each power once in each activation, and a power cannot target a model with SHROUD. A power is not an attack unless it says so. A target contests with WILL, unless the power names another attribute or says that it cannot (Sections 11.1, 11.4). Applied in `db/69_powers.sql`. |
+| 2027-01-01 | Spells, Creeds and Directives | PT-5. The Warlock has 6 Spells, mostly against the enemy; the Zealot has 6 Creeds, mostly for friendly models; the Commander has 6 Directives. A Directive uses the COMMAND action (1 AP) and needs no roll (Section 12.2, trait TACTICIAN). A Commander is not a caster. Psionic Lance uses 1 roll instead of 2. Living Weapons gives a STRIKE instead of AP. Psionic Shield became Aegis. Bolster, Expedience and Exalted Rage are retired. Approved by Darryl as "good enough for now". **To watch in playtest:** Covering Fire on a Heavy Gunner. Applied in `db/69_powers.sql`. |
+| 2027-01-01 | DOWNED puts out the fire | A model that becomes DOWNED removes all of its BURNED tokens. Without this, a BURNED Knight that got First Aid (1 wound) was DOWNED again when it activated. Applied in `db/70_downed_burned.sql` and `db/07_game.sql`. |
 
 ## Brainstorm queue (open)
 1. Combi-weapons / weapon composition (A13)
