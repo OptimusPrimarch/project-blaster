@@ -447,7 +447,7 @@ Subtract the target's ARM from the hits. Each hit that remains deals 1 wound to 
 
 ### 6.5 Downed & Casualties
 
-A model at 0 wounds is DOWNED. A DOWNED model cannot activate or react, and conditions do not affect it. It stays on the table and can be targeted. The attack or effect that makes a model DOWNED cannot also make it a CASUALTY. Any damage from a later attack or effect makes a DOWNED model a CASUALTY: remove it from play.
+A model at 0 wounds is DOWNED. A DOWNED model cannot activate or react, and conditions do not affect it. A model that becomes DOWNED removes all of its BURNED tokens. It stays on the table and can be targeted. The attack or effect that makes a model DOWNED cannot also make it a CASUALTY. Any damage from a later attack or effect makes a DOWNED model a CASUALTY: remove it from play.
 
 At the end of each round, every model that is still DOWNED becomes a CASUALTY.
 
@@ -603,7 +603,7 @@ Tokens on the model's base track its conditions. A model can have more than one 
 | STUNNED | Can take Movement actions. Cannot take Attack or Channel actions during its activation. | Concussive weapons, some melee, STUN (X) | Remove one STUNNED token at the end of activation. |
 | PRONE | Lying flat. For LoS, this model's volume is only as tall as its base, so low terrain can hide it. It cannot ADVANCE or DODGE. It moves with REPOSITION, which can also make it stand up. | REPOSITION | REPOSITION |
 | BLIND | Cannot make ranged attacks. | Flashbangs, gas, abilities, blinding weapons | Remove one BLIND token at the end of activation. |
-| DOWNED | Cannot activate, react, or be affected by conditions. May be targeted: any damage from a later attack or effect makes it a CASUALTY. | Reduced to 0 wounds | First Aid (INTERACT by a friendly model). Otherwise it becomes a CASUALTY at the end of the round. |
+| DOWNED | Cannot activate, react, or be affected by conditions. A model that becomes DOWNED removes all of its BURNED tokens. May be targeted: any damage from a later attack or effect makes it a CASUALTY. | Reduced to 0 wounds | First Aid (INTERACT by a friendly model). Otherwise it becomes a CASUALTY at the end of the round. |
 | INSPIRED | ADVANTAGE 1 on WILL tests and WILL contests made to resist effects (fear, suppression, psychic powers). Does not apply to Channel rolls. | INSPIRING (X) | Leaving the INSPIRING range |
 | TARGETED | All incoming attacks gain ADVANTAGE 1. This model loses SHROUD and cannot gain it. | Hackers, spotters, abilities, DETECT (X) | MIND test passed when activated. |
 | SHROUD | Concealed: this model cannot be the target of a ranged attack, and enemies cannot react to it unless its own action breaks SHROUD. It gains +1 ARM against BLAST. Firing a non-SILENT weapon or ending an action in an enemy's melee range breaks SHROUD, and TARGETED removes it. Only models with STEALTH can gain SHROUD: they deploy with it, and regain it by ending an action within 1" of terrain that can give cover and not in an enemy's melee range. A camo marker may stand in for the model while it is hidden. | STEALTH: deploys with it; regained by ending an action within 1" of terrain that can give cover, out of every enemy's melee range | Firing a non-SILENT weapon, ending an action in an enemy's melee range, or gaining TARGETED. |
@@ -1029,6 +1029,7 @@ A model cannot react to a reaction.
 ### Downed and First Aid
 
 - A Knight at 0 wounds is DOWNED. It cannot activate or react.
+- A Knight that becomes DOWNED removes all of its BURNED tokens.
 - Extra wounds from the attack that made it DOWNED are lost.
 - Any damage from a later attack or effect makes a DOWNED model a CASUALTY.
 - **First Aid:** a friendly model within 1" takes the INTERACT action. No test is needed. The Knight returns to 1 wound.

@@ -47,7 +47,7 @@ _Exported from the live Voidwatch TacNET database on 2027-01-01. Every rules ter
 |---|---|---|
 | BLIND | Cannot make ranged attacks. | BLINDED (verb) |
 | BURNED | When the model activates, it takes 1 wound, however many BURNED tokens it has (bypasses ARM). Then it makes a BODY test. Remove 1 token for each success. |  |
-| DOWNED | Cannot activate, react, or be affected by conditions. May be targeted: any damage from a later attack or effect makes it a CASUALTY. |  |
+| DOWNED | Cannot activate, react, or be affected by conditions. A model that becomes DOWNED removes all of its BURNED tokens. May be targeted: any damage from a later attack or effect makes it a CASUALTY. |  |
 | HACKED | Must pass a MIND test or become BLIND and PINNED. Only affects models with the HACKABLE keyword. |  |
 | INSPIRED | ADVANTAGE 1 on WILL tests and WILL contests made to resist effects (fear, suppression, psychic powers). Does not apply to Channel rolls. |  |
 | JAMMED | Must pass a MIND test or become BLIND and STUNNED. Only affects models with the HACKABLE keyword. |  |

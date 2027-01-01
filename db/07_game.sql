@@ -947,6 +947,14 @@ create or replace package body vw_game_api as
         from vw_game_member where game_model_id = p_model_id and wounds > 0;
       m.state := case when m.models = 0 then 'CASUALTY' else 'ACTIVE' end;
     end save_member;
+    -- A Knight that becomes DOWNED removes all of its BURNED tokens (rulebook 6.5). Returns the words for the log.
+    function put_out_fire return varchar2 is
+    begin
+      delete from vw_game_model_condition
+       where game_model_id = p_model_id
+         and condition_term_id = (select term_id from vw_term where code = 'BURNED' and term_type = 'CONDITION');
+      return case when sql%rowcount > 0 then ' Its BURNED tokens are removed.' end;
+    end put_out_fire;
     procedure log_slain is
     begin
       log_event(m.game_id, 'SLAIN', l_name || ' slain' || case when m.models_max > 1 then
@@ -998,7 +1006,7 @@ create or replace package body vw_game_api as
           log_event(m.game_id, 'WOUND', m.label || ' takes ' || l_amt || ' damage (wounds ' || l_was || ' to ' || m.wounds || ').', p_model_id);
           if m.wounds = 0 then
             m.state := 'DOWNED';
-            log_event(m.game_id, 'DOWNED', m.label || ' is downed.', p_model_id);
+            log_event(m.game_id, 'DOWNED', m.label || ' is downed.' || put_out_fire, p_model_id);
           end if;
         elsif m.state = 'DOWNED' then
           m.state := 'CASUALTY';
@@ -1144,12 +1152,16 @@ create or replace package body vw_game_api as
         if m.controller <> 'HORDE' then
           m.wounds := greatest(m.wounds - l_start, 0);
           l_out := m.wounds = 0;
-          if l_out then m.state := 'DOWNED'; end if;
         else
           hurt_enemy(l_start);
           l_out := case when b.member_id is null then m.wounds else b.wounds end = 0;
         end if;
-        l_msg := l_msg || case when not l_out then '; ' when m.controller <> 'HORDE' then ', downed: no test' else ', slain' end;
+        if l_out and m.controller <> 'HORDE' then
+          m.state := 'DOWNED';
+          l_msg := l_msg || ', downed: no test.' || rtrim(put_out_fire, '.');
+        else
+          l_msg := l_msg || case when l_out then ', slain' else '; ' end;
+        end if;
       end if;
       if not l_out then
         l_msg := l_msg || l_test || ' test for ' || l_code;
