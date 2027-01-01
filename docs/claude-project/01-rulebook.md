@@ -302,7 +302,7 @@ Spend 1 OVERWATCH token to make 1 reaction (Section 7). A model can hold more th
 
 #### Reposition (1 AP) [Movement]
 
-The model changes its stance to standing or PRONE. Then it moves up to half its SPEED in inches, using the ADVANCE rules.
+The model changes its stance to standing or PRONE. Then it moves up to half its SPEED in inches, using the ADVANCE rules. A model with UPRIGHT cannot become PRONE.
 
 #### Shoot (1 AP) [Attack, Reaction]
 
@@ -596,16 +596,15 @@ Tokens on the model's base track its conditions. A model can have more than one 
 
 | Condition | Effect | Applied by | Removed by |
 |---|---|---|---|
-| BURNED | On activation, make a BODY test. Fail: 1 wound per BURNED token (bypasses ARM). Pass: no wounds. Remove one token after the test either way. | Incendiary weapons, BURN (X) | REPOSITION or hunkering (1 AP) clears all remaining BURNED tokens. |
+| BURNED | On activation, make a BODY test. Fail: 1 wound per BURNED token (bypasses ARM). Pass: no wounds. Remove one token after the test either way. | Incendiary weapons, BURN (X) | REPOSITION (1 AP) clears all remaining BURNED tokens. |
 | PINNED | Cannot take Movement actions (including INTERACT). May still take Attack and Channel actions. | Suppressive weapons, PINNING (X), abilities | Remove one PINNED token at the end of activation. |
 | STUNNED | Can take Movement actions. Cannot take Attack or Channel actions during its activation. | Concussive weapons, some melee, STUN (X) | Remove one STUNNED token at the end of activation. |
 | PRONE | Lying flat. For LoS, this model's volume is only as tall as its base, so low terrain can hide it. It cannot ADVANCE or DODGE. It moves with REPOSITION, which can also make it stand up. | REPOSITION | REPOSITION |
-| HUNKERED | Dug in behind its armor (HUNKER, taken in place of REPOSITION). It treats its ARM as 1 higher, and its height does not change. | HUNKER | Taking any other action. A reaction removes it only if the model moves as part of that reaction. |
 | BLIND | Cannot make ranged attacks. | Flashbangs, gas, abilities, blinding weapons | Remove one BLIND token at the end of activation. |
 | DOWNED | Cannot activate, react, or be affected by conditions. May be targeted: any damage from a later attack or effect makes it a CASUALTY. | Reduced to 0 wounds | First Aid (INTERACT by a friendly model). Otherwise it becomes a CASUALTY at the end of the round. |
 | INSPIRED | ADVANTAGE 1 on WILL tests and WILL contests made to resist effects (fear, suppression, psychic powers). Does not apply to Channel rolls. | INSPIRING (X) | Leaving the INSPIRING range |
 | TARGETED | All incoming attacks gain ADVANTAGE 1. This model loses SHROUD and cannot gain it. | Hackers, spotters, abilities, DETECT (X) | MIND test passed when activated. |
-| SHROUD | Concealed: this model cannot be the target of a ranged attack, and enemies cannot react to it unless its own action breaks SHROUD. It gains +1 ARM against BLAST. Firing a non-SILENT weapon breaks SHROUD, and TARGETED removes it. Only models with STEALTH can gain SHROUD: they deploy with it, and regain it by ending an action in cover and not in an enemy's melee range. A camo marker may stand in for the model while it is hidden. | STEALTH: deploys with it; regained by ending an action in cover, out of every enemy's melee range | Firing a non-SILENT weapon, or gaining TARGETED. |
+| SHROUD | Concealed: this model cannot be the target of a ranged attack, and enemies cannot react to it unless its own action breaks SHROUD. It gains +1 ARM against BLAST. Firing a non-SILENT weapon or ending an action in an enemy's melee range breaks SHROUD, and TARGETED removes it. Only models with STEALTH can gain SHROUD: they deploy with it, and regain it by ending an action within 1" of terrain that can give cover and not in an enemy's melee range. A camo marker may stand in for the model while it is hidden. | STEALTH: deploys with it; regained by ending an action within 1" of terrain that can give cover, out of every enemy's melee range | Firing a non-SILENT weapon, ending an action in an enemy's melee range, or gaining TARGETED. |
 | HACKED | Must pass a MIND test or become BLIND and PINNED. Only affects models with the HACKABLE keyword. | Hackers (HACKABLE targets only) | MIND test passed when activated. |
 | JAMMED | Must pass a MIND test or become BLIND and STUNNED. Only affects models with the HACKABLE keyword. | Hackers (HACKABLE targets only) | MIND test passed when activated. |
 
@@ -616,9 +615,11 @@ Tokens on the model's base track its conditions. A model can have more than one 
 Check SHROUD at the end of each action, not at the end of the activation. If a model has SHROUD at the end of an action, it had SHROUD for that whole action.
 
 - Only a model with STEALTH can have SHROUD. It deploys with SHROUD, and gains it again when it ends an action in cover and not in an enemy model's melee range (Section 6.3).
+- For SHROUD, a model is in cover if it is within 1" of terrain that can give cover. It does not matter which enemies can see it.
 - A model with SHROUD cannot be the target of a ranged attack. Enemies cannot react to it, unless its own action breaks SHROUD.
 - A model with SHROUD gains +1 ARM against BLAST weapons. This stacks with cover ARM.
 - TARGETED removes SHROUD at once.
+- A model that ends an action in an enemy model's melee range loses SHROUD.
 - Firing a non-SILENT weapon breaks SHROUD. The model can regain SHROUD with a later action that ends in cover.
 - A model with SHROUD that enters an enemy's rear arc cannot trigger a rear arc reaction (Section 5.3).
 
@@ -731,7 +732,7 @@ Place each token on or next to its model's base, so that it is clear which model
 | TARGETED | See Section 10. |
 | HACKED | See Section 10. |
 | JAMMED | See Section 10. |
-| PRONE, HUNKERED, INSPIRED, SHROUD | See Section 10. |
+| PRONE, INSPIRED, SHROUD | See Section 10. |
 | DOWNED | The model is at 0 wounds. See Section 6.5. |
 | Impact marker | Marks where a BLAST weapon lands during scatter. See Section 9. |
 
@@ -844,10 +845,10 @@ Void Knights are elite warriors in powered armor. A Knight's armor sets its comb
 
 | Armor | SPD | BOD | MND | WIL | SIG | ARM | Wounds (added to class) | Traits |
 |---|---|---|---|---|---|---|---|---|
-| Recon | 8 | 5 | 7 | 6 | 5 | 1 | 2 | HUNKER, INTERACT ADVANTAGE 1, STEALTH |
-| Reinforced | 6 | 6 | 6 | 6 | 7 | 2 | 3 | HUNKER, INDOMITABLE, INTERACT DISADVANTAGE 1 |
-| Tactical | 7 | 6 | 6 | 6 | 6 | 2 | 3 | HUNKER |
-| Breacher | 5 | 7 | 5 | 6 | 8 | 3 | 4 | HUNKER, INDOMITABLE, INTERACT DISADVANTAGE 2 |
+| Recon | 8 | 5 | 7 | 6 | 5 | 1 | 2 | INTERACT ADVANTAGE 1, STEALTH, UPRIGHT |
+| Reinforced | 6 | 6 | 6 | 6 | 7 | 2 | 3 | INDOMITABLE, INTERACT DISADVANTAGE 1, UPRIGHT |
+| Tactical | 7 | 6 | 6 | 6 | 6 | 2 | 3 | UPRIGHT |
+| Breacher | 5 | 7 | 5 | 6 | 8 | 3 | 4 | INDOMITABLE, INTERACT DISADVANTAGE 2, UPRIGHT |
 
 A strike team has 2 to 12 Knights. The recommended size is 2 or 3 Knights for each player. Heavier teams are more durable but struggle with objectives. Lighter teams are fast and good at missions, but fragile under sustained fire. Mixed teams cover more roles but expose individual weaknesses.
 
@@ -889,7 +890,7 @@ Each action costs 1 AP.
 | ADVANCE | Moves up to its SPEED. |
 | SHOOT | Makes a ranged attack. |
 | STRIKE | Makes a melee attack. |
-| Hunker (HUNKER) | Removes all of its BURNED tokens, moves up to half its SPEED, and becomes HUNKERED. |
+| REPOSITION | Can stand up or become PRONE. Then moves up to half its SPEED. Removes all of its BURNED tokens. |
 | OVERWATCH | Gets 2 tokens (a Knight) or 1 token (other models). Each token pays for 1 reaction. |
 | DODGE | Makes a BODY test. Moves up to 1" for each success. |
 | INTERACT | Gives First Aid, uses an objective or picks up an item within 1". The model cannot be within 1" of an enemy, unless that enemy is the target. |
@@ -897,7 +898,7 @@ Each action costs 1 AP.
 | CHANNEL | Uses a power. |
 | COMMAND | Issues an order or changes its active aura. |
 
-Every Knight has HUNKER. A Knight cannot take REPOSITION or become PRONE.
+Every Knight has UPRIGHT: it cannot become PRONE.
 
 *Full rules: Section 3.3.*
 
@@ -941,7 +942,6 @@ A test passes with 1 success, unless the rule asks for more.
 | Situation | Change |
 |---|---|
 | Target in cover (ranged attacks only) | +1 ARM |
-| Target is HUNKERED | +1 ARM |
 | Attack from the target's rear arc | +1 PEN |
 | Target is TARGETED | ADVANTAGE 1 |
 
@@ -1000,12 +1000,11 @@ A model cannot react to a reaction.
 
 | Condition | Effect | How it ends |
 |---|---|---|
-| BURNED | When the model activates, it makes a BODY test. If it fails, it takes 1 wound for each token. ARM does not help. | Remove 1 token after the test. Hunkering or REPOSITION removes all of them. |
-| PINNED | No Movement actions: ADVANCE, hunker, DODGE, INTERACT, COMMAND, REPOSITION. | Remove 1 token at the end of its activation. |
+| BURNED | When the model activates, it makes a BODY test. If it fails, it takes 1 wound for each token. ARM does not help. | Remove 1 token after the test. REPOSITION removes all of them. |
+| PINNED | No Movement actions: ADVANCE, DODGE, INTERACT, COMMAND, REPOSITION. | Remove 1 token at the end of its activation. |
 | STUNNED | No Attack or Channel actions during its activation. | Remove 1 token at the end of its activation. |
 | BLIND | No ranged attacks. | Remove 1 token at the end of its activation. |
 | TARGETED | Attacks against it have ADVANTAGE 1. It cannot have SHROUD. | Pass a MIND test when it activates. |
-| HUNKERED | +1 ARM. | Taking any other action. A reaction ends it only if the model moves. |
 
 *Full rules: Section 10.*
 
@@ -1060,9 +1059,9 @@ Only models with STEALTH can have SHROUD. They deploy with it.
 - Enemies cannot react to it, unless its own action breaks SHROUD.
 - It has +1 ARM against BLAST.
 
-**It loses SHROUD** when it fires a weapon without SILENT, or becomes TARGETED.
+**It loses SHROUD** when it fires a weapon without SILENT, ends an action in an enemy's melee range, or becomes TARGETED.
 
-**It regains SHROUD** when it ends an action in cover and out of every enemy's melee range.
+**It regains SHROUD** when it ends an action within 1" of terrain that can give cover, and out of every enemy's melee range. It does not matter which enemies can see it.
 
 *Full rules: Section 10.1.*
 

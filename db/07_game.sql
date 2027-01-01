@@ -1934,7 +1934,8 @@ create or replace package body vw_game_api as
       l := l || (round_html(g, l_edit, l_k_left, l_h_left, l_k_all, l_h_all));
     end if;
 
-    l := l || ('<h2 class="vw-h">Knights</h2><div class="vw-ggrid">');
+    -- Each side is a section with its own colour; its heading stays at the top of the screen while you scroll (page 81).
+    l := l || ('<section class="vw-side vw-side-k"><h2 class="vw-h">Knights</h2><div class="vw-ggrid">');
     for m in (select * from vw_game_model where game_id = p_game_id and controller <> 'HORDE' and state <> 'CASUALTY'
                order by seq, game_model_id) loop
       l := l || model_card(m, l_edit);
@@ -1954,13 +1955,13 @@ create or replace package body vw_game_api as
       l := l || ('<p class="vw-hint">No knights yet. Use <b>Add squad</b> to bring one of your squads.</p>');
     end if;
 
-    l := l || ('<h2 class="vw-h">Horde <span class="vw-sub">activates from highest Threat Cost to lowest</span></h2><div class="vw-ggrid">');
+    l := l || ('</section><section class="vw-side vw-side-h"><h2 class="vw-h">Horde <span class="vw-sub">highest Threat Cost activates first</span></h2><div class="vw-ggrid">');
     for m in (select gm.* from vw_game_model gm
                where gm.game_id = p_game_id and gm.controller = 'HORDE' and gm.state <> 'CASUALTY'
                order by (select u.threat_cost from vw_unit u where u.unit_id = gm.unit_id) desc nulls last, gm.seq, gm.game_model_id) loop
       l := l || model_card(m, l_edit);
     end loop;
-    l := l || ('</div>');
+    l := l || ('</div></section>');
 
     select count(*) into l_fallen from vw_game_model where game_id = p_game_id and state = 'CASUALTY';
     if l_fallen > 0 then

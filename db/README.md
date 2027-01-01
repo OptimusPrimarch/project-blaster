@@ -45,6 +45,7 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `64_class_armor_limit.sql` | A class can be limited to one armor for an item (`VW_ITEM_ALLOWED_CLASS.ARMOR_ITEM_ID`); HAMR Carbine for Medics in Recon armor only (Change 25). On an existing database, run it before `04_views.sql` and `06_squad.sql`. Safe to re-run. | Yes |
 | `65_blast_no_contest.sql` | A BLAST attack does not make a contest: a DODGE resolves before it, a SHOOT or STRIKE after it (Sections 6.1, 7.3, 7.4, 8.2, 9.1, the Dodge action, 2 Quick Reference cards, dictionary). Exact-text replaces, safe to re-run. | Yes |
 | `66_reaction_timing.sql` | When a reaction resolves: only a reaction to an attack is a contest, and a reaction to a move can use any visible point on its path (Sections 6.3, 7.1, 7.3, 7.4, the Dodge action, the Reactions card, dictionary). Exact-text replaces, safe to re-run. | Yes |
+| `67_upright_shroud_ambush.sql` | HUNKER becomes the trait UPRIGHT and the HUNKERED condition is deleted; cover for SHROUD, and SHROUD ends in melee range; AMBUSH; Plasma Launcher keywords (Changes 28 to 31). Exact-text replaces, safe to re-run. | Yes |
 
 ## Run it in APEX (first time)
 

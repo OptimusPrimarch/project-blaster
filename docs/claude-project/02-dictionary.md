@@ -46,12 +46,11 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | BURNED | On activation, make a BODY test. Fail: 1 wound per BURNED token (bypasses ARM). Pass: no wounds. Remove one token after the test either way. |  |
 | DOWNED | Cannot activate, react, or be affected by conditions. May be targeted: any damage from a later attack or effect makes it a CASUALTY. |  |
 | HACKED | Must pass a MIND test or become BLIND and PINNED. Only affects models with the HACKABLE keyword. |  |
-| HUNKERED | Dug in behind its armor (HUNKER, taken in place of REPOSITION). It treats its ARM as 1 higher, and its height does not change. |  |
 | INSPIRED | ADVANTAGE 1 on WILL tests and WILL contests made to resist effects (fear, suppression, psychic powers). Does not apply to Channel rolls. |  |
 | JAMMED | Must pass a MIND test or become BLIND and STUNNED. Only affects models with the HACKABLE keyword. |  |
 | PINNED | Cannot take Movement actions (including INTERACT). May still take Attack and Channel actions. | PIN (legacy) |
 | PRONE | Lying flat. For LoS, this model's volume is only as tall as its base, so low terrain can hide it. It cannot ADVANCE or DODGE. It moves with REPOSITION, which can also make it stand up. |  |
-| SHROUD | Concealed: this model cannot be the target of a ranged attack, and enemies cannot react to it unless its own action breaks SHROUD. It gains +1 ARM against BLAST. Firing a non-SILENT weapon breaks SHROUD, and TARGETED removes it. Only models with STEALTH can gain SHROUD: they deploy with it, and regain it by ending an action in cover and not in an enemy's melee range. A camo marker may stand in for the model while it is hidden. |  |
+| SHROUD | Concealed: this model cannot be the target of a ranged attack, and enemies cannot react to it unless its own action breaks SHROUD. It gains +1 ARM against BLAST. Firing a non-SILENT weapon or ending an action in an enemy's melee range breaks SHROUD, and TARGETED removes it. Only models with STEALTH can gain SHROUD: they deploy with it, and regain it by ending an action within 1" of terrain that can give cover and not in an enemy's melee range. A camo marker may stand in for the model while it is hidden. |  |
 | STUNNED | Can take Movement actions. Cannot take Attack or Channel actions during its activation. |  |
 | TARGETED | All incoming attacks gain ADVANTAGE 1. This model loses SHROUD and cannot gain it. |  |
 
@@ -107,7 +106,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | ABLATIVE (X) | Once per round, the wielder can reduce incoming damage by X before ARM is subtracted. |  |
 | ACCURATE (X) | Attacks with this weapon gain ADVANTAGE X. |  |
 | AGGRESSIVE | When this model activates, it may immediately move up to half its SPEED. |  |
-| AMBUSH | While this model has STEALTH, its attacks gain ADVANTAGE 2. |  |
+| AMBUSH | If this model has SHROUD when its activation starts, its attacks gain ADVANTAGE 2 during that activation. |  |
 | ANTI-(X) | When attacking targets with the X keyword, roll with 6 dice instead of 4. A BLAST weapon deals 1 more hit to them instead. | ANTI-INF (abbrev), ANTI-X (legacy) |
 | AURA (X) | Friendly models within 8" of this model gain trait X, unless the aura lists a different range. Only one aura can be active at a time: swap it with the COMMAND action. |  |
 | BLAST (X) | Do not make an attack roll. Each affected model takes X hits. These hits count as successes for BURN and STUN. A BLAST attack does not make a contest. A DODGE resolves before the BLAST attack. A SHOOT or STRIKE resolves after it, if the model can still act. | ENGULF (X) (synonym) |
@@ -131,7 +130,6 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | HEADSHOT | Each critical with this weapon scores 4 hits instead of 2. Every critical in the attack counts. |  |
 | HEALING (X) | The wielder can make INTERACT tests using MIND to restore wounds to X targets. Each success restores 1 wound. It can also heal a DOWNED model: 1 wound per success, minimum 1. |  |
 | HEAVY | Unless the bearer has STRONG, it must take the BRACE action before attacking with this weapon. |  |
-| HUNKER | This model cannot take the REPOSITION action or become PRONE. Instead, it can hunker (1 AP, Movement). It removes all of its BURNED tokens, moves up to half its SPEED, and becomes HUNKERED. |  |
 | IMBUED | As a 1 AP action, the wielder can imbue this weapon with a channeled power. The weapon gains one of these: BRUTAL 1, BURN 1 or +1 PEN. |  |
 | IMMUNITY (X) | This model ignores X effects. If it would gain X tokens, it discards them. | IMMUNE (X) (legacy) |
 | INDIRECT | No LoS to the target is needed, but an attack without LoS has DISADVANTAGE 2. |  |
@@ -163,6 +161,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | TEMPLATE (L) | This weapon uses a Large Teardrop Template to determine its targets. Place the narrow end in contact with the attacker's base, pointing into its front arc. Every model under the template that the attacker can see is affected, friendly models too. A model that reacts with a DODGE does not make a contest: it rolls 4d10 against its BODY and moves up to 1" per success. Then the hits apply to every model still under the template. A mine places its template from the mine instead. |  |
 | TEMPLATE (S) | This weapon uses a Small Teardrop Template to determine its targets. Place the narrow end in contact with the attacker's base, pointing into its front arc. Every model under the template that the attacker can see is affected, friendly models too. A model that reacts with a DODGE does not make a contest: it rolls 4d10 against its BODY and moves up to 1" per success. Then the hits apply to every model still under the template. A mine places its template from the mine instead. |  |
 | TRUESIGHT | This model ignores SHROUD and SMOKE when it chooses targets for its attacks. |  |
+| UPRIGHT | This model cannot become PRONE. |  |
 | VANISH | Once per activation this model may ignore other models and terrain pieces while moving. |  |
 | VOLATILE | Immediately after an attack with this weapon, count the 10s rolled in the attack roll. Count every die, even dice that ADVANTAGE or DISADVANTAGE removes. If there is one 10, the wielder takes 1 wound. If there are 2 or more, the wielder takes 1d5 wounds instead. Nothing can prevent these wounds. |  |
 | WALLCRAWLER | This model may move along vertical surfaces as if they were normal ground. If it would end its activation on a wall, it simply drops straight down. |  |

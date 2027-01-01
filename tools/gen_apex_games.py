@@ -35,6 +35,20 @@ POWERS_CSS = """
 .vw-pw-tn > b { margin-right: 6px; font-size: 1.15rem; }
 .vw-pw-stop { margin: 0 0 6px; padding-left: 8px; border-left: 3px solid #b3261e; font-weight: 600; }"""
 
+# Knights are blue, the Horde is red. The heading of the side you are looking at stays under the page header.
+# Tints are see-through, so they work on a light and a dark theme.
+SIDES_CSS = """
+.vw-side { border-radius: 8px; }
+.vw-side > .vw-h { position: sticky; top: var(--js-sticky-top, 48px); z-index: 5; margin: 0 0 10px; padding: 8px 12px;
+  border-radius: 8px; color: #fff; }
+.vw-side > .vw-h .vw-sub { color: inherit; opacity: 1; }
+.vw-side-k { margin-top: 12px; }
+.vw-side-k > .vw-h { background: #2d6cb5; }
+.vw-side-h { margin-top: 48px; padding-bottom: 10px; background: rgba(179,38,30,.16); }
+.vw-side-h > .vw-h { background: #b3261e; }
+.vw-side-h > .vw-ggrid { padding: 0 8px; }
+.vw-side-h .vw-gm:not(.is-active) { border-color: rgba(217,72,62,.55); border-left-color: #d9483e; }"""
+
 # Your squads, plus a way in without a squad (0). It is a real value, so "no squad" is not taken for "not chosen yet".
 JOIN_SQUADS_LOV = """
 select d, r from (
@@ -155,7 +169,7 @@ end;""", when_requests='JOIN,P80_CODE')
     out.append(p)
 
     # 81 Game board -------------------------------------------------------------
-    p = FormPage(81, 'Game', 'GAME', title='&P81_TITLE.', protection='N', css=css + JOIN_CODE_CSS + POWERS_CSS,
+    p = FormPage(81, 'Game', 'GAME', title='&P81_TITLE.', protection='N', css=css + JOIN_CODE_CSS + POWERS_CSS + SIDES_CSS,
                  js=src('vw-game.js'), js_onload='vwGame.init();\n' + RELOAD_ON_DIALOG,
                  help_text='The shared board. Everyone in the game sees the same models; tap to change wounds, '
                            'activation, Overwatch tokens and conditions. The board updates by itself every few seconds.')
