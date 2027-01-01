@@ -20,8 +20,8 @@ wwv_flow_imp_page.create_page(
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
 ,p_protection_level=>'C'
-,p_help_text=>'Channeled powers. STRAIN is the number of successes needed on the Channel roll.'
-,p_page_component_map=>'24'
+,p_help_text=>'Spells, Creeds and Directives. STRAIN is the number of successes needed on the Channel roll. A Directive needs no roll.'
+,p_page_component_map=>'18'
 );
 wwv_flow_imp_page.create_report_region(
  p_id=>wwv_flow_imp.id(71000000050001)
@@ -34,7 +34,8 @@ wwv_flow_imp_page.create_report_region(
 ,p_source_type=>'NATIVE_SQL_REPORT'
 ,p_query_type=>'SQL'
 ,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'select power_id, name, strain, decode(sustain, ''Y'', ''Yes'') sustain, description, access_list',
+'select power_id, name, initcap(kind) kind, strain, decode(sustain, ''Y'', ''Yes'') sustain,',
+'       decode(contested, ''Y'', ''Yes'') contested, description, access_list',
 '  from vw_power_v',
 ' where status = ''ACTIVE'''))
 ,p_ajax_enabled=>'Y'
@@ -51,21 +52,32 @@ wwv_flow_imp_page.create_report_region(
 ,p_plug_query_strip_html=>'N'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000050012)
-,p_query_column_id=>6
+ p_id=>wwv_flow_imp.id(71000000050015)
+,p_query_column_id=>8
 ,p_column_alias=>'ACCESS_LIST'
-,p_column_display_sequence=>6
-,p_column_heading=>'Who Can Channel'
+,p_column_display_sequence=>8
+,p_column_heading=>'Who Can Use It'
 ,p_heading_alignment=>'LEFT'
 ,p_disable_sort_column=>'N'
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000050011)
-,p_query_column_id=>5
+ p_id=>wwv_flow_imp.id(71000000050013)
+,p_query_column_id=>6
+,p_column_alias=>'CONTESTED'
+,p_column_display_sequence=>6
+,p_column_heading=>'Contest'
+,p_heading_alignment=>'LEFT'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000050014)
+,p_query_column_id=>7
 ,p_column_alias=>'DESCRIPTION'
-,p_column_display_sequence=>5
+,p_column_display_sequence=>7
 ,p_column_heading=>'Effect'
 ,p_column_html_expression=>'<span class="vw-rtext">#DESCRIPTION#</span>'
 ,p_heading_alignment=>'LEFT'
@@ -73,7 +85,18 @@ wwv_flow_imp_page.create_report_columns(
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000050008)
+ p_id=>wwv_flow_imp.id(71000000050010)
+,p_query_column_id=>3
+,p_column_alias=>'KIND'
+,p_column_display_sequence=>3
+,p_column_heading=>'Type'
+,p_heading_alignment=>'LEFT'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(71000000050009)
 ,p_query_column_id=>2
 ,p_column_alias=>'NAME'
 ,p_column_display_sequence=>2
@@ -85,7 +108,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000050007)
+ p_id=>wwv_flow_imp.id(71000000050008)
 ,p_query_column_id=>1
 ,p_column_alias=>'POWER_ID'
 ,p_column_display_sequence=>1
@@ -93,10 +116,10 @@ wwv_flow_imp_page.create_report_columns(
 ,p_derived_column=>'N'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000050009)
-,p_query_column_id=>3
+ p_id=>wwv_flow_imp.id(71000000050011)
+,p_query_column_id=>4
 ,p_column_alias=>'STRAIN'
-,p_column_display_sequence=>3
+,p_column_display_sequence=>4
 ,p_column_heading=>'Strain'
 ,p_column_alignment=>'CENTER'
 ,p_disable_sort_column=>'N'
@@ -104,10 +127,10 @@ wwv_flow_imp_page.create_report_columns(
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(71000000050010)
-,p_query_column_id=>4
+ p_id=>wwv_flow_imp.id(71000000050012)
+,p_query_column_id=>5
 ,p_column_alias=>'SUSTAIN'
-,p_column_display_sequence=>4
+,p_column_display_sequence=>5
 ,p_column_heading=>'Sustain'
 ,p_heading_alignment=>'LEFT'
 ,p_disable_sort_column=>'N'
@@ -130,11 +153,11 @@ wwv_flow_imp_page.create_page_plug(
   'show_total_row_count', 'Y')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000050004)
+ p_id=>wwv_flow_imp.id(71000000050005)
 ,p_name=>'P50_F_ACCESS_LIST'
-,p_item_sequence=>20
+,p_item_sequence=>30
 ,p_item_plug_id=>wwv_flow_imp.id(71000000050002)
-,p_prompt=>'Who can channel'
+,p_prompt=>'Who can use it'
 ,p_source=>'ACCESS_LIST'
 ,p_source_type=>'FACET_COLUMN'
 ,p_display_as=>'NATIVE_CHECKBOX'
@@ -157,10 +180,33 @@ wwv_flow_imp_page.create_page_item(
 ,p_suggestions_type=>'DYNAMIC'
 );
 wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000050005)
+ p_id=>wwv_flow_imp.id(71000000050004)
+,p_name=>'P50_F_KIND'
+,p_item_sequence=>20
+,p_item_plug_id=>wwv_flow_imp.id(71000000050002)
+,p_prompt=>'Type'
+,p_source=>'KIND'
+,p_source_type=>'FACET_COLUMN'
+,p_display_as=>'NATIVE_CHECKBOX'
+,p_lov_sort_direction=>'ASC'
+,p_item_template_options=>'#DEFAULT#'
+,p_fc_show_label=>true
+,p_fc_compute_counts=>true
+,p_fc_show_counts=>true
+,p_fc_zero_count_entries=>'H'
+,p_fc_show_more_count=>7
+,p_fc_filter_values=>false
+,p_fc_sort_by_top_counts=>true
+,p_fc_show_selected_first=>false
+,p_fc_display_as=>'INLINE'
+,p_fc_exclude_allowed=>true
+,p_suggestions_type=>'DYNAMIC'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(71000000050006)
 ,p_name=>'P50_F_STRAIN'
 ,p_source_data_type=>'NUMBER'
-,p_item_sequence=>30
+,p_item_sequence=>40
 ,p_item_plug_id=>wwv_flow_imp.id(71000000050002)
 ,p_prompt=>'Strain'
 ,p_source=>'STRAIN'
@@ -181,9 +227,9 @@ wwv_flow_imp_page.create_page_item(
 ,p_suggestions_type=>'DYNAMIC'
 );
 wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(71000000050006)
+ p_id=>wwv_flow_imp.id(71000000050007)
 ,p_name=>'P50_F_SUSTAIN'
-,p_item_sequence=>40
+,p_item_sequence=>50
 ,p_item_plug_id=>wwv_flow_imp.id(71000000050002)
 ,p_prompt=>'Sustain'
 ,p_source=>'SUSTAIN'
@@ -210,7 +256,7 @@ wwv_flow_imp_page.create_page_item(
 ,p_item_plug_id=>wwv_flow_imp.id(71000000050002)
 ,p_prompt=>'Search'
 ,p_placeholder=>'Search powers'
-,p_source=>'NAME,DESCRIPTION,ACCESS_LIST'
+,p_source=>'NAME,KIND,DESCRIPTION,ACCESS_LIST'
 ,p_source_type=>'FACET_COLUMN'
 ,p_display_as=>'NATIVE_SEARCH'
 ,p_item_template_options=>'#DEFAULT#'
