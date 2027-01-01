@@ -381,16 +381,17 @@ select item_id, name, spd, bod, mnd, wil, sig, arm, wounds_mod, traits_html trai
          seq=20, header=True, sort=[('ARM', 'ASC'), ('NAME', 'ASC')])
     out.append(p)
 
-    p = Page(50, 'Powers', 'POWERS', help_text='Channeled powers. STRAIN is the number of successes needed on the Channel roll.')
+    p = Page(50, 'Powers', 'POWERS', help_text='Spells, Creeds and Directives. STRAIN is the number of successes needed on the Channel roll. A Directive needs no roll.')
     p.page()
     p.smart_report('Powers', """
-select power_id, name, strain, decode(sustain, 'Y', 'Yes') sustain, description, access_list
+select power_id, name, initcap(kind) kind, strain, decode(sustain, 'Y', 'Yes') sustain,
+       decode(contested, 'Y', 'Yes') contested, description, access_list
   from vw_power_v
  where status = 'ACTIVE'""",
-         [('POWER_ID', 'Id', 'hidden'), ('NAME', 'Power', 'text'), ('STRAIN', 'Strain', 'num'),
-          ('SUSTAIN', 'Sustain', 'text'), ('DESCRIPTION', 'Effect', 'rules'), ('ACCESS_LIST', 'Who Can Channel', 'text')],
-         search=['NAME', 'DESCRIPTION', 'ACCESS_LIST'],
-         filters=[('ACCESS_LIST', 'Who can channel', 'list'), ('STRAIN', 'Strain', 'num'), ('SUSTAIN', 'Sustain', 'text')],
+         [('POWER_ID', 'Id', 'hidden'), ('NAME', 'Power', 'text'), ('KIND', 'Type', 'text'), ('STRAIN', 'Strain', 'num'),
+          ('SUSTAIN', 'Sustain', 'text'), ('CONTESTED', 'Contest', 'text'), ('DESCRIPTION', 'Effect', 'rules'), ('ACCESS_LIST', 'Who Can Use It', 'text')],
+         search=['NAME', 'KIND', 'DESCRIPTION', 'ACCESS_LIST'],
+         filters=[('KIND', 'Type', 'text'), ('ACCESS_LIST', 'Who can use it', 'list'), ('STRAIN', 'Strain', 'num'), ('SUSTAIN', 'Sustain', 'text')],
          sort=[('NAME', 'ASC')])
     out.append(p)
 

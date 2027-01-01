@@ -324,6 +324,8 @@ create table vw_power (
   strain       number(2) constraint vw_power_strain_ck check (strain between 0 and 10),
   sustain      char(1) default 'N' not null constraint vw_power_sustain_ck check (sustain in ('Y','N')),
   contested    char(1) default 'N' not null constraint vw_power_contested_ck check (contested in ('Y','N')),
+  kind         varchar2(10) default 'POWER' not null constraint vw_power_kind_ck check (kind in ('POWER','SPELL','CREED','DIRECTIVE')),
+  universal    char(1) default 'N' not null constraint vw_power_universal_ck check (universal in ('Y','N')),
   status       varchar2(10) default 'ACTIVE' not null constraint vw_power_status_ck check (status in ('ACTIVE','DRAFT','RETIRED'))
 );
 

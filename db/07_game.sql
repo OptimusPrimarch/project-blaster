@@ -1460,7 +1460,8 @@ create or replace package body vw_game_api as
   end prompts_html;
 
   -- Powers panel: what this model can channel now, so nobody has to leave the board to look it up. A model can channel a
-  -- power when its CHANNEL (X) attribute is one the power allows for its side (vw_power_access). Then the things that
+  -- power when its CHANNEL (X) attribute is one the power allows for its side (vw_power_access), or the power is universal
+  -- (Voidlash). A model with TACTICIAN gets the Directives. Then the things that
   -- change how it channels or that it commands: DAMPENER, IMBUED, INSPIRING (X) and AURA (X), from its class, unit or gear.
   -- p_label returns the button text, with the channeling TN. Null when the model has none of these.
   function powers_html (m vw_game_model%rowtype, p_label out varchar2) return clob is
@@ -1469,6 +1470,8 @@ create or replace package body vw_game_api as
     l_fac   number;
     l_tn    number;
     l_tns   varchar2(200);
+    l_kind  varchar2(10);
+    l_dir   boolean := false;
     l_n     number;
   begin
     if m.knight_id is not null then
@@ -1492,14 +1495,18 @@ create or replace package body vw_game_api as
       l := l || ('<p class="vw-pw-tn"><b>' || a.name || ' ' || nvl(to_char(l_tn), '?') || '</b> <span class="vw-sub">'
         || vw_fmt.chip('CHANNEL') || ' 1 AP: roll 4d10. Under ' || nvl(to_char(l_tn), '?') || ' = 1 success, exactly '
         || nvl(to_char(l_tn), '?') || ' = 2. Reach the ' || vw_fmt.chip('STRAIN (X)', 'STRAIN') || '.</span></p><ul class="vw-pw">');
-      for p in (select pw.name, pw.strain, pw.sustain, pw.description
+      for p in (select pw.name, pw.strain, pw.sustain, pw.contested, pw.kind, pw.description
                   from vw_power pw
-                  join vw_power_access pa on pa.power_id = pw.power_id
-                 where pa.faction_id = l_fac and pa.attribute_code = a.code and pw.status = 'ACTIVE'
+                 where pw.status = 'ACTIVE'
+                   and (pw.universal = 'Y'
+                        or exists (select null from vw_power_access pa
+                                    where pa.power_id = pw.power_id and pa.faction_id = l_fac and pa.attribute_code = a.code))
                  order by pw.strain nulls first, pw.name) loop
         l := l || ('<li><b>' || vw_fmt.esc(p.name) || '</b> <span class="vw-pw-s">Strain ' || nvl(to_char(p.strain), '-') || '</span>'
           || case when p.sustain = 'Y' then ' ' || vw_fmt.chip('SUSTAIN') end
+          || case when p.contested = 'Y' then ' <span class="vw-sub">Target can contest</span>' end
           || '<div class="vw-rtext">' || vw_fmt.esc(p.description) || '</div></li>');
+        if p.kind in ('SPELL', 'CREED') then l_kind := p.kind; end if;
       end loop;
       l := l || '</ul>';
     end loop;
@@ -1518,6 +1525,23 @@ create or replace package body vw_game_api as
       end if;
     end if;
 
+    -- Directives: no roll, so no TN.
+    for d in (select null from dual
+               where exists (select null from vw_trait_base_v t
+                               join vw_term tm on tm.term_id = t.term_id and tm.code = 'TACTICIAN'
+                              where t.parent_id is null
+                                and (   (t.owner_type = 'CLASS' and t.owner_id = l_class)
+                                     or (t.owner_type = 'UNIT' and t.owner_id = m.unit_id)
+                                     or (t.owner_type = 'ITEM' and t.owner_id in (select item_id from vw_knight_item where knight_id = m.knight_id))))) loop
+      l_dir := true;
+      l := l || '<p class="vw-pw-tn"><b>Directives</b> <span class="vw-sub">' || vw_fmt.chip('COMMAND')
+        || ' 1 AP, no roll. Use each one once in each activation. Unless it says otherwise, choose another friendly model within 12&quot;.</span></p><ul class="vw-pw">';
+      for p in (select name, description from vw_power where kind = 'DIRECTIVE' and status = 'ACTIVE' order by name) loop
+        l := l || ('<li><b>' || vw_fmt.esc(p.name) || '</b><div class="vw-rtext">' || vw_fmt.esc(p.description) || '</div></li>');
+      end loop;
+      l := l || '</ul>';
+    end loop;
+
     l_n := 0;
     for t in (select tv.code, tv.label, tv.definition,
                      case when tv.owner_type = 'ITEM' then (select i.name from vw_item i where i.item_id = tv.owner_id) end item_name
@@ -1535,7 +1559,11 @@ create or replace package body vw_game_api as
     end loop;
     if l_n > 0 then l := l || '</ul>'; end if;
 
-    p_label := case when l_tns is not null then 'Powers &middot; ' || l_tns when l_n > 0 then 'Auras and effects' end;
+    p_label := case when l_tns is not null
+                      then case l_kind when 'SPELL' then 'Spells' when 'CREED' then 'Creeds' else 'Powers' end || ' &middot; ' || l_tns
+                           || case when l_dir then ' &middot; Directives' end
+                    when l_dir then 'Directives'
+                    when l_n > 0 then 'Auras and effects' end;
     return l;
   end powers_html;
 

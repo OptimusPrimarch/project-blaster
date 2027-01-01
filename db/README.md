@@ -46,6 +46,7 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `65_blast_no_contest.sql` | A BLAST attack does not make a contest: a DODGE resolves before it, a SHOOT or STRIKE after it (Sections 6.1, 7.3, 7.4, 8.2, 9.1, the Dodge action, 2 Quick Reference cards, dictionary). Exact-text replaces, safe to re-run. | Yes |
 | `66_reaction_timing.sql` | When a reaction resolves: only a reaction to an attack is a contest, and a reaction to a move can use any visible point on its path (Sections 6.3, 7.1, 7.3, 7.4, the Dodge action, the Reactions card, dictionary). Exact-text replaces, safe to re-run. | Yes |
 | `67_upright_shroud_ambush.sql` | HUNKER becomes the trait UPRIGHT and the HUNKERED condition is deleted; cover for SHROUD, and SHROUD ends in melee range; AMBUSH; Plasma Launcher keywords (Changes 28 to 31). Exact-text replaces, safe to re-run. | Yes |
+| `69_powers.sql` | Voidlash for every caster, the Warlock's Spells, the Zealot's Creeds and the Commander's Directives; limits and contests for powers; new Sections 11.7 and 12.2 (Changes 32 to 38). Adds KIND and UNIVERSAL to `VW_POWER`: run `04_views.sql`, `07_game.sql` and `09_print.sql` after it on a live database. Safe to re-run. |
 
 ## Run it in APEX (first time)
 
