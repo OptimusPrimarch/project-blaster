@@ -1,6 +1,6 @@
 # Voidwatch rulebook
 
-_Exported from the live Voidwatch TacNET database on 2026-12-29. Every published section, in order, with the live tables filled in. The app is the source of truth: if this file and the app disagree, the app wins._
+_Exported from the live Voidwatch TacNET database on 2027-01-01. Every published section, in order, with the live tables filled in. The app is the source of truth: if this file and the app disagree, the app wins._
 
 ## Contents
 
@@ -162,7 +162,7 @@ A model uses an attribute when it resists an effect, endures a condition, takes 
 
 | Attribute | Used for |
 |---|---|
-| BODY | Physical toughness. Use it to resist BURNED damage and harsh environments, and for feats of strength. It is also the scatter TN for LOBBED weapons (Section 9.1). |
+| BODY | Physical toughness. Use it to remove BURNED tokens, to resist harsh environments, and for feats of strength. It is also the scatter TN for LOBBED weapons (Section 9.1). |
 | MIND | Mental and electronic skill. Use it to resist hacking, jamming and sensor disruption, and for awareness tests. It is the channeling TN for hacking, tech abilities and studied arcane powers. |
 | WILL | Mental strength. Use it to resist fear, suppression and morale effects. It is the channeling TN for psychic powers, divine litanies and force-of-will abilities. |
 
@@ -596,7 +596,7 @@ Tokens on the model's base track its conditions. A model can have more than one 
 
 | Condition | Effect | Applied by | Removed by |
 |---|---|---|---|
-| BURNED | On activation, make a BODY test. Fail: 1 wound per BURNED token (bypasses ARM). Pass: no wounds. Remove one token after the test either way. | Incendiary weapons, BURN (X) | REPOSITION (1 AP) clears all remaining BURNED tokens. |
+| BURNED | When the model activates, it takes 1 wound, however many BURNED tokens it has (bypasses ARM). Then it makes a BODY test. Remove 1 token for each success. | Incendiary weapons, BURN (X) | Each success of the BODY test removes 1 token. REPOSITION (1 AP) clears all remaining BURNED tokens. |
 | PINNED | Cannot take Movement actions (including INTERACT). May still take Attack and Channel actions. | Suppressive weapons, PINNING (X), abilities | Remove one PINNED token at the end of activation. |
 | STUNNED | Can take Movement actions. Cannot take Attack or Channel actions during its activation. | Concussive weapons, some melee, STUN (X) | Remove one STUNNED token at the end of activation. |
 | PRONE | Lying flat. For LoS, this model's volume is only as tall as its base, so low terrain can hide it. It cannot ADVANCE or DODGE. It moves with REPOSITION, which can also make it stand up. | REPOSITION | REPOSITION |
@@ -872,7 +872,7 @@ The Horde activates its highest Threat Cost first. SWARM units with the same pro
 ### An Activation
 
 1. Remove the model's READY token and any unused OVERWATCH tokens.
-2. Make its tests: BURNED (BODY), then TARGETED (MIND).
+2. If it is BURNED, it takes 1 wound. Then make its tests: BURNED (BODY), then TARGETED (MIND).
 3. Spend AP on actions, in any order. A Knight has 3 AP. Most enemies have 2 AP.
 4. Remove 1 PINNED, 1 STUNNED and 1 BLIND token.
 
@@ -1000,7 +1000,7 @@ A model cannot react to a reaction.
 
 | Condition | Effect | How it ends |
 |---|---|---|
-| BURNED | When the model activates, it makes a BODY test. If it fails, it takes 1 wound for each token. ARM does not help. | Remove 1 token after the test. REPOSITION removes all of them. |
+| BURNED | When the model activates, it takes 1 wound, however many tokens it has. ARM does not help. Then it makes a BODY test. | Remove 1 token for each success. REPOSITION removes all of them. |
 | PINNED | No Movement actions: ADVANCE, DODGE, INTERACT, COMMAND, REPOSITION. | Remove 1 token at the end of its activation. |
 | STUNNED | No Attack or Channel actions during its activation. | Remove 1 token at the end of its activation. |
 | BLIND | No ranged attacks. | Remove 1 token at the end of its activation. |

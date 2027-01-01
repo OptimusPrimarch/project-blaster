@@ -29,7 +29,7 @@ How the companion app works, for explaining it at the table. App: https://optimu
    - When one side has no activations left, the other side takes its remaining activations one after another.
 4. On a model card:
    - **Activate** starts its activation: 3 AP for a knight, 2 for most enemies, 1 less if it reacted first. If another model is still activating, that model is finished first.
-   - The activating model lists its **activation tests**: BURNED (BODY test), TARGETED, HACKED, JAMMED (MIND tests), each with its TN. Tap **Roll 4d10**, or roll at the table and tap **Passed** or **Failed**. A failed test applies its effect. The card also shows the rules of the model's other conditions.
+   - The activating model lists its **activation tests**: BURNED (BODY test), TARGETED, HACKED, JAMMED (MIND tests), each with its TN. Tap **Roll 4d10**, or roll at the table and tap **Passed** or **Failed**. A failed test applies its effect. BURNED is different: the same tap applies its 1 wound and removes 1 token for each success, so after a roll at the table, tap the number of successes. If the wound takes the model to 0 wounds, there is no test and the only button is **Take the wound**. The card also shows the rules of the model's other conditions.
    - **Done** ends the activation. PINNED, STUNNED and BLIND each lose 1 token.
    - **React**: spends an OVERWATCH token if the model has one; otherwise READY becomes SPENT. A HORDE model needs a token. A reaction against a STRIKE is free and needs no tap.
    - **Overwatch +N** takes the OVERWATCH action: 2 tokens for a knight, 3 with Order of the Vigilant, 1 for other models, none for a HORDE model without WATCHER. Unused tokens are removed when the model next activates.

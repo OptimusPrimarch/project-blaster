@@ -1,6 +1,6 @@
 # Voidwatch dictionary
 
-_Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules term (UPPERCASE in the rulebook) with its definition. Aliases are other spellings that mean the same term; LEGACY aliases are old names. The app is the source of truth: if this file and the app disagree, the app wins._
+_Exported from the live Voidwatch TacNET database on 2027-01-01. Every rules term (UPPERCASE in the rulebook) with its definition. Aliases are other spellings that mean the same term; LEGACY aliases are old names. The app is the source of truth: if this file and the app disagree, the app wins._
 
 
 ## Actions
@@ -24,7 +24,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | ADVANTAGE (X) | Roll X extra dice along with the standard 4, then remove X dice: failed dice first, then single successes, then criticals. Count successes from the rest. ADVANTAGE and DISADVANTAGE on the same roll cancel one for one. |  |
 | AP | Action points. A model spends AP on actions during its activation; unused AP is lost when it ends. Most models have 2 AP; Knights and elite enemies have 3. A model that reacts before activating loses 1 AP from that activation. |  |
 | ARM | Combat stat: damage reduction. Subtract the target's ARM from the hits before you apply wounds. Grunts have ARM 0-1, elites 2, armored troops 3. (Section 1.1, 6) |  |
-| BODY | Attribute (BOD): physical toughness. The TN for tests to resist BURNED damage and harsh environments, and for feats of strength. Also the scatter TN for LOBBED weapons. (Section 1.2) | BOD (abbrev) |
+| BODY | Attribute (BOD): physical toughness. The TN for tests to remove BURNED tokens and resist harsh environments, and for feats of strength. Also the scatter TN for LOBBED weapons. (Section 1.2) | BOD (abbrev) |
 | CASUALTY | A model removed from play. A DOWNED model becomes a CASUALTY when it takes damage from a later attack or effect, or at the end of the round if it is still DOWNED. An enemy model at 0 wounds becomes a CASUALTY at once: enemy models are never DOWNED. (Section 6.5, 13.1) |  |
 | DISADVANTAGE (X) | Roll X extra dice along with the standard 4, then remove X dice: criticals first, then single successes, then failed dice. Count successes from the rest. ADVANTAGE and DISADVANTAGE on the same roll cancel one for one. |  |
 | GROUP ATTACK | 1 attack roll for 2 or more models in a SWARM group that attack the same target with the same weapon. Roll 2 more dice for each attacker after the first. All the dice count, in a contest and for hits. The target can make only 1 reaction. If it wins the contest with a STRIKE, remove the 2 worst dice from the group's roll for each attacker that becomes a CASUALTY; the others still attack. If it wins with a DODGE, the attack misses only if it leaves the range of every attacker. Subtract ARM once. Not for BLAST weapons. (Section 13.2) |  |
@@ -43,7 +43,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | Term | Definition | Also written |
 |---|---|---|
 | BLIND | Cannot make ranged attacks. | BLINDED (verb) |
-| BURNED | On activation, make a BODY test. Fail: 1 wound per BURNED token (bypasses ARM). Pass: no wounds. Remove one token after the test either way. |  |
+| BURNED | When the model activates, it takes 1 wound, however many BURNED tokens it has (bypasses ARM). Then it makes a BODY test. Remove 1 token for each success. |  |
 | DOWNED | Cannot activate, react, or be affected by conditions. May be targeted: any damage from a later attack or effect makes it a CASUALTY. |  |
 | HACKED | Must pass a MIND test or become BLIND and PINNED. Only affects models with the HACKABLE keyword. |  |
 | INSPIRED | ADVANTAGE 1 on WILL tests and WILL contests made to resist effects (fear, suppression, psychic powers). Does not apply to Channel rolls. |  |
@@ -110,7 +110,7 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Every rules ter
 | ANTI-(X) | When attacking targets with the X keyword, roll with 6 dice instead of 4. A BLAST weapon deals 1 more hit to them instead. | ANTI-INF (abbrev), ANTI-X (legacy) |
 | AURA (X) | Friendly models within 8" of this model gain trait X, unless the aura lists a different range. Only one aura can be active at a time: swap it with the COMMAND action. |  |
 | BLAST (X) | Do not make an attack roll. Each affected model takes X hits. These hits count as successes for BURN and STUN. A BLAST attack does not make a contest. A DODGE resolves before the BLAST attack. A SHOOT or STRIKE resolves after it, if the model can still act. | ENGULF (X) (synonym) |
-| BODY +(X) | Treat this model's BODY as X higher for BODY tests, such as throwing a LOBBED profile or resisting BURNED. |  |
+| BODY +(X) | Treat this model's BODY as X higher for BODY tests, such as throwing a LOBBED profile or removing BURNED tokens. |  |
 | BRUTAL (X) | If at least 1 hit gets through ARM, add X wounds. |  |
 | BURN (X) | If the attack scores at least 1 success, the target gains X BURNED tokens. | BURNING (X) (legacy) |
 | BURROW | This model cannot take the REPOSITION action. Instead, it can burrow: remove it from the table. It cannot emerge in the round in which it burrows. When it emerges, place an impact marker and scatter it, with the model's BODY as the TN. Place the model at the new point. If needed, move other models the minimum distance to make room. |  |
