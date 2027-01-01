@@ -27,7 +27,7 @@ create or replace package body vw_print_api as
 
   procedure out (p_html in clob, p_buf in out nocopy clob) is
   begin
-    dbms_lob.append(p_buf, p_html);
+    if p_html is not null then dbms_lob.append(p_buf, p_html); end if;
   end out;
 
   procedure print_clob (p in clob) is

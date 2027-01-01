@@ -1,6 +1,6 @@
 # Voidwatch catalog
 
-_Exported from the live Voidwatch TacNET database on 2026-12-29. Knight classes, armor, the items knights can take, enemy factions and units, spawn rules and the game settings. The app is the source of truth: if this file and the app disagree, the app wins._
+_Exported from the live Voidwatch TacNET database on 2027-01-01. Knight classes, armor, the items knights can take, enemy factions and units, spawn rules and the game settings. The app is the source of truth: if this file and the app disagree, the app wins._
 
 
 ## Game settings
@@ -42,6 +42,34 @@ _Exported from the live Voidwatch TacNET database on 2026-12-29. Knight classes,
 | Reinforced | 6 | 6 | 6 | 6 | 7 | 2 | 3 | REINFORCED | INDOMITABLE, INTERACT DISADVANTAGE 1, UPRIGHT | Gunfighter, Close Assault, Heavy Gunner, Medic, Zealot, Commander |
 | Tactical | 7 | 6 | 6 | 6 | 6 | 2 | 3 | TACTICAL | UPRIGHT | Gunfighter, Close Assault, Guardian, Engineer, Warlock, Medic, Zealot, Commander |
 | Breacher | 5 | 7 | 5 | 6 | 8 | 3 | 4 | BREACHER | INDOMITABLE, INTERACT DISADVANTAGE 2, UPRIGHT | Gunfighter, Close Assault, Guardian, Heavy Gunner, Warlock, Medic, Zealot, Commander |
+
+## Powers
+
+| Name | Type | STRAIN | SUSTAIN | Contest | Who can use it | Effect |
+|---|---|---|---|---|---|---|
+| Aegis | Creed | 2 | Yes |  | VOIDWATCH (WILL) | Friendly models within 8" treat their ARM as 1 higher. |
+| Empowered by Purity | Creed | 2 | Yes |  | VOIDWATCH (WILL) | Friendly models within 8" cannot gain PINNED or STUNNED tokens. |
+| Exhort Violence | Creed | 2 | Yes |  | VOIDWATCH (WILL) | Friendly models within 8" add BRUTAL 2 to their melee attacks. |
+| Living Weapons | Creed | 3 |  |  | VOIDWATCH (WILL) | Choose another friendly model within 8". It can immediately take a STRIKE action for 0 AP. This does not count toward its limit of attack actions. |
+| Retribution | Creed | 2 |  |  | VOIDWATCH (WILL) | Manifest this power for 0 AP after an attack wounds this model. The attacker takes half of those wounds, to a minimum of 1. These wounds ignore ARM. The attacker cannot contest this power. Use it once in each round. |
+| We Do Not Fall | Creed | 2 |  |  | VOIDWATCH (WILL) | Choose a friendly model within 8". It regains 1 lost wound, or 1d5 if the Channel roll scores 3 or more successes. It can be DOWNED. |
+| Bound Forward | Directive |  |  |  | Commander | The chosen model immediately moves up to half its SPEED. It cannot be PINNED. Enemies cannot react to this move. |
+| Covering Fire | Directive |  |  |  | Commander | The chosen model gains 1 OVERWATCH token. |
+| Double Time | Directive |  |  |  | Commander | Until the end of the round, each friendly model now within 8" adds 2" to its SPEED. |
+| Mark Target | Directive |  |  |  | Commander | Choose an enemy model in line of sight that does not have SHROUD. It becomes TARGETED. |
+| On Your Feet | Directive |  |  |  | Commander | The chosen model loses all of its PINNED and STUNNED tokens. |
+| Weak Points | Directive |  |  |  | Commander | Until the end of the round, the chosen model's ranged attacks add 1 to their PEN. A weapon without PEN counts as PEN 1. |
+| Creeping Tendrils | Power | 4 |  |  | SWARM (WILL) | Choose a point of impact in this model's line of sight, then scatter it using the attribute this model channels with as the TN. Resolve this effect at the new point of impact with BLAST 5, STUN 1, and TEMPLATE (B). |
+| Frothing Hunger | Power | 2 |  |  | SWARM (WILL) | Allied models within 8" of this model gain FRENZY. |
+| Psionic Maw | Power | 3 |  | Yes | SWARM (WILL) | Make an attack against a target no more than 18" away. This attack has ANTI-KNIGHT and PINNING 1. |
+| Venomous Thoughts | Power | 2 |  | Yes | SWARM (WILL) | An enemy model in this model's line of sight gains 2 BURNED tokens and a STUNNED token. |
+| Voidlash | Power | 1 |  |  | Every model with CHANNEL | Choose an enemy model within 18" and in line of sight. It cannot be DOWNED. It takes 1 wound. If the Channel roll has at least 1 critical, it takes 2 wounds instead. These wounds ignore ARM. The target cannot contest this power. |
+| Grasping Void | Spell | 3 |  | Yes | VOIDWATCH (MIND) | Choose an enemy model within 18" and in line of sight. It gains 1 PINNED token. |
+| Inferno | Spell | 3 |  |  | VOIDWATCH (MIND) | Choose a point in line of sight and scatter it, with this model's MIND as the TN. Resolve a BLAST attack there: BLAST 2, BURN 4, TEMPLATE (B). |
+| Psionic Lance | Spell | 3 |  | Yes | VOIDWATCH (MIND), SWARM (WILL) | Choose an enemy model in line of sight. It takes 1 wound for each success on the Channel roll. These wounds ignore ARM. If the target has PSIONIC, subtract its ARM. |
+| Sunder Armor | Spell | 2 |  | Yes | VOIDWATCH (MIND) | Choose an enemy model within 18" and in line of sight. Until the end of the round, its ARM is 2 lower, to a minimum of 0. |
+| Veil Sight | Spell | 2 |  |  | VOIDWATCH (MIND) | Each enemy model in line of sight loses SHROUD. It cannot gain SHROUD until the end of the round. Do not resolve SHADOW. |
+| Void Burst | Spell | 2 |  |  | VOIDWATCH (MIND) | Each enemy model within 3" of this model takes 2 hits. Subtract ARM. |
 
 ## Weapons
 

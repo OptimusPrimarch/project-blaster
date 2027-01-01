@@ -46,6 +46,7 @@ Builds the Voidwatch schema and loads the game data. Target: Oracle Autonomous D
 | `65_blast_no_contest.sql` | A BLAST attack does not make a contest: a DODGE resolves before it, a SHOOT or STRIKE after it (Sections 6.1, 7.3, 7.4, 8.2, 9.1, the Dodge action, 2 Quick Reference cards, dictionary). Exact-text replaces, safe to re-run. | Yes |
 | `66_reaction_timing.sql` | When a reaction resolves: only a reaction to an attack is a contest, and a reaction to a move can use any visible point on its path (Sections 6.3, 7.1, 7.3, 7.4, the Dodge action, the Reactions card, dictionary). Exact-text replaces, safe to re-run. | Yes |
 | `67_upright_shroud_ambush.sql` | HUNKER becomes the trait UPRIGHT and the HUNKERED condition is deleted; cover for SHROUD, and SHROUD ends in melee range; AMBUSH; Plasma Launcher keywords (Changes 28 to 31). Exact-text replaces, safe to re-run. | Yes |
+| `68_burned_every_activation.sql` | BURNED always deals 1 wound, then each success of the BODY test removes 1 token (Change 39): dictionary, Sections 1.2 and 10, 2 Quick Reference cards. Run it with the `07_game.sql` of the same date. Exact-text replaces, safe to re-run. | Yes |
 | `69_powers.sql` | Voidlash for every caster, the Warlock's Spells, the Zealot's Creeds and the Commander's Directives; limits and contests for powers; new Sections 11.7 and 12.2 (Changes 32 to 38). Adds KIND and UNIVERSAL to `VW_POWER`: run `04_views.sql`, `07_game.sql` and `09_print.sql` after it on a live database. Safe to re-run. |
 
 ## Run it in APEX (first time)
@@ -183,8 +184,9 @@ the board since; table `VW_GAME_UNDO`).
 
 Activation prompts: the model activating shows its tests (BURNED: BODY; TARGETED, HACKED, JAMMED: MIND) with the TN,
 **Roll 4d10** (rolled in the database) or **Passed** / **Failed**, and the rules of its other conditions. A failed test
-applies its effect (wounds that ignore ARM, or BLIND and PINNED / STUNNED). How each condition is resolved is data:
-`VW_CONDITION.ACTIVATION_TEST`, `FAIL_EFFECT`, `REMOVE_ON`, `END_TICK`.
+applies its effect (BLIND and PINNED / STUNNED). BURNED first deals 1 wound that ignores ARM, then each success removes
+1 token, so its buttons are the number of successes rolled instead of Passed / Failed. How each condition is resolved is
+data: `VW_CONDITION.ACTIVATION_TEST`, `START_WOUNDS`, `FAIL_EFFECT`, `REMOVE_ON`, `END_TICK`.
 
 Turn and round tracker (above the models): smoke persistence rolls at the start of the round (`VW_GAME_SMOKE`: **Roll d10**,
 **Stays** = TN drops by 1, **Gone**); the model activating now; whose activation is next (`VW_GAME.FIRST_SIDE`, swappable

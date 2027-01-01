@@ -155,7 +155,7 @@ select slug what, case when regexp_like(body_md, 'Voidlash|Directive|Creeds|2 au
  where slug in ('universal-power', 'directives', 'channel-action', 'contested-channels', 'attributes', 'channeling', 'channeling-attributes',
                 'aura-rules', 'action-tags', 'command', 'qr-actions', 'channel-sequence')
 union all
-select code, case when regexp_like(definition, 'Voidlash|Directive|Creeds|power\.') then 'OK' else 'NOT CHANGED' end
+select code, case when regexp_like(definition, 'Voidlash|Directive|TACTICIAN|Creeds|power\.') then 'OK' else 'NOT CHANGED' end
   from vw_term where code in ('CHANNEL (X)', 'WILL', 'COMMAND', 'SPELL', 'CREED', 'DIRECTIVE', 'TACTICIAN');
 select 'litanies or orders left in', slug from vw_book_section where regexp_like(body_md, 'litan|issues? an? ?order', 'i');
 select kind, name, strain, sustain, contested, universal, status from vw_power order by kind, name;
